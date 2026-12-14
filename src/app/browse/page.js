@@ -1,6 +1,8 @@
-﻿import Link from 'next/link';
+import { Suspense } from 'react';
+import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import BrowseFilters from '@/components/BrowseFilters';
 import { createServer } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
@@ -19,72 +21,91 @@ export const metadata = {
 
 function ListingCard({ listing }) {
   return (
-    <Link href={`/listing/${listing.id}`} style={{textDecoration:'none',display:'block',background:'#fff',borderRadius:20,overflow:'hidden',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)',cursor:'pointer'}}>
-      <div style={{height:220,background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',position:'relative',overflow:'hidden'}}>
+    <Link href={`/listing/${listing.id}`} className="lcard">
+      <div className="lcard-img">
         {listing.cover_image
-          ? <img src={listing.cover_image} alt={listing.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-          : <div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'3rem'}}>🏠</div>
+          ? <img src={listing.cover_image} alt={listing.title} />
+          : <div className="lcard-ph">🏠</div>
         }
       </div>
-      <div style={{padding:'18px 20px'}}>
-        <div style={{fontSize:'.75rem',color:'var(--tlt)',marginBottom:6}}>📍 {listing.city}</div>
-        <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem',lineHeight:1.35,marginBottom:10}}>{listing.title}</div>
-        <div style={{fontWeight:700,color:'var(--t)',fontSize:'.9rem'}}>{listing.min_budget||'On Request'}</div>
+      <div className="lcard-body">
+        <div className="lcard-city">📍 {listing.city}</div>
+        <div className="lcard-title">{listing.title}</div>
+        <div className="lcard-price">{listing.min_budget || 'Price on request'}</div>
       </div>
     </Link>
   );
 }
 
 export default async function BrowsePage({ searchParams }) {
-  const { city, style, type } = searchParams;
-  
+  const { city, style, type, q } = searchParams;
+  const filtered = Boolean(city || style || type || q);
+
   let listings = [];
+  let failed = false;
   try {
     const sb = createServer();
-    let query = sb.from('listings').select('*').eq('status','live');
-    if (city) query = query.eq('city', city);
-    if (style) query = query.eq('style', style);
-    if (type) query = query.eq('listing_type', type);
+    let query = sb.from('listings').select('*').eq('status', 'live');
+    if (city)  query = query.ilike('city', city);
+    if (style) query = query.ilike('style', style);
+    if (type)  query = query.eq('listing_type', type);
+    if (q)     query = query.ilike('title', `%${q}%`);
     query = query.order('created_at', { ascending: false });
-    const { data } = await query;
+    const { data, error } = await query;
+    if (error) throw error;
     listings = data || [];
-  } catch(e) {
+  } catch (e) {
     console.error('Browse error:', e);
+    failed = true;
   }
 
   return (
     <>
-      <Nav/>
-      <div style={{background:'var(--c)',minHeight:'100vh',paddingTop:64}}>
-        <div style={{background:'var(--b)',padding:'40px 44px'}}>
-          <div style={{maxWidth:1100,margin:'0 auto'}}>
-            <h1 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:8}}>Browse architects, interior designers and home plans</h1>
-            <p style={{color:'rgba(255,255,255,.55)',fontSize:'.95rem'}}>Discover verified home design professionals across India</p>
+      <Nav />
+      <div className="browse-page">
+        <div className="browse-hd">
+          <div className="browse-hd-inner">
+            <h1>Find an architect or interior designer</h1>
+            <p>Verified home design professionals across India. Browsing and enquiries are free.</p>
           </div>
         </div>
-        <div style={{maxWidth:1100,margin:'0 auto',padding:'32px 44px 80px'}}>
-          {listings.length===0 ? (
-            <div style={{textAlign:'center',padding:'80px 20px'}}>
-              <div style={{fontSize:'4rem',marginBottom:20}}>🌟</div>
-              <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:12}}>Be the first!</h2>
-              <p style={{color:'var(--tlt)',fontSize:'.95rem',marginBottom:8,maxWidth:440,margin:'0 auto 8px'}}>
-                No listings yet. Are you an architect or interior designer?
-              </p>
-              <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:32,maxWidth:440,margin:'0 auto 32px'}}>
-                List your work on Homeizz and get discovered by thousands of homeowners across India.
-              </p>
-              <Link href="/pro-signup" style={{padding:'13px 28px',background:'var(--t)',color:'#fff',borderRadius:50,textDecoration:'none',fontWeight:700,fontSize:'.9rem',display:'inline-block'}}>
-                List Your Work
-              </Link>
+
+        <Suspense fallback={null}>
+          <BrowseFilters count={listings.length} />
+        </Suspense>
+
+        <div className="browse-body">
+          {failed ? (
+            <div className="browse-empty">
+              <h2>Something went wrong</h2>
+              <p>We couldn&apos;t load listings just now. Please refresh in a moment.</p>
+            </div>
+          ) : listings.length > 0 ? (
+            <div className="browse-grid">
+              {listings.map(l => <ListingCard key={l.id} listing={l} />)}
+            </div>
+          ) : filtered ? (
+            <div className="browse-empty">
+              <h2>No matches for these filters</h2>
+              <p>Try a different city or widen the style, or tell us what you need and we&apos;ll match you with a professional ourselves.</p>
+              <div className="browse-empty-btns">
+                <Link href="/browse" className="btn btn-p">Clear filters</Link>
+                <Link href="/get-matched" className="btn btn-o">Tell us what you need</Link>
+              </div>
             </div>
           ) : (
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:24}}>
-              {listings.map(l=><ListingCard key={l.id} listing={l}/>)}
+            <div className="browse-empty">
+              <h2>We&apos;re onboarding professionals in your city</h2>
+              <p>Tell us what you&apos;re building or redesigning and we&apos;ll match you with a verified architect or designer directly. It&apos;s free.</p>
+              <div className="browse-empty-btns">
+                <Link href="/get-matched" className="btn btn-p">Tell us what you need</Link>
+                <Link href="/get-listed" className="btn btn-o">I&apos;m a professional — list my work</Link>
+              </div>
             </div>
           )}
         </div>
       </div>
-      <Footer/>
+      <Footer />
     </>
   );
 }

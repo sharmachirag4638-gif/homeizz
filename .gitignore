@@ -8,3 +8,9 @@ build/
 .DS_Store
 *.log
 .vercel
+
+# Agent worktrees / scratch (stale .git pointers break git status)
+.claude/
+
+# Local backups
+_backup-before-usability-pass/

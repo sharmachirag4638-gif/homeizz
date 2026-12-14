@@ -1,0 +1,135 @@
+'use client';
+import { useState } from 'react';
+import { CITIES } from '@/lib/cities';
+
+const PRO_CATEGORIES = [
+  { value: 'architect', label: 'Architecture' },
+  { value: 'interior',  label: 'Interior design' },
+  { value: 'decor',     label: 'Decor / styling' },
+  { value: 'plans',     label: 'Ready home plans' },
+  { value: 'other',     label: 'Something else' },
+];
+
+const PROJECTS = [
+  { value: 'full-home',    label: 'Full home interior' },
+  { value: 'kitchen',      label: 'Modular kitchen' },
+  { value: 'single-room',  label: 'One room' },
+  { value: 'new-build',    label: 'Building a new house' },
+  { value: 'renovation',   label: 'Renovation' },
+  { value: 'decor',        label: 'Decor and styling only' },
+];
+
+const BUDGETS = [
+  'Under ₹2 lakh', '₹2–5 lakh', '₹5–10 lakh', '₹10–25 lakh', '₹25 lakh+', 'Not sure yet',
+];
+
+export default function LeadForm({ kind, source, cta = 'Submit', done }) {
+  const isPro = kind === 'professional';
+  const [state, setState] = useState('idle'); // idle | sending | sent | error
+  const [err, setErr] = useState('');
+  const [f, setF] = useState({
+    name: '', phone: '', email: '', city: '', category: '',
+    portfolio_url: '', budget: '', message: '', company: '',
+  });
+
+  const set = (k) => (e) => setF(prev => ({ ...prev, [k]: e.target.value }));
+
+  async function submit(e) {
+    e.preventDefault();
+    setErr('');
+    setState('sending');
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...f, kind, source }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || 'Something went wrong.');
+      setState('sent');
+    } catch (e2) {
+      setErr(e2.message || 'Something went wrong.');
+      setState('error');
+    }
+  }
+
+  if (state === 'sent') {
+    return (
+      <div className="lead-done">
+        <div className="lead-done-tick">✓</div>
+        <h2>{done?.title || "You're on the list"}</h2>
+        <p>{done?.body || "We'll call you within 24 hours."}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form className="lead-form" onSubmit={submit}>
+      {err && <div className="lead-err">{err}</div>}
+
+      <div className="lead-f">
+        <label htmlFor="lf-name">{isPro ? 'Your name or firm name' : 'Your name'}</label>
+        <input id="lf-name" required value={f.name} onChange={set('name')} placeholder="e.g. Ananya Sharma" autoComplete="name" />
+      </div>
+
+      <div className="lead-f">
+        <label htmlFor="lf-phone">Mobile number</label>
+        <input id="lf-phone" required type="tel" inputMode="numeric" value={f.phone} onChange={set('phone')} placeholder="10-digit mobile" autoComplete="tel" />
+        <span className="lead-hint">We call or WhatsApp on this. Never shown publicly.</span>
+      </div>
+
+      <div className="lead-f">
+        <label htmlFor="lf-city">City</label>
+        <select id="lf-city" value={f.city} onChange={set('city')}>
+          <option value="">Select your city</option>
+          {CITIES.map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div className="lead-f">
+        <label htmlFor="lf-cat">{isPro ? 'What do you do?' : 'What do you need?'}</label>
+        <select id="lf-cat" value={f.category} onChange={set('category')}>
+          <option value="">Select</option>
+          {(isPro ? PRO_CATEGORIES : PROJECTS).map(o => (
+            <option key={o.value} value={o.label}>{o.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {isPro ? (
+        <div className="lead-f">
+          <label htmlFor="lf-port">Instagram or website <span className="lead-opt">(optional)</span></label>
+          <input id="lf-port" value={f.portfolio_url} onChange={set('portfolio_url')} placeholder="instagram.com/yourstudio" />
+          <span className="lead-hint">Fastest way for us to see your work and get you listed.</span>
+        </div>
+      ) : (
+        <div className="lead-f">
+          <label htmlFor="lf-budget">Rough budget <span className="lead-opt">(optional)</span></label>
+          <select id="lf-budget" value={f.budget} onChange={set('budget')}>
+            <option value="">Select</option>
+            {BUDGETS.map(b => <option key={b} value={b}>{b}</option>)}
+          </select>
+        </div>
+      )}
+
+      <div className="lead-f">
+        <label htmlFor="lf-msg">Anything else <span className="lead-opt">(optional)</span></label>
+        <textarea id="lf-msg" rows={3} value={f.message} onChange={set('message')} placeholder={isPro ? 'Years of experience, team size, typical project…' : 'Size of the home, timeline, what you have in mind…'} />
+      </div>
+
+      {/* honeypot */}
+      <input
+        type="text" name="company" tabIndex={-1} autoComplete="off"
+        value={f.company} onChange={set('company')}
+        style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, width: 0 }}
+        aria-hidden="true"
+      />
+
+      <button type="submit" className="lead-btn" disabled={state === 'sending'}>
+        {state === 'sending' ? 'Sending…' : cta}
+      </button>
+      <p className="lead-legal">No payment. No account needed. Takes about a minute.</p>
+    </form>
+  );
+}

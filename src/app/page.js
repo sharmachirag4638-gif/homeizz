@@ -1,6 +1,7 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import SearchBar from '@/components/SearchBar';
 import { SITE_URL, jsonLdScript } from '@/lib/seo';
 
 export const metadata = {
@@ -95,23 +96,16 @@ export default function HomePage() {
       <Nav />
       <script {...jsonLdScript(homeJsonLd)} />
       <main>
-        <section style={{height:'100vh',position:'relative',overflow:'hidden'}}>
-          <img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1800&q=90" alt="Modern luxury home exterior in India" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}/>
-          <div style={{position:'absolute',inset:0,background:'linear-gradient(to bottom,rgba(0,0,0,.35) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.6) 100%)'}}/>
-          <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'0 24px',zIndex:2}}>
-            <h1 style={{fontFamily:'var(--fd)',color:'#fff',fontSize:'clamp(2.8rem,6vw,5.5rem)',lineHeight:1.05,marginBottom:20,fontWeight:600}}>
-              Find architects and interior designers for your dream home.
-            </h1>
-            <p style={{color:'rgba(255,255,255,.85)',fontSize:'clamp(1rem,2vw,1.2rem)',maxWidth:540,marginBottom:40,lineHeight:1.7}}>
-              Discover verified architects and interior designers. Compare portfolios, get quotes, and build with confidence.
-            </p>
-            <div style={{display:'flex',gap:14,flexWrap:'wrap',justifyContent:'center'}}>
-              <Link href="/browse" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,fontSize:'1rem',textDecoration:'none'}}>
-                Browse Designs
-              </Link>
-              <Link href="/pro-signup" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'rgba(255,255,255,.15)',color:'#fff',borderRadius:50,fontWeight:600,fontSize:'1rem',textDecoration:'none',border:'1.5px solid rgba(255,255,255,.4)'}}>
-                List Your Work
-              </Link>
+        <section className="hhero">
+          <img className="hhero-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1800&q=90" alt="Modern luxury home exterior in India" />
+          <div className="hhero-scrim" />
+          <div className="hhero-inner">
+            <h1 className="hhero-h1">Find architects and interior designers for your dream home.</h1>
+            <p className="hhero-p">Compare verified professionals near you, see their work, and get quotes. Free for homeowners.</p>
+            <SearchBar />
+            <div className="hhero-btns">
+              <Link href="/browse" className="hhero-b1">Browse all designers</Link>
+              <Link href="/get-listed" className="hhero-b2">List your work</Link>
             </div>
           </div>
         </section>
@@ -240,10 +234,10 @@ export default function HomePage() {
           <div style={{maxWidth:600,margin:'0 auto'}}>
             <h2 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:16}}>Ready to build your dream home?</h2>
             <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
-              <Link href="/browse" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,fontSize:'1rem',textDecoration:'none'}}>
-                Browse Designers
+              <Link href="/get-matched" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,fontSize:'1rem',textDecoration:'none'}}>
+                Get matched free
               </Link>
-              <Link href="/pro-signup" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'rgba(255,255,255,.08)',color:'#fff',borderRadius:50,fontWeight:600,fontSize:'1rem',textDecoration:'none',border:'1.5px solid rgba(255,255,255,.2)'}}>
+              <Link href="/get-listed" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'rgba(255,255,255,.08)',color:'#fff',borderRadius:50,fontWeight:600,fontSize:'1rem',textDecoration:'none',border:'1.5px solid rgba(255,255,255,.2)'}}>
                 List as Professional
               </Link>
             </div>

@@ -101,3 +101,55 @@ Things I did not touch yet, ranked by impact:
 ---
 
 Ping me when you want round 2 — I'll split the file and clean up the duplicated CSS/JS.
+
+---
+
+## 2026-12-15 — Usability + lead capture pass
+
+**Mobile navigation was broken.** `globals.css` hid every nav link on screens
+under 768px (`.nl:not(.nl-cta){display:none}`), leaving only "Sign in". Mobile
+visitors could not reach Browse, Architects, Interior or Pricing at all.
+`Nav.js` now renders a hamburger, a slide-in drawer with all links, and
+dashboard / sign-out when logged in. Body scroll locks while the drawer is open
+and the drawer closes on route change.
+
+**No search anywhere on the homepage.** Added `components/SearchBar.js` to the
+hero — city + what you need, submitting to `/browse` with filters applied.
+
+**Browse had no filter UI.** `/browse` read `city`, `style` and `type` from the
+URL but rendered no controls, so nobody could filter without hand-editing query
+params. Added `components/BrowseFilters.js`: a sticky bar with type, city,
+style/room, free-text search (`?q=`), clear-filters and a result count. City and
+style now match with `ilike` so casing differences between the UI and the
+`listings` rows no longer return zero. Supabase errors are surfaced instead of
+silently rendering an empty grid.
+
+**The empty state sent homeowners away.** It read "Be the first! Are you an
+architect?" — a dead end for the people we actually want. Now three states:
+filtered-with-no-matches, genuinely-empty, and load-failed, each with the right
+call to action.
+
+**Express onboarding.** `/pro-signup` is 7 steps ending in a Razorpay
+subscription, and asks for GST, PAN, experience, budgets, styles and project
+types before a professional gets anything. Cold professionals will not finish
+it. Added:
+
+- `supabase/04_leads_2026_12_15.sql` — a `leads` table, RLS enabled with no
+  anon/authenticated policies (service role only). **Run this in the Supabase
+  SQL editor before using the new pages.**
+- `src/app/api/lead/route.js` — public POST endpoint. Validates and truncates
+  every field, normalises Indian mobile numbers, has a honeypot, writes with the
+  service role key, and emails a notification. Never accepts a recipient or HTML
+  from the client.
+- `/get-listed` — 5-field professional signup, no account, no payment.
+- `/get-matched` — homeowner lead capture, so demand is captured even where
+  there is no supply yet.
+
+Hero, footer CTA, nav and the browse empty states now point at these.
+
+**New environment variables**
+
+- `LEAD_NOTIFY_EMAIL` — where new-lead notifications are sent. Without it leads
+  still save to the `leads` table; you just won't get the email.
+
+Originals of every rewritten file are in `_backup-before-usability-pass/`.
