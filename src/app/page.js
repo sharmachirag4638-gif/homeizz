@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import SearchBar from '@/components/SearchBar';
+import PremiumEffects from '@/components/PremiumEffects';
 import { SITE_URL, jsonLdScript } from '@/lib/seo';
 
 export const metadata = {
@@ -94,18 +95,25 @@ export default function HomePage() {
   return (
     <>
       <Nav />
+      <PremiumEffects />
       <script {...jsonLdScript(homeJsonLd)} />
       <main>
         <section className="hhero">
           <img className="hhero-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1800&q=90" alt="Modern luxury home exterior in India" />
           <div className="hhero-scrim" />
           <div className="hhero-inner">
+            <div className="hhero-eyebrow">Verified studios · No agents · No confusion</div>
             <h1 className="hhero-h1">Find architects and interior designers for your dream home.</h1>
             <p className="hhero-p">Compare verified professionals near you, see their work, and get quotes. Free for homeowners.</p>
             <SearchBar />
             <div className="hhero-btns">
               <Link href="/browse" className="hhero-b1">Browse all designers</Link>
               <Link href="/get-listed" className="hhero-b2">List your work</Link>
+            </div>
+            <div className="hhero-chips">
+              <span className="hhero-chip">Free for homeowners</span>
+              <span className="hhero-chip">Direct enquiries</span>
+              <span className="hhero-chip">No commission</span>
             </div>
           </div>
         </section>
@@ -117,7 +125,7 @@ export default function HomePage() {
             </div>
             <div className="h-grid-3" style={{gap:20}}>
               {CATEGORIES.map(cat=>(
-                <Link key={cat.name} href={cat.href} style={{textDecoration:'none',display:'block',borderRadius:20,overflow:'hidden',position:'relative',height:320}}>
+                <Link key={cat.name} href={cat.href} className="premium-card reveal" style={{textDecoration:'none',display:'block',borderRadius:20,overflow:'hidden',position:'relative',height:320}}>
                   <img src={cat.img} alt={cat.name} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,.1) 60%)'}}/>
                   <div style={{position:'absolute',bottom:24,left:24,right:24}}>
@@ -169,7 +177,7 @@ export default function HomePage() {
             </div>
             <div className="h-grid-3" style={{gap:16}}>
               {CITIES.map(city=>(
-                <Link key={city.name} href={`/interior-designer/${city.slug}/modular-kitchen`} style={{textDecoration:'none',display:'block',borderRadius:16,overflow:'hidden',position:'relative',height:200}}>
+                <Link key={city.name} href={`/interior-designer/${city.slug}/modular-kitchen`} className="premium-card reveal" style={{textDecoration:'none',display:'block',borderRadius:16,overflow:'hidden',position:'relative',height:200}}>
                   <img src={city.img} alt={`Interior designers in ${city.name}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 60%)'}}/>
                   <div style={{position:'absolute',bottom:16,left:20}}>
@@ -194,7 +202,7 @@ export default function HomePage() {
             </div>
             <div className="h-grid-3">
               {BLOGS.map((blog,i)=>(
-                <Link key={i} href={blog.href} style={{textDecoration:'none',display:'block',background:'#fff',borderRadius:16,overflow:'hidden',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
+                <Link key={i} href={blog.href} className="premium-card reveal" style={{textDecoration:'none',display:'block',background:'#fff',borderRadius:16,overflow:'hidden',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                   <div style={{height:200,overflow:'hidden'}}>
                     <img src={blog.img} alt={blog.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   </div>
@@ -207,6 +215,25 @@ export default function HomePage() {
                   </div>
                 </Link>
               ))}
+            </div>
+          </div>
+        </section>
+
+
+        <section className="h-sec pro-band">
+          <div className="h-cont pro-grid">
+            <div className="reveal">
+              <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tl)',marginBottom:14}}>For architects &amp; designers</div>
+              <h2 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:16}}>Your next client is already searching.</h2>
+              <p style={{color:'rgba(255,255,255,.68)',fontSize:'.98rem',lineHeight:1.75,maxWidth:480,marginBottom:26}}>
+                Homeowners on Homeizz compare verified studios, portfolios and quotes before they hire. Make sure yours is in the shortlist.
+              </p>
+              <Link href="/get-listed" className="hhero-b1">List your studio</Link>
+            </div>
+            <div className="pro-points">
+              <div className="pro-point reveal"><div className="pro-dot">✓</div><div><strong>No commission</strong><span>Keep everything you win on your projects.</span></div></div>
+              <div className="pro-point reveal reveal-d1"><div className="pro-dot">✓</div><div><strong>Direct enquiries</strong><span>Homeowners reach you directly. No middlemen.</span></div></div>
+              <div className="pro-point reveal reveal-d2"><div className="pro-dot">✓</div><div><strong>No agents, no lead resale</strong><span>Your enquiries are yours. We never resell them.</span></div></div>
             </div>
           </div>
         </section>
@@ -230,7 +257,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="h-sec" style={{background:'var(--b)',textAlign:'center'}}>
+        <section className="h-sec sunset-cta" style={{textAlign:'center'}}>
           <div style={{maxWidth:600,margin:'0 auto'}}>
             <h2 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:16}}>Ready to build your dream home?</h2>
             <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
