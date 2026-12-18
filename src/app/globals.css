@@ -1503,3 +1503,48 @@ html[data-logo-seen="1"] .logo-reveal{display:none!important;}
   .auth-side{display:none!important;}
   .auth-form-col{flex:1 1 100%!important;}
 }
+
+/* ═══ BUTTON MICRO-INTERACTIONS (2026-12-18) ═══ */
+.mi-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease,background .2s ease,opacity .2s ease;}
+.mi-btn:active:not(:disabled){transform:scale(.97);}
+.mi-btn:disabled{cursor:not-allowed;}
+.mi-spinner{width:16px;height:16px;flex-shrink:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:miSpin .7s linear infinite;}
+@keyframes miSpin{to{transform:rotate(360deg);}}
+.mi-check{flex-shrink:0;animation:miCheckPop .45s cubic-bezier(.34,1.8,.64,1) both;}
+@keyframes miCheckPop{0%{transform:scale(.3);opacity:0;}60%{transform:scale(1.25);opacity:1;}100%{transform:scale(1);}}
+.mi-btn-success{background:#2D7D6B!important;color:#fff!important;border-color:#2D7D6B!important;}
+.mi-copy-btn{padding:10px 18px;border:1.5px solid var(--borderl);border-radius:10px;background:#fff;color:var(--b);font-weight:600;cursor:pointer;font-size:.85rem;font-family:var(--fb);}
+.mi-copy-btn:hover{border-color:var(--t);color:var(--t);}
+.mi-copy-btn.mi-btn-success:hover{color:#fff;}
+.mi-hint{font-size:.8rem;color:var(--tlt);text-align:center;margin-top:10px;}
+
+/* OTP shake on error */
+@keyframes miShake{10%,90%{transform:translateX(-1px);}20%,80%{transform:translateX(2px);}30%,50%,70%{transform:translateX(-5px);}40%,60%{transform:translateX(5px);}}
+.mi-shake{animation:miShake .5s ease both;}
+.mi-shake input{border-color:#DC2626!important;}
+
+/* Bouncy toggle switch */
+.mi-switch{position:relative;width:52px;height:30px;flex-shrink:0;border:none;border-radius:50px;background:#D8C7B4;cursor:pointer;padding:0;transition:background .25s ease;}
+.mi-switch.on{background:var(--t);}
+.mi-switch-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(44,21,8,.25);transition:transform .45s cubic-bezier(.34,1.8,.64,1);}
+.mi-switch.on .mi-switch-knob{transform:translateX(22px);}
+.mi-switch:active .mi-switch-knob{width:28px;}
+.mi-switch.on:active .mi-switch-knob{transform:translateX(18px);}
+
+/* Subtle card hover grow (fine pointers only) */
+@media(hover:hover) and (pointer:fine){
+  .lcard,.premium-card,.price-c,.feat,.tcard,.pj-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;}
+  .lcard:hover{transform:translateY(-3px) scale(1.015);box-shadow:var(--shl);}
+  .premium-card:hover,.price-c:hover{transform:translateY(-3px) scale(1.012);box-shadow:var(--shm);}
+  .feat:hover{transform:translateY(-4px) scale(1.012);}
+  .tcard:hover{transform:translateY(-3px) scale(1.012);}
+  .pj-card:hover{transform:translateY(-2px) scale(1.01);}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .mi-btn,.mi-switch,.mi-switch-knob,.lcard,.premium-card,.price-c,.feat,.tcard,.pj-card{transition:none!important;}
+  .mi-btn:active:not(:disabled){transform:none;}
+  .mi-spinner{animation-duration:1.6s;}
+  .mi-check,.mi-shake{animation:none!important;}
+  .lcard:hover,.premium-card:hover,.price-c:hover,.feat:hover,.tcard:hover,.pj-card:hover{transform:none!important;}
+}

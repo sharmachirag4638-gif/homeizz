@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase-browser';
 import { PLANS } from '@/lib/plans';
 import { trialState, hasLiveSubscription, accessState, effectivePlanId, GRACE_DAYS } from '@/lib/trial';
 import { triggerWelcomeEmail } from '@/lib/welcome-client';
+import { CopyButton } from '@/components/MicroInteractions';
 
 export const dynamic = 'force-dynamic';
 
@@ -585,6 +586,13 @@ export default function ProDashboard(){
 
               <div style={{background:'#fff',borderRadius:16,padding:'24px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:16}}>Quick Actions</h3>
+                <div style={{marginBottom:10}}>
+                  <CopyButton
+                    text={() => `${window.location.origin}/designer/${user?.id || ''}`}
+                    label="Copy my profile link"
+                    style={{width:'100%'}}
+                  />
+                </div>
                 <div style={{display:'flex',flexDirection:'column',gap:10}}>
                   {[
                     {icon:'—',label:'Add a new listing',action:()=>router.push('/pro-dashboard/add-listing')},
@@ -760,6 +768,9 @@ export default function ProDashboard(){
                 <div style={{display:'inline-flex',alignItems:'center',gap:6,background:`${currentPlan.color}20`,color:currentPlan.color,fontSize:'.72rem',fontWeight:700,padding:'3px 10px',borderRadius:50,marginTop:6}}>
                   {currentPlan.name} Plan
                 </div>
+                <div style={{marginTop:10}}>
+                  <CopyButton text={() => `${window.location.origin}/designer/${user?.id || ''}`} label="Copy profile link" />
+                </div>
               </div>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
@@ -863,7 +874,7 @@ export default function ProDashboard(){
                         </div>
                       ))}
                     </div>
-                    <button onClick={()=>startOrChangeSubscription(p.id)} disabled={disabled} style={{width:'100%',padding:'11px',border:`2px solid ${p.color}`,borderRadius:10,background:isCurrentBilling?p.color:'transparent',color:isCurrentBilling?'#fff':p.color,fontWeight:700,cursor:disabled?'not-allowed':'pointer',fontSize:'.85rem',opacity:disabled ? .85 : 1}}>
+                    <button onClick={()=>startOrChangeSubscription(p.id)} disabled={disabled} title={isCurrentBilling ? 'This is your current plan' : billingBusy ? 'Please wait for the current billing action to finish' : undefined} style={{width:'100%',padding:'11px',border:`2px solid ${p.color}`,borderRadius:10,background:isCurrentBilling?p.color:'transparent',color:isCurrentBilling?'#fff':p.color,fontWeight:700,cursor:disabled?'not-allowed':'pointer',fontSize:'.85rem',opacity:disabled ? .85 : 1}}>
                       {label}
                     </button>
                   </div>

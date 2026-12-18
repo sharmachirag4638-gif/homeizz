@@ -3,6 +3,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { triggerWelcomeEmail } from '@/lib/welcome-client';
+import { SubmitButton } from '@/components/MicroInteractions';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,8 @@ function VerifyForm() {
   const [resent, setResent] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [shake, setShake] = useState(false);
+  const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -55,9 +58,16 @@ function VerifyForm() {
     }
   }
 
+  function shakeOtp() {
+    setShake(false);
+    // Restart the animation even on repeated errors.
+    requestAnimationFrame(() => setShake(true));
+    setTimeout(() => setShake(false), 550);
+  }
+
   async function verify() {
     const token = otp.join('');
-    if (token.length < 6) return setErr('Please enter the 6-digit code');
+    if (token.length < 6) { shakeOtp(); return setErr('Please enter the 6-digit code'); }
     setBusy(true); setErr('');
     try {
       let { error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
@@ -66,7 +76,9 @@ function VerifyForm() {
         error = retry.error;
       }
       if (error) throw error;
+      setVerified(true);
       triggerWelcomeEmail();
+      await new Promise(r => setTimeout(r, 700));
       // Redirect based on role
       if (role === 'professional') {
         router.push('/pro-dashboard');
@@ -74,6 +86,7 @@ function VerifyForm() {
         router.push('/dashboard');
       }
     } catch(e) {
+      shakeOtp();
       setErr(e.message || 'Invalid code. Please try again.');
     } finally { setBusy(false); }
   }
@@ -115,7 +128,7 @@ function VerifyForm() {
           <p style={{color:'var(--t)',fontWeight:700,fontSize:'.95rem',marginBottom:8}}>{email||'your email'}</p>
           <p style={{color:'var(--tlt)',fontSize:'.8rem',marginBottom:32}}>Code usually arrives within a minute. If you do not see it, check spam / promotions.</p>
 
-          <div style={{display:'flex',gap:8,justifyContent:'center',marginBottom:24}}>
+          <div className={shake ? 'mi-shake' : ''} style={{display:'flex',gap:8,justifyContent:'center',marginBottom:24}}>
             {otp.map((digit,i)=>(
               <input key={i} id={`otp-${i}`} type="text" inputMode="numeric" autoComplete={i===0?'one-time-code':'off'}
                 aria-label={`Digit ${i+1} of 6`} value={digit}
@@ -126,9 +139,17 @@ function VerifyForm() {
 
           {err&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:10,padding:'10px 14px',marginBottom:16,fontSize:'.84rem'}}>{err}</div>}
 
-          <button onClick={verify} disabled={busy} style={{width:'100%',padding:'14px',background:busy?'var(--borderl)':'var(--t)',color:'#fff',border:'none',borderRadius:12,fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem',marginBottom:16}}>
-            {busy?'Verifying...':'Verify Email'}
-          </button>
+          <SubmitButton
+            onClick={verify}
+            state={verified ? 'success' : busy ? 'busy' : 'idle'}
+            idleLabel="Verify Email"
+            busyLabel="Verifying..."
+            successLabel="Verified"
+            disabled={otp.join('').length < 6}
+            disabledReason="Enter all 6 digits of the code first"
+            style={{width:'100%',padding:'14px',background:'var(--t)',color:'#fff',border:'none',borderRadius:12,fontWeight:700,cursor:'pointer',fontSize:'.95rem',marginBottom:16,opacity:otp.join('').length < 6 ? .55 : 1}}
+          />
+          {otp.join('').length < 6 && <p className="mi-hint" style={{marginTop:-6,marginBottom:14}}>Enter all 6 digits to verify.</p>}
 
           <p style={{fontSize:'.8rem',color:'var(--tlt)'}}>
             Didn&apos;t receive the code?{' '}

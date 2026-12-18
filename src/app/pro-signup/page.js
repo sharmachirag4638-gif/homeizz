@@ -6,6 +6,7 @@ import { CITIES as CITY_LIST } from '@/lib/cities';
 import { PLANS as PLAN_LIST } from '@/lib/plans';
 import { createClient } from '@/lib/supabase-browser';
 import { triggerWelcomeEmail } from '@/lib/welcome-client';
+import { SubmitButton, ToggleSwitch } from '@/components/MicroInteractions';
 
 export const dynamic = 'force-dynamic';
 
@@ -152,6 +153,8 @@ function ProSignupForm(){
   const [err,setErr] = useState('');
   const [billing,setBilling] = useState(searchParams.get('billing')==='annual'?'annual':'monthly');
   const [existingUser,setExistingUser] = useState(null);
+  const [continueOk,setContinueOk] = useState(false);
+  const [finalOk,setFinalOk] = useState(false);
 
   const [email,setEmail] = useState('');
   const [phone,setPhone] = useState('');
@@ -207,29 +210,37 @@ function ProSignupForm(){
   function toggleStyle(s){setStyles(prev=>prev.includes(s)?prev.filter(x=>x!==s):[...prev,s]);}
   function toggleProjectType(t){setProjectTypes(prev=>prev.includes(t)?prev.filter(x=>x!==t):[...prev,t]);}
 
-  function nextStep(){
-    setErr('');
+  function stepError(){
     if(step===1){
-      if(!email||!phone||(!existingUser&&(!password||!confirmPassword))) return setErr('Please fill all fields');
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setErr('Please enter a valid email address');
+      if(!email||!phone||(!existingUser&&(!password||!confirmPassword))) return 'Please fill all fields';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Please enter a valid email address';
       const phoneDigits = phone.replace(/\D/g,'');
       const phoneTen = phoneDigits.length>10 ? phoneDigits.slice(-10) : phoneDigits;
-      if(!/^[6-9]\d{9}$/.test(phoneTen)) return setErr('Please enter a valid 10-digit mobile number');
-      if(!existingUser&&password!==confirmPassword) return setErr('Passwords do not match');
-      if(!existingUser&&password.length<8) return setErr('Password must be at least 8 characters');
+      if(!/^[6-9]\d{9}$/.test(phoneTen)) return 'Please enter a valid 10-digit mobile number';
+      if(!existingUser&&password!==confirmPassword) return 'Passwords do not match';
+      if(!existingUser&&password.length<8) return 'Password must be at least 8 characters';
     }
     if(step===2){
-      if(!profileType) return setErr('Please select Individual or Firm');
-      if(profileType==='individual'&&!name) return setErr('Please enter your full name');
-      if(profileType==='firm'&&(!companyName||!gst||!contactPerson)) return setErr('Please fill all fields');
+      if(!profileType) return 'Please select Individual or Firm';
+      if(profileType==='individual'&&!name) return 'Please enter your full name';
+      if(profileType==='firm'&&(!companyName||!gst||!contactPerson)) return 'Please fill all fields';
     }
-    if(step===3){if(!proType||!experience||!minBudget) return setErr('Please fill all required fields');}
-    if(step===4){if(!primaryCity) return setErr('Please select your primary city');}
+    if(step===3){if(!proType||!experience||!minBudget) return 'Please fill all required fields';}
+    if(step===4){if(!primaryCity) return 'Please select your primary city';}
     if(step===5){
-      if(specialities.length===0&&!otherStyle.trim()) return setErr('Select at least one speciality');
-      if(projectTypes.length===0&&!otherProjectType.trim()) return setErr('Select at least one project type');
+      if(specialities.length===0&&!otherStyle.trim()) return 'Select at least one speciality';
+      if(projectTypes.length===0&&!otherProjectType.trim()) return 'Select at least one project type';
     }
-    setStep(s=>s+1);
+    return '';
+  }
+
+  function nextStep(){
+    const problem = stepError();
+    if(problem) return setErr(problem);
+    setErr('');
+    // Brief checkmark on Continue, then advance.
+    setContinueOk(true);
+    setTimeout(()=>{ setContinueOk(false); setStep(s=>s+1); }, 300);
   }
 
   async function createAccount(){
@@ -268,6 +279,8 @@ function ProSignupForm(){
       }, { onConflict: 'id' });
       if(profileError) throw profileError;
 
+      setFinalOk(true);
+      await new Promise(r=>setTimeout(r,700));
       router.push('/pro-dashboard?billing=1');
       return;
     }
@@ -280,6 +293,8 @@ function ProSignupForm(){
     if(data?.user?.identities?.length === 0){
       throw new Error('An account with this email already exists. Please sign in instead.');
     }
+    setFinalOk(true);
+    await new Promise(r=>setTimeout(r,700));
     router.push(`/verify?email=${encodeURIComponent(email.trim().toLowerCase())}&role=professional`);
   }
 
@@ -289,6 +304,7 @@ function ProSignupForm(){
       await createAccount();
     } catch(e){
       setErr(e.message||'Something went wrong');
+      setFinalOk(false);
       setBusy(false);
     }
   }
@@ -421,10 +437,8 @@ function ProSignupForm(){
                     ))}
                   </div>
                 </div>
-                <div onClick={()=>setPanIndia(!panIndia)} style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px',border:`2px solid ${panIndia?'var(--t)':'var(--borderl)'}`,borderRadius:12,cursor:'pointer',background:panIndia?'var(--tpp)':'#fff'}}>
-                  <div style={{width:22,height:22,borderRadius:6,border:`2px solid ${panIndia?'var(--t)':'var(--borderl)'}`,background:panIndia?'var(--t)':'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                    {panIndia&&<span style={{color:'#fff',fontSize:'14px'}}></span>}
-                  </div>
+                <div style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px',border:`2px solid ${panIndia?'var(--t)':'var(--borderl)'}`,borderRadius:12,background:panIndia?'var(--tpp)':'#fff'}}>
+                  <ToggleSwitch checked={panIndia} onChange={setPanIndia} label="I take Pan-India projects" />
                   <div>
                     <div style={{fontWeight:600,color:'var(--b)',fontSize:'.9rem'}}>I take Pan-India projects</div>
                     <div style={{fontSize:'.78rem',color:'var(--tlt)'}}>Remote consultations across India</div>
@@ -569,12 +583,26 @@ function ProSignupForm(){
           <div style={{display:'flex',gap:12,marginTop:32}}>
             {step>1&&<button onClick={()=>setStep(s=>s-1)} style={{flex:1,padding:'14px',border:'2px solid var(--borderl)',borderRadius:12,background:'#fff',color:'var(--tm)',fontWeight:600,cursor:'pointer',fontSize:'.9rem'}}>Back</button>}
             {step<7
-              ?<button onClick={nextStep} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)'}}>Continue</button>
-              :<button onClick={submit} disabled={busy} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:busy?'var(--borderl)':'var(--t)',color:'#fff',fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem'}}>
-                {busy?'Setting up...':existingUser?'Upgrade Account & Start Free Starter Trial':'Create Account & Start Free Starter Trial'}
-              </button>
+              ?<SubmitButton
+                  onClick={nextStep}
+                  state={continueOk?'success':'idle'}
+                  idleLabel="Continue"
+                  successLabel="Looks good"
+                  disabled={!!stepError()}
+                  disabledReason={stepError()}
+                  style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)',opacity:stepError() ? .55 : 1}}
+                />
+              :<SubmitButton
+                  onClick={submit}
+                  state={finalOk?'success':busy?'busy':'idle'}
+                  idleLabel={existingUser?'Upgrade Account & Start Free Starter Trial':'Create Account & Start Free Starter Trial'}
+                  busyLabel="Setting up..."
+                  successLabel="Account ready"
+                  style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem'}}
+                />
             }
           </div>
+          {step<7&&stepError()&&<p className="mi-hint">{stepError()} to continue.</p>}
           {step===1&&!existingUser&&<p style={{textAlign:'center',marginTop:20,fontSize:'.82rem',color:'var(--tlt)'}}>Already have an account? <span onClick={()=>router.push('/auth')} style={{color:'var(--t)',fontWeight:600,cursor:'pointer'}}>Sign in</span></p>}
         </div>
       </div>

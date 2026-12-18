@@ -6,6 +6,7 @@ import { CITIES as CITY_LIST } from '@/lib/cities';
 import { ARCHITECTURE_STYLES, INTERIOR_CATEGORIES } from '@/lib/styles';
 import { hasProAccess, effectivePlanId } from '@/lib/trial';
 import { PLANS } from '@/lib/plans';
+import { SubmitButton } from '@/components/MicroInteractions';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,6 +63,8 @@ export default function AddListing() {
   const [err, setErr] = useState('');
   const [success, setSuccess] = useState(false);
   const [step, setStep] = useState(1);
+  const [continueOk, setContinueOk] = useState(false);
+  const [publishOk, setPublishOk] = useState(false);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -170,12 +173,20 @@ export default function AddListing() {
     setPhotoPreviews(prev => prev.filter((_,i) => i !== idx));
   }
 
+  function stepError() {
+    if (step===1 && (!title||!description||!listingType||!city)) return 'Fill title, description, listing type and city';
+    if (step===2 && (!style||!projectType)) return 'Select a style and project type';
+    if (step===3 && !priceUnit) return 'Select a price unit';
+    if (step===3 && priceUnit!=='on request'&&!price) return 'Enter a price';
+    return '';
+  }
+
   function nextStep() {
+    const problem = stepError();
+    if (problem) return setErr(problem);
     setErr('');
-    if (step===1) { if (!title||!description||!listingType||!city) return setErr('Please fill all required fields'); }
-    if (step===2) { if (!style||!projectType) return setErr('Please select style and project type'); }
-    if (step===3) { if (!priceUnit) return setErr('Please select a price unit'); if (priceUnit!=='on request'&&!price) return setErr('Please enter a price'); }
-    setStep(s=>s+1);
+    setContinueOk(true);
+    setTimeout(()=>{ setContinueOk(false); setStep(s=>s+1); }, 300);
   }
 
   async function submit() {
@@ -223,6 +234,8 @@ export default function AddListing() {
         style, project_type: projectType, status: 'live',
       });
       if (insertErr) throw insertErr;
+      setPublishOk(true);
+      await new Promise(r=>setTimeout(r,800));
       setSuccess(true);
     } catch(e) {
       setErr(e.message||'Something went wrong. Please try again.');
@@ -443,12 +456,29 @@ export default function AddListing() {
           <div style={{display:'flex',gap:12,marginTop:32}}>
             {step>1&&<button onClick={()=>setStep(s=>s-1)} style={{flex:1,padding:'14px',border:'2px solid var(--borderl)',borderRadius:12,background:'#fff',color:'var(--tm)',fontWeight:600,cursor:'pointer',fontSize:'.9rem'}}>← Back</button>}
             {step<4
-              ?<button onClick={nextStep} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)'}}>Continue</button>
-              :<button onClick={submit} disabled={busy} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:busy?'var(--borderl)':'var(--t)',color:'#fff',fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem'}}>
-                {busy?'Publishing...':'Publish Listing'}
-              </button>
+              ?<SubmitButton
+                  onClick={nextStep}
+                  state={continueOk?'success':'idle'}
+                  idleLabel="Continue"
+                  successLabel="Looks good"
+                  disabled={!!stepError()}
+                  disabledReason={stepError()}
+                  style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)',opacity:stepError() ? .55 : 1}}
+                />
+              :<SubmitButton
+                  onClick={submit}
+                  state={publishOk?'success':busy?'busy':'idle'}
+                  idleLabel="Publish Listing"
+                  busyLabel="Publishing..."
+                  successLabel="Published"
+                  disabled={!coverImage}
+                  disabledReason="Upload a cover photo first"
+                  style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',opacity:!coverImage ? .55 : 1}}
+                />
             }
           </div>
+          {step<4&&stepError()&&<p className="mi-hint">{stepError()} to continue.</p>}
+          {step===4&&!coverImage&&<p className="mi-hint">Upload a cover photo to publish.</p>}
         </div>
       </div>
     </div>

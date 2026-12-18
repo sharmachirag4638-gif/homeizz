@@ -2,6 +2,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
+import { SubmitButton, ButtonSpinner } from "@/components/MicroInteractions";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ function AuthForm() {
   const [googleBusy, setGoogleBusy] = useState(false);
   const [err, setErr] = useState("");
   const [success, setSuccess] = useState("");
+  const [btnSuccess, setBtnSuccess] = useState(false);
 
   useEffect(() => {
     sb.auth.getUser().then(({ data }) => {
@@ -86,7 +88,8 @@ function AuthForm() {
           options: { data: { full_name: fullName.trim(), phone: digits.slice(-10), role: "homeowner" } },
         });
         if (error) throw error;
-        // Redirect to verify page with email
+        setBtnSuccess(true);
+        await new Promise(r => setTimeout(r, 650));
         router.push(`/verify?email=${encodeURIComponent(cleanEmail)}`);
       } else {
         const { data, error } = await sb.auth.signInWithPassword({
@@ -94,12 +97,15 @@ function AuthForm() {
           password,
         });
         if (error) throw error;
+        setBtnSuccess(true);
+        await new Promise(r => setTimeout(r, 650));
         const meta = data.user?.user_metadata;
         if (meta?.role === "professional") router.push("/pro-dashboard");
         else router.push(redirect === "/" ? "/dashboard" : redirect);
       }
     } catch (e2) {
       setErr(e2.message || "Something went wrong");
+      setBtnSuccess(false);
     } finally {
       setBusy(false);
     }
@@ -177,6 +183,7 @@ function AuthForm() {
         <button
           onClick={signInWithGoogle}
           disabled={googleBusy}
+          title={googleBusy ? "Connecting to Google, please wait" : undefined}
           style={{
             width: "100%",
             padding: "13px",
@@ -212,7 +219,7 @@ function AuthForm() {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          {googleBusy ? "Connecting..." : "Continue with Google"}
+          {googleBusy ? <><ButtonSpinner />Connecting...</> : "Continue with Google"}
         </button>
 
         {/* Divider */}
@@ -369,12 +376,15 @@ function AuthForm() {
               </button>
             </div>
           )}
-          <button
+          <SubmitButton
             type="submit"
-            disabled={busy}
+            state={btnSuccess ? "success" : busy ? "busy" : "idle"}
+            idleLabel={mode === "signup" ? "Create Free Account" : "Sign In"}
+            busyLabel="Please wait..."
+            successLabel={mode === "signup" ? "Account created" : "Signed in"}
             style={{
               padding: "14px",
-              background: busy ? "#E5E7EB" : "var(--t)",
+              background: "var(--t)",
               color: "#fff",
               border: "none",
               borderRadius: 12,
@@ -382,14 +392,9 @@ function AuthForm() {
               cursor: busy ? "not-allowed" : "pointer",
               fontSize: ".95rem",
               marginTop: 4,
+              width: "100%",
             }}
-          >
-            {busy
-              ? "Please wait..."
-              : mode === "signup"
-                ? "Create Free Account"
-                : "Sign In"}
-          </button>
+          />
         </form>
 
         <div

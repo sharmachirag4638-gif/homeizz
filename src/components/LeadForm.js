@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { CITIES } from '@/lib/cities';
+import { SubmitButton } from '@/components/MicroInteractions';
 
 const PRO_CATEGORIES = [
   { value: 'architect', label: 'Architecture' },
@@ -25,7 +26,7 @@ const BUDGETS = [
 
 export default function LeadForm({ kind, source, cta = 'Submit', done }) {
   const isPro = kind === 'professional';
-  const [state, setState] = useState('idle'); // idle | sending | sent | error
+  const [state, setState] = useState('idle'); // idle | sending | success | sent | error
   const [err, setErr] = useState('');
   const [f, setF] = useState({
     name: '', phone: '', email: '', city: '', category: '',
@@ -46,7 +47,9 @@ export default function LeadForm({ kind, source, cta = 'Submit', done }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || 'Something went wrong.');
-      setState('sent');
+      // Checkmark on the button first, then the thank-you panel.
+      setState('success');
+      setTimeout(() => setState('sent'), 900);
     } catch (e2) {
       setErr(e2.message || 'Something went wrong.');
       setState('error');
@@ -155,9 +158,19 @@ export default function LeadForm({ kind, source, cta = 'Submit', done }) {
         aria-hidden="true"
       />
 
-      <button type="submit" className="lead-btn" disabled={state === 'sending'}>
-        {state === 'sending' ? 'Sending…' : cta}
-      </button>
+      <SubmitButton
+        type="submit"
+        className="lead-btn"
+        state={state === 'sending' ? 'busy' : state === 'success' ? 'success' : 'idle'}
+        idleLabel={cta}
+        busyLabel="Sending…"
+        successLabel="Sent"
+        disabled={!f.name.trim() || !f.phone.trim()}
+        disabledReason="Add your name and mobile number first"
+      />
+      {(!f.name.trim() || !f.phone.trim()) && state === 'idle' && (
+        <p className="mi-hint">Add your name and mobile number to send.</p>
+      )}
       <p className="lead-legal">No payment. No account needed. Takes about a minute.</p>
     </form>
   );

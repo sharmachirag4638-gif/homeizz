@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase-browser';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { toPaise } from '@/lib/utils';
+import { SubmitButton, ToggleSwitch } from '@/components/MicroInteractions';
 
 // ──────────────────────────────────────────────────────────────
 // Quote request form — homeowner side.
@@ -23,6 +24,7 @@ export default function RequestQuotePage() {
   const [listing, setListing] = useState(undefined); // undefined=loading, null=not found
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     sb.auth.getUser().then(({ data }) => setUser(data?.user || null));
@@ -54,6 +56,7 @@ export default function RequestQuotePage() {
     });
     setBusy(false);
     if (error) { setMsg('Could not submit: ' + error.message); return; }
+    setSent(true);
     setMsg('Quote request submitted. You can track it in your dashboard; the professional will contact you directly.');
     setTimeout(() => router.push('/dashboard'), 1500);
   }
@@ -127,17 +130,31 @@ export default function RequestQuotePage() {
                       <input id="q-date" type="date" value={form.targetDate} onChange={e=>setForm({...form, targetDate: e.target.value})} />
                     </div>
                     <div className="fi" style={{ justifyContent: 'flex-end' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <input type="checkbox" checked={form.vastuRequired} onChange={e=>setForm({...form, vastuRequired: e.target.checked})} />
-                        Vastu-compliant design required
-                      </label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <ToggleSwitch
+                          checked={form.vastuRequired}
+                          onChange={v => setForm({ ...form, vastuRequired: v })}
+                          label="Vastu-compliant design required"
+                        />
+                        <span>Vastu-compliant design required</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-              <button type="submit" className="pay-btn" disabled={busy}>
-                {busy ? 'Submitting…' : 'Send quote request'}
-              </button>
+              <SubmitButton
+                type="submit"
+                className="pay-btn"
+                state={sent ? 'success' : busy ? 'busy' : 'idle'}
+                idleLabel="Send quote request"
+                busyLabel="Submitting…"
+                successLabel="Request sent"
+                disabled={!form.city.trim() || !form.scope.trim()}
+                disabledReason="Add your city and what you want designed first"
+              />
+              {(!form.city.trim() || !form.scope.trim()) && (
+                <p className="mi-hint">Add your city and what you want designed to send.</p>
+              )}
               <p className="pay-secure">Free to request. Homeizz does not handle project payments — you pay the professional directly, on terms you agree with them.</p>
             </form>
           </div>
