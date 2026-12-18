@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { PLANS } from '@/lib/plans';
-import { trialState, hasLiveSubscription } from '@/lib/trial';
+import { trialState, hasLiveSubscription, accessState, GRACE_DAYS } from '@/lib/trial';
 import { triggerWelcomeEmail } from '@/lib/welcome-client';
 
 export const dynamic = 'force-dynamic';
@@ -291,7 +291,10 @@ export default function ProDashboard(){
   const pendingInterval = normalizeBillingInterval(account.subscription_pending_interval);
   const hasPaidAccess = hasLiveSubscription(profile);
   const trial = trialState(profile, user);
-  const hasAccess = hasPaidAccess || trial.active;
+  const access = accessState(profile, user);
+  // Grace buffer counts as access: listings stay visible for GRACE_DAYS
+  // after a trial/plan ends, with warnings, before they are hidden.
+  const hasAccess = access.phase !== 'expired';
   const hasBillingSubscription = hasPaidAccess;
   const pendingPlanDetails = pendingPlan ? planDetails[pendingPlan] : null;
   const newEnquiries = enquiries.filter(e=>e.status==='new').length;
@@ -312,7 +315,7 @@ export default function ProDashboard(){
           <div style={{fontSize:'.72rem',fontWeight:800,letterSpacing:'1.2px',textTransform:'uppercase',color:'var(--t)',marginBottom:10}}>{trial.endsAt ? 'Free trial ended' : 'Billing required'}</div>
           <h1 style={{fontFamily:'var(--fd)',color:'var(--b)',fontSize:'2rem',marginBottom:8}}>Complete billing to open your professional dashboard</h1>
           <p style={{color:'var(--tm)',fontSize:'.95rem',lineHeight:1.7,maxWidth:720}}>
-            Your professional profile is saved. Your 3-month free trial has ended, so listings and dashboard tools need an active plan to continue. No commission on projects, ever.
+            Your professional profile and listings are saved, but hidden from homeowners because your trial/plan and its {GRACE_DAYS}-day grace buffer have ended. Renew any plan to make them visible again instantly. No commission on projects, ever.
           </p>
           {billingError&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:10,padding:'12px 16px',marginTop:18,fontSize:'.85rem',fontWeight:600}}>{billingError}</div>}
           {billingMessage&&<div style={{background:'#ECFDF5',border:'1px solid #A7F3D0',color:'#065F46',borderRadius:10,padding:'12px 16px',marginTop:18,fontSize:'.85rem',fontWeight:600}}>{billingMessage}</div>}
@@ -441,10 +444,30 @@ export default function ProDashboard(){
           )}
         </div>
 
-        {!hasPaidAccess && trial.active && (
+        {access.phase==='grace' && (
+          <div role="alert" style={{background:'#FEF2F2',border:'1.5px solid #FECACA',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+            <div>
+              <div style={{fontWeight:700,color:'#991B1B',fontSize:'.95rem'}}>Your trial/plan has ended — grace period: {access.graceDaysLeft} {access.graceDaysLeft===1?'day':'days'} left</div>
+              <div style={{color:'#7F1D1D',fontSize:'.85rem',marginTop:2}}>Your listings are still visible to homeowners until {formatBillingDate(access.graceEndsAt)}. After that they will be hidden until you renew. Your data stays saved either way.</div>
+            </div>
+            <button onClick={()=>setTab('subscription')} style={{padding:'10px 20px',background:'#DC2626',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>Renew now</button>
+          </div>
+        )}
+
+        {!hasPaidAccess && trial.active && trial.daysLeft<=7 && (
+          <div role="alert" style={{background:'#FFFBEB',border:'1.5px solid #FDE68A',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+            <div>
+              <div style={{fontWeight:700,color:'#92400E',fontSize:'.95rem'}}>Free Starter trial ends in {trial.daysLeft} {trial.daysLeft===1?'day':'days'} ({formatBillingDate(trial.endsAt)})</div>
+              <div style={{color:'#78350F',fontSize:'.85rem',marginTop:2}}>Pick a plan to stay visible without a break. Miss the date and you still get a {GRACE_DAYS}-day grace buffer with reminders before listings are hidden.</div>
+            </div>
+            <button onClick={()=>setTab('subscription')} style={{padding:'10px 20px',background:'#D97706',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>Choose plan</button>
+          </div>
+        )}
+
+        {!hasPaidAccess && trial.active && trial.daysLeft>7 && (
           <div style={{background:'var(--tpp)',border:'1.5px solid var(--tp)',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
             <div>
-              <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem'}}>Free trial — {trial.daysLeft} {trial.daysLeft===1?'day':'days'} left</div>
+              <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem'}}>Free Starter trial — {trial.daysLeft} {trial.daysLeft===1?'day':'days'} left</div>
               <div style={{color:'var(--tm)',fontSize:'.85rem',marginTop:2}}>Full dashboard and listings are free until {formatBillingDate(trial.endsAt)}. No card needed during the trial.</div>
             </div>
             <button onClick={()=>setTab('subscription')} style={{padding:'10px 20px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>See plans</button>
@@ -561,7 +584,7 @@ export default function ProDashboard(){
                         :<div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'2.5rem'}}></div>
                       }
                       <div style={{position:'absolute',top:10,right:10,background:listing.status==='live'?'#D1FAE5':'#FEF3C7',color:listing.status==='live'?'#065F46':'#92400E',fontSize:'.65rem',fontWeight:700,padding:'3px 8px',borderRadius:50}}>
-                        {listing.status==='live'?'● Live':'● Draft'}
+                        {listing.status==='live'?'● Live':listing.status==='hidden'?'● Hidden — renew to show':'● Draft'}
                       </div>
                     </div>
                     <div style={{padding:'16px'}}>

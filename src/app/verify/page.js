@@ -1,5 +1,5 @@
 'use client';
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { triggerWelcomeEmail } from '@/lib/welcome-client';
@@ -16,6 +16,14 @@ function VerifyForm() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [resent, setResent] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   function handleOtp(val, idx) {
     const digits = val.replace(/\D/g, '');
@@ -52,7 +60,11 @@ function VerifyForm() {
     if (token.length < 6) return setErr('Please enter the 6-digit code');
     setBusy(true); setErr('');
     try {
-      const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      let { error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
+      if (error) {
+        const retry = await sb.auth.verifyOtp({ email, token, type: 'email' });
+        error = retry.error;
+      }
       if (error) throw error;
       triggerWelcomeEmail();
       // Redirect based on role
@@ -67,8 +79,22 @@ function VerifyForm() {
   }
 
   async function resend() {
-    const { error } = await sb.auth.resend({ type: 'signup', email });
-    if (!error) setResent(true);
+    if (resendBusy || cooldown > 0) return;
+    if (!email) { setErr('Email is missing from this page. Please sign up again.'); return; }
+    setResendBusy(true); setErr('');
+    try {
+      const { error } = await sb.auth.resend({ type: 'signup', email });
+      if (error) throw error;
+      setResent(true);
+      setCooldown(60);
+    } catch (e) {
+      // Surface send failures instead of failing silently — a rate-limit or
+      // SMTP error here is exactly why a code may not have arrived.
+      const msg = e.message || 'Could not resend the code.';
+      setErr(/rate|limit|too many/i.test(msg)
+        ? 'Too many codes requested. Please wait a few minutes, check spam/promotions, then resend.'
+        : `Could not send the code: ${msg}`);
+    } finally { setResendBusy(false); }
   }
 
   return (
@@ -78,10 +104,16 @@ function VerifyForm() {
           Home<span style={{color:'var(--b)'}}>izz</span>
         </div>
         <div style={{background:'#fff',borderRadius:24,padding:'40px 24px',border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
-          <div style={{width:72,height:72,background:'var(--tpp)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px',fontSize:'2rem'}}></div>
+          <div aria-hidden="true" style={{width:72,height:72,background:'var(--t)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px',boxShadow:'0 8px 24px rgba(196,98,45,.35)'}}>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+              <path d="m3.5 7 8.5 6 8.5-6"/>
+            </svg>
+          </div>
           <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Check your email</h2>
           <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:8}}>We sent a 6-digit code to</p>
-          <p style={{color:'var(--t)',fontWeight:700,fontSize:'.95rem',marginBottom:32}}>{email||'your email'}</p>
+          <p style={{color:'var(--t)',fontWeight:700,fontSize:'.95rem',marginBottom:8}}>{email||'your email'}</p>
+          <p style={{color:'var(--tlt)',fontSize:'.8rem',marginBottom:32}}>Code usually arrives within a minute. If you do not see it, check spam / promotions.</p>
 
           <div style={{display:'flex',gap:8,justifyContent:'center',marginBottom:24}}>
             {otp.map((digit,i)=>(
@@ -100,9 +132,9 @@ function VerifyForm() {
 
           <p style={{fontSize:'.8rem',color:'var(--tlt)'}}>
             Didn't receive the code?{' '}
-            {resent
-              ?<span style={{color:'var(--sage)',fontWeight:600}}>Code sent! </span>
-              :<button type="button" onClick={resend} style={{background:'none',border:'none',color:'var(--t)',fontWeight:600,cursor:'pointer',fontSize:'.8rem',padding:0}}>Resend</button>
+            {cooldown > 0
+              ?<span style={{color:'var(--sage)',fontWeight:600}}>Code sent — resend available in {cooldown}s</span>
+              :<button type="button" onClick={resend} disabled={resendBusy} style={{background:'none',border:'none',color:'var(--t)',fontWeight:600,cursor:resendBusy?'wait':'pointer',fontSize:'.8rem',padding:0}}>{resendBusy?'Sending...':resent?'Resend again':'Resend'}</button>
             }
           </p>
         </div>

@@ -6,7 +6,7 @@ import { PLANS } from '@/lib/plans';
 const FAQ = [
   {
     q: 'How do paid professional plans work?',
-    a: 'Your first 3 months are free, with no card needed. After the trial, choose a monthly or annual plan; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard.',
+    a: 'Every professional starts with a 3-month free trial on the Starter plan, with no card needed. After the trial, stay on Starter or upgrade to Growth or Pro; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard. Your listings stay visible the whole time your trial or plan is active.',
   },
   {
     q: 'Do you take a commission on projects I close?',
@@ -14,7 +14,7 @@ const FAQ = [
   },
   {
     q: 'What happens if I cancel?',
-    a: 'Cancel anytime from your dashboard. Your listings stay live until the end of your current billing period, then your account moves to an inactive state (your profile remains, but listings are paused).',
+    a: 'Cancel anytime from your dashboard. Your listings stay live until the end of your current billing period, plus a 7-day grace buffer with reminder notifications. After that, listings are hidden until you renew — your profile and data stay saved, nothing is deleted.',
   },
   {
     q: 'Can I upgrade or downgrade plans?',
@@ -46,7 +46,7 @@ export default function PricingClient() {
             Simple pricing.<br/>No commission. No tricks.
           </h1>
           <p style={{ fontSize: 'clamp(1rem,1.6vw,1.15rem)', color: 'var(--tm)', maxWidth: 620, margin: '0 auto', lineHeight: 1.6 }}>
-            First 3 months free, no card needed. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
+            Start free for 3 months on the Starter plan, no card needed. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
           </p>
         </div>
       </section>
@@ -134,6 +134,9 @@ export default function PricingClient() {
                     {plan.name}
                   </h3>
                   <div style={{ fontSize: '.82rem', color: 'var(--tlt)' }}>{plan.tagline}</div>
+                  <div style={{ marginTop: 8, display: 'inline-block', fontSize: '.65rem', fontWeight: 800, letterSpacing: '.5px', textTransform: 'uppercase', padding: '3px 9px', borderRadius: 50, background: plan.id==='starter' ? '#6B7F5E' : 'var(--c)', color: plan.id==='starter' ? '#fff' : 'var(--tlt)', border: plan.id==='starter' ? 'none' : '1px solid var(--borderl)' }}>
+                    {plan.id==='starter' ? 'Free trial starts here' : 'Paid upgrade after trial'}
+                  </div>
                 </div>
 
                 <div style={{ marginBottom: 20 }}>
@@ -165,7 +168,7 @@ export default function PricingClient() {
                   textDecoration: 'none', marginBottom: 22,
                   fontFamily: 'inherit',
                 }}>
-                  Start free — 3 months
+                  {plan.id==='starter' ? 'Start free trial — Starter' : 'Start free on Starter'}
                 </Link>
 
                 <div style={{ borderTop: '1px solid var(--borderl)', paddingTop: 20, flex: 1 }}>
@@ -190,7 +193,7 @@ export default function PricingClient() {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: 28, fontSize: '.86rem', color: 'var(--tlt)' }}>
-          3 months free to start. Cancel anytime. No setup fees. No commission on projects.
+          Free trial always starts on Starter for 3 months. Listings stay visible while your trial or plan is active, with a 7-day grace buffer if a payment is missed. Cancel anytime. No setup fees. No commission on projects.
         </div>
       </section>
 
