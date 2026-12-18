@@ -9,7 +9,9 @@ function AuthForm() {
   const sb = createClient();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/';
+  const rawRedirect = searchParams.get('redirect') || '/';
+  // Only same-origin paths (mirrors safeNext in auth/callback).
+  const redirect = (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.startsWith('/\\')) ? rawRedirect : '/';
   const defaultMode = searchParams.get('mode') || 'signin';
   const [mode, setMode] = useState(defaultMode);
   const [email, setEmail] = useState('');

@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
  * No DB writes — pure crypto verification.
  */
 export async function POST(req) {
+  if (process.env.NODE_ENV === 'production') return Response.json({ error: 'Not found' }, { status: 404 });
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {

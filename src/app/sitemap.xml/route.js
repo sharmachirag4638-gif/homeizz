@@ -86,11 +86,16 @@ export async function GET() {
       });
     });
 
-    const { data: profiles } = await sb
-      .from('profiles')
+    let { data: profiles } = await sb
+      .from('public_profiles')
       .select('id,created_at,updated_at')
       .in('user_type', ['professional', 'architect', 'designer'])
       .limit(5000);
+    if (!profiles) ({ data: profiles } = await sb
+      .from('profiles')
+      .select('id,created_at,updated_at')
+      .in('user_type', ['professional', 'architect', 'designer'])
+      .limit(5000));
 
     profiles?.forEach(profile => {
       pushUrl(urls, `/designer/${profile.id}`, {

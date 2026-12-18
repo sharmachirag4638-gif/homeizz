@@ -15,6 +15,22 @@ function getResend() {
 }
 
 const KINDS = ['professional', 'homeowner'];
+
+// Simple in-memory IP throttle (per server instance): max 5 leads/hour/IP.
+// Vercel sets x-forwarded-for; first entry is the client IP.
+const RATE_LIMIT = 5;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
+const leadHits = new Map();
+function rateLimited(request) {
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+  const now = Date.now();
+  const hits = (leadHits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_LIMIT) { leadHits.set(ip, hits); return true; }
+  hits.push(now);
+  leadHits.set(ip, hits);
+  if (leadHits.size > 5000) leadHits.clear();
+  return false;
+}
 const MAX = { name: 120, phone: 20, email: 160, city: 80, category: 120, portfolio_url: 300, budget: 60, message: 1500, source: 80 };
 
 function clean(v, field) {
@@ -45,6 +61,10 @@ export async function POST(request) {
 
     // Honeypot — bots fill hidden fields, humans don't.
     if (body?.company) return Response.json({ ok: true });
+
+    if (rateLimited(request)) {
+      return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
 
     const kind = String(body?.kind || '');
     if (!KINDS.includes(kind)) {
