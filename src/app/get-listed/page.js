@@ -12,7 +12,7 @@ export const metadata = pageMeta({
 });
 
 const POINTS = [
-  { t: 'Free for the first 3 months', d: 'Every studio starts with a 3-month free trial on the Starter plan. No card, no commitment. After that, plans start at ₹499/month — pay only if the enquiries are worth it.' },
+  { t: 'Free for the first 3 months', d: 'Every studio starts with a 90-day free trial on the Starter plan — no payment at signup. Set up UPI/card autopay during the trial; first charge is after 90 days (Starter ₹499/month) and you can cancel anytime before that to pay nothing.' },
   { t: 'We build your profile for you', d: 'Send us your Instagram or a few photos. We write the profile and put it live for you to approve.' },
   { t: 'Direct enquiries, no commission', d: 'Name, number and project details come straight to you. No commission on anything you win, and we never resell your enquiries.' },
 ];

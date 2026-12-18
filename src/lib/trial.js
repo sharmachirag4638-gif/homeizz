@@ -1,5 +1,6 @@
 // Free-trial logic for professional accounts.
-// First batch of studios: 90 days free, no card. The trial end is stored on
+// 90 days free on Starter, no payment at signup; autopay set up during
+// trial, first charge at trial end, cancel anytime. Trial end stored on
 // profiles.trial_ends_at (supabase/06_trial_and_billing_hardening.sql).
 // Until that migration runs, we fall back to profile/account creation + 90
 // days so the dashboard never paywalls a new studio by mistake.
@@ -58,8 +59,16 @@ export function subscriptionEndsAt(profile) {
 //   graceDaysLeft: days left in the grace buffer
 //   reminder: which notification is due today ('7d'|'3d'|'1d'|'expiry'|'grace'|'hidden'|null)
 export function accessState(profile, user) {
+  const trial = trialState(profile, user);
   if (hasLiveSubscription(profile)) {
-    return { phase: 'paid', endsAt: subscriptionEndsAt(profile), graceEndsAt: null, daysLeft: null, graceDaysLeft: 0, reminder: null };
+    // Autopay mandate set up during the trial: subscription is live but the
+    // first charge is deferred to trial end. Keep trial reminders (7/3/1
+    // days before first charge) instead of treating it as plain paid.
+    if (trial.active) {
+      const reminder = trial.daysLeft === 7 ? '7d' : trial.daysLeft === 3 ? '3d' : trial.daysLeft === 1 ? '1d' : null;
+      return { phase: 'trial', autopay: true, endsAt: trial.endsAt, graceEndsAt: null, daysLeft: trial.daysLeft, graceDaysLeft: GRACE_DAYS, reminder };
+    }
+    return { phase: 'paid', autopay: true, endsAt: subscriptionEndsAt(profile), graceEndsAt: null, daysLeft: null, graceDaysLeft: 0, reminder: null };
   }
   const trialEnd = trialEndsAt(profile, user);
   const subEnd = subscriptionEndsAt(profile);
@@ -73,7 +82,7 @@ export function accessState(profile, user) {
   if (now < endsAt.getTime()) {
     const daysLeft = Math.ceil((endsAt.getTime() - now) / DAY_MS);
     const reminder = daysLeft === 7 ? '7d' : daysLeft === 3 ? '3d' : daysLeft === 1 ? '1d' : null;
-    return { phase: 'trial', endsAt, graceEndsAt, daysLeft, graceDaysLeft: GRACE_DAYS, reminder };
+    return { phase: 'trial', autopay: false, endsAt, graceEndsAt, daysLeft, graceDaysLeft: GRACE_DAYS, reminder };
   }
   if (now < graceEndsAt.getTime()) {
     const graceDaysLeft = Math.ceil((graceEndsAt.getTime() - now) / DAY_MS);

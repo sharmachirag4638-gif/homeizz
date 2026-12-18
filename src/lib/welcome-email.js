@@ -49,7 +49,7 @@ function welcomeHtml({ name, professional }) {
     ? { href: 'https://www.homeizz.in/pro-dashboard/add-listing', label: 'List your studio' }
     : { href: 'https://www.homeizz.in/browse', label: 'Browse studios' };
   const body = professional
-    ? 'Your professional account is ready, with a 3-month free trial — no card needed. Add your first listing so homeowners can find your studio and send you enquiries directly, with no commission on your projects.'
+    ? 'Your professional account is ready, with a 90-day free Starter trial — no payment at signup. Set up UPI/card autopay from your dashboard during the trial; the first charge is after 90 days and you can cancel anytime before that. Add your first listing so homeowners can find your studio and send you enquiries directly, with no commission on your projects.'
     : 'Your account is ready. Browse architects and interior designers, compare their portfolios, and send enquiries directly — free for homeowners, with no commission in between.';
   return `<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:32px 24px;background:#FAF6F0;border-radius:16px;">
   <div style="text-align:center;margin-bottom:8px;">

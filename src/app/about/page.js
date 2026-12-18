@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: 'How much does it cost for professionals to list?',
-    a: 'Professional plans are Starter at ₹499/mo (3 listings, basics), Growth at ₹1,499/mo (10 listings + WhatsApp alerts + priority placement + analytics), and Pro at ₹3,999/mo (25 listings + featured on home page + custom firm landing page + dedicated manager). Annual billing saves you 2 months on every plan. The first batch of studios gets 3 months free, no card needed. No commission on projects you close.'
+    a: 'Professional plans are Starter at ₹499/mo (3 listings, basics), Growth at ₹1,499/mo (10 listings + WhatsApp alerts + priority placement + analytics), and Pro at ₹3,999/mo (25 listings + featured on home page + custom firm landing page + dedicated manager). Annual billing saves you 2 months on every plan. Every studio starts with a 90-day free Starter trial; set up UPI/card autopay during the trial (first charge after 90 days) and cancel anytime before that to pay nothing. No commission on projects you close.'
   },
   {
     q: 'Can I cancel my professional subscription?',

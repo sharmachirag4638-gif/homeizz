@@ -6,7 +6,7 @@ import { PLANS } from '@/lib/plans';
 const FAQ = [
   {
     q: 'How do paid professional plans work?',
-    a: 'Every professional starts with a 3-month free trial on the Starter plan, with no card needed. After the trial, stay on Starter or upgrade to Growth or Pro; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard. Your listings stay visible the whole time your trial or plan is active.',
+    a: 'Every professional starts with a 90-day free trial on the Starter plan — no payment at signup. During the trial you set up autopay (UPI or card) through Razorpay; the first charge happens only after 90 days, we remind you 7, 3 and 1 days before, and you can cancel anytime before that to pay nothing. After the trial, stay on Starter or upgrade to Growth or Pro; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard. Your listings stay visible the whole time your trial or plan is active.',
   },
   {
     q: 'Do you take a commission on projects I close?',
@@ -46,7 +46,7 @@ export default function PricingClient() {
             Simple pricing.<br/>No commission. No tricks.
           </h1>
           <p style={{ fontSize: 'clamp(1rem,1.6vw,1.15rem)', color: 'var(--tm)', maxWidth: 620, margin: '0 auto', lineHeight: 1.6 }}>
-            Start free for 3 months on the Starter plan, no card needed. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
+            Autopay set karo, 90 din free, kabhi bhi cancel. Start free on Starter — first charge only after 90 days. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
           </p>
         </div>
       </section>
