@@ -2,7 +2,8 @@
 // pro-signup, pro-dashboard, and brochure copy.
 //
 // Free trial: every professional starts on the STARTER plan free for
-// 3 months (no card). Growth/Pro are paid upgrades chosen after (or
+// 90 days, no payment at signup; autopay (UPI/card) is set up during
+// the trial, first charge after 90 days, cancel anytime. Growth/Pro are paid upgrades chosen after (or
 // during) the trial. Listings stay visible the whole time a trial or
 // paid plan is active — there is no fixed "visible for X days" window.
 

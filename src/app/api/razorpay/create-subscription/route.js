@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServer, createAdmin } from '@/lib/supabase-server';
+import { trialEndsAt } from '@/lib/trial';
 import {
   findPlan,
   getPlanPrice,
@@ -23,7 +24,7 @@ function totalBillingCycles(interval) {
 async function getProfile(admin, userId) {
   const { data } = await admin
     .from('profiles')
-    .select('id, full_name, phone, user_type, plan, billing_interval, subscription_status, razorpay_subscription_id, razorpay_plan_id')
+    .select('*')
     .eq('id', userId)
     .single();
   return data || null;
@@ -37,7 +38,11 @@ export async function POST(req) {
     if (!user) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 });
 
     const body = await req.json();
-    const targetPlanId = body?.planId;
+    // Autopay during trial: mandate is authorised now, first charge is
+    // deferred to trial end via Razorpay start_at. ₹0 during the trial,
+    // cancel anytime before the first charge.
+    const autopay = body?.autopay === true;
+    const targetPlanId = body?.planId || (autopay ? 'starter' : undefined);
     const billingInterval = normalizeBillingInterval(body?.billingInterval || body?.billing);
     const targetPlan = findPlan(targetPlanId);
     if (!targetPlan) return NextResponse.json({ error: 'invalid plan' }, { status: 400 });
@@ -82,16 +87,23 @@ export async function POST(req) {
       }).catch(() => null);
     }
 
+    const trialEnd = autopay ? trialEndsAt(profile, user) : null;
+    const startAt = trialEnd && trialEnd.getTime() > Date.now()
+      ? Math.floor(trialEnd.getTime() / 1000)
+      : null;
+
     const subscriptionBody = {
       plan_id: razorpayPlanId,
       total_count: totalBillingCycles(billingInterval),
       quantity: 1,
       customer_notify: true,
+      ...(startAt ? { start_at: startAt } : {}),
       notes: {
         homeizz_user_id: user.id,
         homeizz_email: user.email || '',
         homeizz_plan: targetPlanId,
         homeizz_billing_interval: billingInterval,
+        homeizz_autopay_trial: autopay ? 'yes' : 'no',
       },
     };
 
@@ -131,6 +143,8 @@ export async function POST(req) {
       amount: getPlanPrice(targetPlanId, billingInterval),
       status: subscription.status,
       startAt: subscription.start_at,
+      autopay,
+      firstChargeAt: startAt ? new Date(startAt * 1000).toISOString() : null,
     });
   } catch (error) {
     console.error('[razorpay/create-subscription]', error);

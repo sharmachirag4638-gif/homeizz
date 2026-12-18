@@ -138,7 +138,7 @@ export default function ProDashboard(){
     }
   }
 
-  async function startOrChangeSubscription(targetPlanId){
+  async function startOrChangeSubscription(targetPlanId, opts={}){
     const targetPlan = PLANS.find(p=>p.id===targetPlanId);
     if(!targetPlan) return;
 
@@ -156,7 +156,7 @@ export default function ProDashboard(){
       const res = await fetch(endpoint, {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({planId:targetPlanId,billingInterval}),
+        body:JSON.stringify({planId:targetPlanId,billingInterval,autopay:!!opts.autopay}),
       });
       const payload = await res.json().catch(()=>({}));
       if(!res.ok) throw new Error(payload.error||'Subscription request failed');
@@ -177,7 +177,7 @@ export default function ProDashboard(){
         key: payload.keyId,
         subscription_id: payload.subscriptionId,
         name: 'Homeizz',
-        description: `${targetPlan.name} plan - ${billingInterval}`,
+        description: opts.autopay ? `Autopay setup — ${targetPlan.name} plan, first charge after free trial` : `${targetPlan.name} plan - ${billingInterval}`,
         prefill: {
           name: displayName,
           email: user?.email || '',
@@ -202,7 +202,7 @@ export default function ProDashboard(){
             if(!verifyRes.ok || !verifyPayload.ok) throw new Error(verifyPayload.error||'Subscription verification failed');
             await refreshBillingState();
             setTab('overview');
-            setBillingMessage('Subscription verified. Opening your dashboard...');
+            setBillingMessage(opts.autopay ? 'Autopay set up. ₹0 during your trial — first charge after 90 days, cancel anytime.' : 'Subscription verified. Opening your dashboard...');
             window.location.assign('/pro-dashboard');
           }catch(e){
             setBillingError(e.message||'Subscription verification failed');
@@ -219,8 +219,10 @@ export default function ProDashboard(){
     }
   }
 
-  async function cancelSubscription(){
-    if(!confirm('Cancel this subscription at the end of the current billing period?')) return;
+  async function cancelSubscription(immediate=false){
+    if(!confirm(immediate
+      ? 'Cancel autopay now? No charge will be made and your free trial continues until it ends.'
+      : 'Cancel this subscription at the end of the current billing period?')) return;
     setBillingBusy('cancel');
     setBillingError('');
     setBillingMessage('');
@@ -228,12 +230,12 @@ export default function ProDashboard(){
       const res = await fetch('/api/razorpay/cancel-subscription', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({cancelAtCycleEnd:true}),
+        body:JSON.stringify({cancelAtCycleEnd:!immediate}),
       });
       const payload = await res.json().catch(()=>({}));
       if(!res.ok) throw new Error(payload.error||'Could not cancel subscription');
       await refreshBillingState();
-      setBillingMessage('Cancellation scheduled. Your listings stay active until the period ends.');
+      setBillingMessage(immediate ? 'Autopay cancelled. No charge will be made; your trial continues until it ends.' : 'Cancellation scheduled. Your listings stay active until the period ends.');
     }catch(e){
       setBillingError(e.message||'Could not cancel subscription');
     }finally{
@@ -444,6 +446,34 @@ export default function ProDashboard(){
           )}
         </div>
 
+        {trial.active && !hasPaidAccess && (
+          <div style={{background:'linear-gradient(135deg,#6B7F5E,#4A6040)',borderRadius:14,padding:'18px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+            <div style={{maxWidth:560}}>
+              <div style={{fontWeight:800,color:'#fff',fontSize:'1rem'}}>Set up autopay — 90 din free, kabhi bhi cancel</div>
+              <div style={{color:'rgba(255,255,255,.88)',fontSize:'.86rem',marginTop:3,lineHeight:1.55}}>
+                UPI ya card autopay abhi set karo, trial mein ₹0. Pehla charge {formatBillingDate(trial.endsAt)} ko Starter ₹499/mo hoga (upgrade karne par us plan ka). Usse pehle kabhi bhi cancel — koi charge nahi. Hum 7, 3 aur 1 din pehle remind karenge. Card details hum kabhi store nahi karte; mandate Razorpay par banta hai.
+              </div>
+            </div>
+            <button onClick={()=>startOrChangeSubscription('starter',{autopay:true})} disabled={!!billingBusy}
+              style={{padding:'12px 22px',background:'#fff',color:'#4A6040',border:'none',borderRadius:50,fontWeight:800,cursor:billingBusy?'wait':'pointer',fontSize:'.88rem',whiteSpace:'nowrap'}}>
+              {billingBusy==='starter'?'Opening...':'Set up autopay'}
+            </button>
+          </div>
+        )}
+
+        {trial.active && hasPaidAccess && !cancelAtCycleEnd && (
+          <div style={{background:'#ECFDF5',border:'1.5px solid #A7F3D0',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+            <div>
+              <div style={{fontWeight:700,color:'#065F46',fontSize:'.95rem'}}>Autopay is on — ₹0 during your trial</div>
+              <div style={{color:'#065F46',fontSize:'.85rem',marginTop:2}}>First charge on {formatBillingDate(trial.endsAt)} at your selected plan price. We will remind you 7, 3 and 1 days before. Cancel anytime before that and pay nothing.</div>
+            </div>
+            <button onClick={()=>cancelSubscription(true)} disabled={!!billingBusy}
+              style={{padding:'10px 18px',background:'#fff',color:'#DC2626',border:'1.5px solid #FECACA',borderRadius:50,fontWeight:700,cursor:billingBusy?'wait':'pointer',fontSize:'.85rem',whiteSpace:'nowrap'}}>
+              {billingBusy==='cancel'?'Cancelling...':'Cancel autopay'}
+            </button>
+          </div>
+        )}
+
         {access.phase==='grace' && (
           <div role="alert" style={{background:'#FEF2F2',border:'1.5px solid #FECACA',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
             <div>
@@ -468,7 +498,7 @@ export default function ProDashboard(){
           <div style={{background:'var(--tpp)',border:'1.5px solid var(--tp)',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
             <div>
               <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem'}}>Free Starter trial — {trial.daysLeft} {trial.daysLeft===1?'day':'days'} left</div>
-              <div style={{color:'var(--tm)',fontSize:'.85rem',marginTop:2}}>Full dashboard and listings are free until {formatBillingDate(trial.endsAt)}. No card needed during the trial.</div>
+              <div style={{color:'var(--tm)',fontSize:'.85rem',marginTop:2}}>Full dashboard and listings are free until {formatBillingDate(trial.endsAt)}. Set up autopay anytime before that — cancel anytime, ₹0 during trial.</div>
             </div>
             <button onClick={()=>setTab('subscription')} style={{padding:'10px 20px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>See plans</button>
           </div>

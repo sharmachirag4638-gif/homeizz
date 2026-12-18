@@ -22,20 +22,32 @@ function fmt(date) {
 }
 
 const COPY = {
-  '7d': (s) => ({
+  '7d': (s) => s.autopay ? ({
+    subject: 'Homeizz autopay: first charge in 7 days — cancel anytime',
+    heading: 'First autopay charge in 7 days',
+    body: `Your 90-day free trial ends on ${fmt(s.endsAt)} and your autopay will charge your selected plan then. Nothing has been charged yet. Want to stop? Cancel autopay from your dashboard anytime before ${fmt(s.endsAt)} and pay nothing.`,
+  }) : ({
     subject: 'Your Homeizz free trial ends in 7 days',
     heading: '7 days left on your free Starter trial',
-    body: `Your trial ends on ${fmt(s.endsAt)}. Pick a plan now to stay visible to homeowners without a break. Miss the date and you still get a ${GRACE_DAYS}-day grace buffer with reminders before your listings are hidden.`,
+    body: `Your trial ends on ${fmt(s.endsAt)}. Set up autopay (UPI/card) now to stay visible without a break — first charge only after the trial, cancel anytime before that. Miss the date and you still get a ${GRACE_DAYS}-day grace buffer with reminders before your listings are hidden.`,
   }),
-  '3d': (s) => ({
+  '3d': (s) => s.autopay ? ({
+    subject: 'Homeizz autopay: first charge in 3 days — cancel anytime',
+    heading: 'First autopay charge in 3 days',
+    body: `Your free trial ends on ${fmt(s.endsAt)}; autopay charges your selected plan after that. Cancel from your dashboard anytime before then to pay nothing.`,
+  }) : ({
     subject: 'Your Homeizz free trial ends in 3 days',
     heading: '3 days left on your free Starter trial',
-    body: `Your trial ends on ${fmt(s.endsAt)}. Renew or upgrade in two minutes from your dashboard so enquiries keep coming directly to you, with no commission.`,
+    body: `Your trial ends on ${fmt(s.endsAt)}. Set up autopay in two minutes from your dashboard so enquiries keep coming directly to you, with no commission.`,
   }),
-  '1d': (s) => ({
+  '1d': (s) => s.autopay ? ({
+    subject: 'Tomorrow: first Homeizz autopay charge — cancel today to pay nothing',
+    heading: 'First autopay charge tomorrow',
+    body: `Your 90-day free trial ends on ${fmt(s.endsAt)} and autopay will charge your selected plan. Cancel autopay from your dashboard today if you do not want to continue — no charge will be made.`,
+  }) : ({
     subject: 'Tomorrow: your Homeizz trial/plan ends',
     heading: 'Your trial/plan ends tomorrow',
-    body: `It ends on ${fmt(s.endsAt)}. After that your listings stay visible for a ${GRACE_DAYS}-day grace buffer, then they are hidden until you renew. Renew today to avoid any break.`,
+    body: `It ends on ${fmt(s.endsAt)}. Set up autopay today to avoid any break. After that your listings stay visible for a ${GRACE_DAYS}-day grace buffer, then they are hidden until you renew.`,
   }),
   expiry: (s) => ({
     subject: 'Your Homeizz trial/plan has ended — grace period started',

@@ -330,7 +330,7 @@ function ProSignupForm(){
               <p style={{marginBottom:28,fontSize:'.9rem'}}>{existingUser?'Upgrade this account to a professional profile':'Create your professional profile and choose a plan'}</p>
               {existingUser&&(
                 <div style={{background:'var(--tpp)',border:'1.5px solid var(--tp)',borderRadius:12,padding:'12px 14px',marginBottom:18,fontSize:'.84rem',color:'var(--tm)'}}>
-                  Signed in as {existingUser.email}. Your professional account starts with a 3-month free trial — no card needed.
+                  Signed in as {existingUser.email}. Your professional account starts with a 90-day free Starter trial — no payment at signup. Set up autopay during the trial, cancel anytime.
                 </div>
               )}
               <div style={{display:'flex',flexDirection:'column',gap:16}}>
@@ -503,13 +503,13 @@ function ProSignupForm(){
           {step===7&&(
             <div>
               <h2 style={{marginBottom:6,fontFamily:'var(--fd)'}}>Start Free on Starter</h2>
-              <p style={{marginBottom:20,fontSize:'.9rem'}}>Every professional starts with a <strong>3-month free trial on the Starter plan</strong> — no card needed. Below, pick the plan you would like after the trial; Growth and Pro are paid upgrades, and you only pay if you continue. Your listings stay visible the whole time your trial or plan is active.</p>
+              <p style={{marginBottom:20,fontSize:'.9rem'}}>Every professional starts with a <strong>90-day free trial on the Starter plan</strong> — no payment at signup. After signup, set up autopay (UPI or card) from your dashboard: ₹0 during the trial, first charge after 90 days at Starter ₹499/mo unless you upgrade, and you can cancel anytime before that to pay nothing. Below, pick the plan you would like after the trial; Growth and Pro are paid upgrades. Your listings stay visible the whole time your trial or plan is active.</p>
 
               <div style={{background:'linear-gradient(135deg,#6B7F5E,#4A6040)',borderRadius:12,padding:'14px 20px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
                 <span style={{fontSize:'1.5rem'}}></span>
                 <div>
                   <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>Free trial: Starter plan for 3 months</div>
-                  <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>No card to start. Upgrade to Growth or Pro anytime after — no commission on projects you close.</div>
+                  <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>Autopay set karo, 90 din free, kabhi bhi cancel. We remind you 7, 3 and 1 days before the first charge — no commission on projects you close.</div>
                 </div>
               </div>
 
