@@ -111,13 +111,14 @@ export async function POST(req) {
       subscription_last_event: 'subscription.created',
     });
 
-    await admin.from('profiles').upsert({
+    const { error: dbError } = await admin.from('profiles').upsert({
       id: user.id,
       full_name: profile?.full_name || user.user_metadata?.full_name || '',
       phone: profile?.phone || user.user_metadata?.phone || '',
       user_type: profile?.user_type || 'professional',
       ...patch,
     }, { onConflict: 'id' });
+    if (dbError) throw dbError;
 
     await updateBillingMetadata(admin, user, patch);
 

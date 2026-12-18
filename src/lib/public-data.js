@@ -70,7 +70,20 @@ export const getCityListings = unstable_cache(
       .order("created_at", { ascending: false })
       .limit(30);
     if (error) throw error;
-    return data || [];
+    if (data && data.length > 0) return data;
+    // Style tags on listings don't always match page categories (e.g. room
+    // categories); fall back to live listings of this type in the city so
+    // the page shows real professionals instead of an empty grid.
+    const fallback = await sb
+      .from("listings")
+      .select(LISTING_CARD_COLUMNS)
+      .eq("status", "live")
+      .eq("city", cityName)
+      .eq("listing_type", listingType)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (fallback.error) throw fallback.error;
+    return fallback.data || [];
   },
   ["city-listings"],
   { revalidate: 600, tags: ["listings"] },

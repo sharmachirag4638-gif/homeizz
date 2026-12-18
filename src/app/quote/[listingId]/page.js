@@ -20,18 +20,25 @@ export default function RequestQuotePage() {
     budget: '', vastuRequired: false, targetDate: '',
   });
   const [user, setUser] = useState(null);
+  const [listing, setListing] = useState(undefined); // undefined=loading, null=not found
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
     sb.auth.getUser().then(({ data }) => setUser(data?.user || null));
-  }, [sb]);
+    if (listingId && listingId !== 'new') {
+      sb.from('listings').select('id, title, city, status').eq('id', listingId).single()
+        .then(({ data }) => setListing(data && data.status === 'live' ? data : null));
+    } else {
+      setListing(null);
+    }
+  }, [listingId]);
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setMsg('');
     if (!user) {
-      router.push('/auth?next=/quote/' + listingId);
+      router.push('/auth?redirect=' + encodeURIComponent('/quote/' + listingId));
       return;
     }
     const { error } = await sb.from('quote_requests').insert({
@@ -47,8 +54,26 @@ export default function RequestQuotePage() {
     });
     setBusy(false);
     if (error) { setMsg('Could not submit: ' + error.message); return; }
-    setMsg('Quote request submitted. Designers will respond within 24 hours.');
+    setMsg('Quote request submitted. You can track it in your dashboard; the professional will contact you directly.');
     setTimeout(() => router.push('/dashboard'), 1500);
+  }
+
+  if (listing === null && listingId !== 'new') {
+    return (
+      <>
+        <Nav />
+        <div className="pay-pg">
+          <div className="pay-wrap" style={{ gridTemplateColumns: '1fr' }}>
+            <div className="pay-hd">
+              <h2>Listing not found</h2>
+              <p>This listing may have been removed. Browse current professionals instead.</p>
+              <p style={{ marginTop: 16 }}><a href="/browse" style={{ color: 'var(--t)', fontWeight: 700 }}>Browse architects & designers</a></p>
+            </div>
+          </div>
+        </div>
+        <Footer />
+      </>
+    );
   }
 
   return (
@@ -59,7 +84,7 @@ export default function RequestQuotePage() {
           <div>
             <div className="pay-hd">
               <h2>Request a quote</h2>
-              <p>Tell us about your project — 3-5 verified designers will respond within 24 hours. Free.</p>
+              <p>Tell us about your project and the professional will contact you directly with a quote. Free for homeowners.</p>
             </div>
             {msg && (
               <div className="payblk" style={{ background: '#EAF2E6', color: '#6B7F5E' }}>
@@ -72,34 +97,34 @@ export default function RequestQuotePage() {
                 <div className="pfields">
                   <div className="prow2">
                     <div className="fi">
-                      <label>City</label>
-                      <input required value={form.city} onChange={e=>setForm({...form, city: e.target.value})} placeholder="e.g. Bangalore" />
+                      <label htmlFor="q-city">City</label>
+                      <input id="q-city" required value={form.city} onChange={e=>setForm({...form, city: e.target.value})} placeholder="e.g. Bangalore" />
                     </div>
                     <div className="fi">
-                      <label>BHK</label>
-                      <select value={form.bedrooms} onChange={e=>setForm({...form, bedrooms: e.target.value})}>
+                      <label htmlFor="q-bhk">BHK</label>
+                      <select id="q-bhk" value={form.bedrooms} onChange={e=>setForm({...form, bedrooms: e.target.value})}>
                         {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n} BHK</option>)}
                       </select>
                     </div>
                   </div>
                   <div className="prow2">
                     <div className="fi">
-                      <label>Built-up area (sqft)</label>
-                      <input type="number" inputMode="numeric" value={form.sqft} onChange={e=>setForm({...form, sqft: e.target.value})} placeholder="e.g. 1200" />
+                      <label htmlFor="q-sqft">Built-up area (sqft)</label>
+                      <input id="q-sqft" type="number" inputMode="numeric" value={form.sqft} onChange={e=>setForm({...form, sqft: e.target.value})} placeholder="e.g. 1200" />
                     </div>
                     <div className="fi">
-                      <label>Your budget (₹)</label>
-                      <input type="number" inputMode="numeric" value={form.budget} onChange={e=>setForm({...form, budget: e.target.value})} placeholder="e.g. 500000" />
+                      <label htmlFor="q-budget">Your budget (₹)</label>
+                      <input id="q-budget" type="number" inputMode="numeric" value={form.budget} onChange={e=>setForm({...form, budget: e.target.value})} placeholder="e.g. 500000" />
                     </div>
                   </div>
                   <div className="fi">
-                    <label>What do you want designed?</label>
-                    <textarea required value={form.scope} onChange={e=>setForm({...form, scope: e.target.value})} placeholder="e.g. Full-home interior for a 3BHK apartment. Modern minimal style, with kid-friendly living room and Vastu-compliant pooja room." />
+                    <label htmlFor="q-scope">What do you want designed?</label>
+                    <textarea id="q-scope" required value={form.scope} onChange={e=>setForm({...form, scope: e.target.value})} placeholder="e.g. Full-home interior for a 3BHK apartment. Modern minimal style, with kid-friendly living room and Vastu-compliant pooja room." />
                   </div>
                   <div className="prow2">
                     <div className="fi">
-                      <label>Target move-in date</label>
-                      <input type="date" value={form.targetDate} onChange={e=>setForm({...form, targetDate: e.target.value})} />
+                      <label htmlFor="q-date">Target move-in date</label>
+                      <input id="q-date" type="date" value={form.targetDate} onChange={e=>setForm({...form, targetDate: e.target.value})} />
                     </div>
                     <div className="fi" style={{ justifyContent: 'flex-end' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -111,9 +136,9 @@ export default function RequestQuotePage() {
                 </div>
               </div>
               <button type="submit" className="pay-btn" disabled={busy}>
-                {busy ? 'Submitting…' : 'Send request to 3–5 designers'}
+                {busy ? 'Submitting…' : 'Send quote request'}
               </button>
-              <p className="pay-secure"> Free to request. You only pay when you hire and approve a milestone.</p>
+              <p className="pay-secure">Free to request. Homeizz does not handle project payments — you pay the professional directly, on terms you agree with them.</p>
             </form>
           </div>
         </div>

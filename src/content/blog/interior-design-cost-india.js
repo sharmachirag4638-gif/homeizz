@@ -72,7 +72,7 @@ export const meta = {
   time: '9 min read',
   publishedAt: '2026-04-29',
   updatedAt: '2026-12-18',
-  img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1600&q=80',
+  img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=75&auto=format&fit=crop',
   keywords: [
     'interior design cost india',
     'home interior cost',

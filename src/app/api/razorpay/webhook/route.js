@@ -99,7 +99,11 @@ export async function POST(req) {
     }
 
     if (profile?.id) {
-      await admin.from('profiles').update(patch).eq('id', profile.id);
+      const { error: updateError } = await admin.from('profiles').update(patch).eq('id', profile.id);
+      if (updateError) {
+        console.error('[razorpay/webhook] profile update failed', updateError);
+        return NextResponse.json({ ok: false, error: 'database update failed' }, { status: 500 });
+      }
 
       const { data: userData } = await admin.auth.admin.getUserById(profile.id);
       if (userData?.user) {
@@ -107,7 +111,7 @@ export async function POST(req) {
       }
     }
 
-    await admin.from('subscription_events').upsert({
+    const { error: eventError } = await admin.from('subscription_events').upsert({
       event_id: eventId,
       profile_id: profile?.id || null,
       razorpay_subscription_id: subscription.id,
@@ -117,6 +121,10 @@ export async function POST(req) {
       onConflict: 'event_id',
       ignoreDuplicates: true,
     });
+    if (eventError) {
+      console.error('[razorpay/webhook] event log failed', eventError);
+      return NextResponse.json({ ok: false, error: 'database update failed' }, { status: 500 });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (error) {

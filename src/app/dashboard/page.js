@@ -10,6 +10,7 @@ export default function HomeownerDashboard() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [enquiries, setEnquiries] = useState([]);
+  const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('enquiries');
 
@@ -18,8 +19,12 @@ export default function HomeownerDashboard() {
       if (!data.user) { router.push('/auth'); return; }
       if (data.user.user_metadata?.role === 'professional') { router.push('/pro-dashboard'); return; }
       setUser(data.user);
-      const { data: enqs } = await sb.from('enquiries').select('*, listings(title, cover_image, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false });
+      const [{ data: enqs }, { data: qrs }] = await Promise.all([
+        sb.from('enquiries').select('*, listings(title, cover_image, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
+        sb.from('quote_requests').select('*, listings(title, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
+      ]);
       setEnquiries(enqs || []);
+      setQuotes(qrs || []);
       setLoading(false);
     });
   }, []);
@@ -54,12 +59,12 @@ export default function HomeownerDashboard() {
 
       {/* Top nav */}
       <nav style={{background:'var(--b)',height:64,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 32px',position:'fixed',top:0,left:0,right:0,zIndex:100}}>
-        <div onClick={()=>router.push('/')} style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'var(--t)',cursor:'pointer'}}>
+        <button onClick={()=>router.push('/')} aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'var(--t)',cursor:'pointer',background:'none',border:'none',padding:0}}>
           Home<span style={{color:'var(--sandl)'}}>izz</span>
-        </div>
+        </button>
         <div style={{display:'flex',alignItems:'center',gap:16}}>
           <div style={{color:'rgba(255,255,255,.6)',fontSize:'.85rem'}}>{displayName}</div>
-          <div onClick={signOut} style={{color:'rgba(255,255,255,.4)',fontSize:'.82rem',cursor:'pointer',padding:'6px 12px',border:'1px solid rgba(255,255,255,.15)',borderRadius:8}}>Sign Out</div>
+          <button onClick={signOut} style={{color:'rgba(255,255,255,.4)',fontSize:'.82rem',cursor:'pointer',padding:'6px 12px',border:'1px solid rgba(255,255,255,.15)',borderRadius:8,background:'none'}}>Sign Out</button>
         </div>
       </nav>
 
@@ -95,6 +100,7 @@ export default function HomeownerDashboard() {
         <div style={{display:'flex',gap:4,background:'#fff',borderRadius:12,padding:4,marginBottom:24,border:'1.5px solid var(--borderl)',width:'fit-content'}}>
           {[
             {id:'enquiries',label:'My Enquiries'},
+            {id:'quotes',label:'Quote Requests'},
             {id:'profile',label:'My Profile'},
           ].map(t=>(
             <button key={t.id} onClick={()=>setTab(t.id)} style={{padding:'9px 20px',border:'none',borderRadius:9,background:tab===t.id?'var(--t)':'transparent',color:tab===t.id?'#fff':'var(--tlt)',fontWeight:600,cursor:'pointer',fontSize:'.85rem',transition:'all .2s'}}>
@@ -108,7 +114,6 @@ export default function HomeownerDashboard() {
           <div>
             {enquiries.length===0?(
               <div style={{background:'#fff',borderRadius:20,padding:'60px 40px',textAlign:'center',border:'2px dashed var(--borderl)'}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No enquiries yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:24}}>Browse designers and send your first enquiry!</p>
                 <button onClick={()=>router.push('/browse')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
@@ -136,6 +141,37 @@ export default function HomeownerDashboard() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* QUOTE REQUESTS TAB */}
+        {tab==='quotes'&&(
+          <div>
+            {quotes.length===0?(
+              <div style={{background:'#fff',borderRadius:20,padding:'60px 40px',textAlign:'center',border:'2px dashed var(--borderl)'}}>
+                <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No quote requests yet</h3>
+                <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:24}}>Open a listing and request a quote to see it here.</p>
+                <button onClick={()=>router.push('/browse')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
+                  Browse Designers
+                </button>
+              </div>
+            ):(
+              <div style={{display:'flex',flexDirection:'column',gap:16}}>
+                {quotes.map(q=>(
+                  <div key={q.id} style={{background:'#fff',borderRadius:16,padding:'20px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+                      <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem'}}>{q.listings?.title||'General quote request'}</div>
+                      <span style={{background:'#FEF3C7',color:'#92400E',fontSize:'.7rem',fontWeight:700,padding:'4px 10px',borderRadius:50,textTransform:'capitalize'}}>{q.status||'open'}</span>
+                    </div>
+                    <div style={{fontSize:'.78rem',color:'var(--tlt)',marginBottom:8}}>
+                      {[q.city, q.bedrooms?`${q.bedrooms} BHK`:null, q.sqft?`${q.sqft} sqft`:null, q.budget_paise?`₹${Math.round(q.budget_paise/100).toLocaleString('en-IN')}`:null].filter(Boolean).join(' · ')}
+                    </div>
+                    {q.scope&&<div style={{fontSize:'.82rem',color:'var(--tm)',background:'var(--c)',padding:'10px 12px',borderRadius:8,lineHeight:1.6}}>{q.scope}</div>}
+                    <div style={{fontSize:'.72rem',color:'var(--tlt)',marginTop:8}}>{new Date(q.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -169,7 +205,7 @@ export default function HomeownerDashboard() {
         <div style={{marginTop:24,background:'var(--b)',borderRadius:16,padding:'24px 28px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
           <div>
             <div style={{fontFamily:'var(--fd)',color:'#fff',fontSize:'1.1rem',marginBottom:4}}>Find your perfect designer</div>
-            <div style={{color:'rgba(255,255,255,.5)',fontSize:'.82rem'}}>Browse 500+ verified professionals across India</div>
+            <div style={{color:'rgba(255,255,255,.5)',fontSize:'.82rem'}}>Browse architects and interior designers across India</div>
           </div>
           <button onClick={()=>router.push('/browse')} style={{padding:'12px 24px',background:'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:'.88rem',whiteSpace:'nowrap'}}>
             Browse Now

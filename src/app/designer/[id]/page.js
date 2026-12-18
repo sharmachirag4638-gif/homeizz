@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import Link from "next/link";
 import Footer from "@/components/Footer";
 import { notFound } from "next/navigation";
 import { getPublicProfile, getOwnerListings } from "@/lib/public-data";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }) {
   const title = `${data.full_name}${data.city ? ` - ${role} in ${data.city}` : ""}`;
   const description = truncateMeta(
     data.bio ||
-      `${data.full_name} is a verified ${role} on Homeizz${data.city ? ` in ${data.city}` : ""}. View portfolio and request a quote.`,
+      `${data.full_name} is a ${role} on Homeizz${data.city ? ` in ${data.city}` : ""}. View portfolio and request a quote.`,
   );
   return {
     title,
@@ -83,24 +84,46 @@ export default async function DesignerPage({ params }) {
           <div className="prof-main">
             <div className="ptab-body">
               <p className="about-t">
-                {profile.bio || "Verified professional on Homeizz."}
+                {profile.bio || "Professional on Homeizz. Browse their projects below and enquire directly."}
               </p>
               <h3 style={{ marginTop: 24 }}>
                 Projects ({projects?.length || 0})
               </h3>
-              <div className="proj-grid">
-                {(projects || []).map((p) => (
-                  <div key={p.id} className="pj-card">
-                    <div
-                      className="pj-thumb"
-                      style={{ background: "#F5DDD0" }}
-                    ></div>
-                    <div className="pj-info">
-                      <h4>{p.title}</h4>
-                      <div className="pj-meta"> {p.city}</div>
-                    </div>
-                  </div>
-                ))}
+              {(projects || []).length === 0 ? (
+                <p style={{ color: "var(--tlt)", fontSize: ".92rem", lineHeight: 1.7 }}>
+                  No live projects listed yet. You can still enquire about your
+                  project below.
+                </p>
+              ) : (
+                <div className="proj-grid">
+                  {(projects || []).map((p) => (
+                    <Link key={p.id} href={`/listing/${p.id}`} className="pj-card" style={{ textDecoration: "none", display: "block" }}>
+                      <div className="pj-thumb" style={{ background: "#F5DDD0", overflow: "hidden" }}>
+                        {p.cover_image && (
+                          <img src={p.cover_image} width={600} height={440} loading="lazy"
+                            alt={`${p.title}${p.city ? " in " + p.city : ""}`}
+                            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        )}
+                      </div>
+                      <div className="pj-info">
+                        <h4>{p.title}</h4>
+                        <div className="pj-meta">{p.city}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+              <div style={{ marginTop: 32, display: "flex", gap: 12, flexWrap: "wrap" }}>
+                {(projects || []).length > 0 && (
+                  <Link href={`/quote/${projects[0].id}`}
+                    style={{ padding: "13px 28px", background: "var(--t)", color: "#fff", borderRadius: 50, fontWeight: 700, fontSize: ".92rem", textDecoration: "none" }}>
+                    Request a quote
+                  </Link>
+                )}
+                <Link href="/browse"
+                  style={{ padding: "13px 28px", background: "transparent", color: "var(--t)", border: "1.5px solid var(--t)", borderRadius: 50, fontWeight: 700, fontSize: ".92rem", textDecoration: "none" }}>
+                  Browse more professionals
+                </Link>
               </div>
             </div>
           </div>

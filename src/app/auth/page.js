@@ -53,6 +53,17 @@ function AuthForm() {
     }
   }
 
+  async function forgotPassword() {
+    if (!email) { setErr("Enter your email above first, then tap Forgot password."); return; }
+    setBusy(true); setErr(""); setSuccess("");
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/reset-password`,
+    });
+    setBusy(false);
+    if (error) setErr(error.message);
+    else setSuccess("Password reset link sent. Check your email inbox (and spam folder).");
+  }
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -90,7 +101,7 @@ function AuthForm() {
     padding: "13px 16px",
     border: "1.5px solid #E5E7EB",
     borderRadius: 12,
-    fontSize: ".92rem",
+    fontSize: "16px",
     color: "#111",
     background: "#fff",
     outline: "none",
@@ -285,8 +296,10 @@ function AuthForm() {
           {mode === "signup" && (
             <>
               <div>
-                <label style={lbl}>Full Name</label>
+                <label htmlFor="auth-name" style={lbl}>Full Name</label>
                 <input
+                  id="auth-name"
+                  autoComplete="name"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -295,8 +308,10 @@ function AuthForm() {
                 />
               </div>
               <div>
-                <label style={lbl}>Phone Number</label>
+                <label htmlFor="auth-phone" style={lbl}>Phone Number</label>
                 <input
+                  id="auth-phone"
+                  autoComplete="tel"
                   type="tel"
                   required
                   value={phone}
@@ -308,8 +323,10 @@ function AuthForm() {
             </>
           )}
           <div>
-            <label style={lbl}>Email Address</label>
+            <label htmlFor="auth-email" style={lbl}>Email Address</label>
             <input
+              id="auth-email"
+              autoComplete="email"
               type="email"
               required
               value={email}
@@ -319,8 +336,10 @@ function AuthForm() {
             />
           </div>
           <div>
-            <label style={lbl}>Password</label>
+            <label htmlFor="auth-password" style={lbl}>Password</label>
             <input
+              id="auth-password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
               type="password"
               minLength={8}
               required
@@ -330,6 +349,14 @@ function AuthForm() {
               style={inp}
             />
           </div>
+          {mode === "signin" && (
+            <div style={{ textAlign: "right", marginTop: -6 }}>
+              <button type="button" onClick={forgotPassword} disabled={busy}
+                style={{ background: "none", border: "none", color: "var(--t)", fontWeight: 600, cursor: "pointer", fontSize: ".85rem", padding: 0 }}>
+                Forgot password?
+              </button>
+            </div>
+          )}
           <button
             type="submit"
             disabled={busy}
@@ -385,7 +412,7 @@ function AuthForm() {
       {/* Right — Image */}
       <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
         <img
-          src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=90"
+          src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=75&auto=format&fit=crop"
           alt="Beautiful interior"
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
@@ -407,10 +434,10 @@ function AuthForm() {
               lineHeight: 1.2,
             }}
           >
-            "Found my dream interior designer through Homeizz in just 2 days!"
+Find architects and interior designers for your home.
           </div>
           <div style={{ color: "rgba(255,255,255,.7)", fontSize: ".85rem" }}>
-            — Priya Sharma, Mumbai
+            Free for homeowners · No commission
           </div>
         </div>
       </div>

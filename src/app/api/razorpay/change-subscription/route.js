@@ -59,8 +59,8 @@ export async function POST(req) {
       }, { status: 409 });
     }
 
-    const currentPlanId = profile?.plan || user.user_metadata?.plan || 'growth';
-    const currentInterval = normalizeBillingInterval(profile?.billing_interval || user.user_metadata?.billing_interval || user.user_metadata?.billing);
+    const currentPlanId = profile?.plan || 'growth';
+    const currentInterval = normalizeBillingInterval(profile?.billing_interval);
     if (currentPlanId === targetPlanId && currentInterval === targetInterval) {
       return NextResponse.json({
         ok: true,
@@ -97,7 +97,8 @@ export async function POST(req) {
       subscription_last_event: appliesNow ? 'subscription.updated_now' : 'subscription.update_scheduled',
     });
 
-    await admin.from('profiles').update(patch).eq('id', user.id);
+    const { error: dbError } = await admin.from('profiles').update(patch).eq('id', user.id);
+    if (dbError) throw dbError;
     await updateBillingMetadata(admin, user, patch);
 
     return NextResponse.json({

@@ -47,16 +47,15 @@ export default function Nav() {
             <Link key={l.href} href={l.href} className="nl">{l.label}</Link>
           ))}
           {user ? (
-            <div
+            <button
+              type="button"
               onClick={() => router.push(dashHref)}
               className="nav-av"
               title={meta.full_name || 'Account'}
-              role="button"
-              tabIndex={0}
-              onKeyDown={e => { if (e.key === 'Enter') router.push(dashHref); }}
+              aria-label="Your dashboard"
             >
               {initials}
-            </div>
+            </button>
           ) : (
             <>
               <Link href="/get-listed" className="nl">List your work</Link>
@@ -67,9 +66,9 @@ export default function Nav() {
 
         <div className="nav-mobile">
           {user && (
-            <div onClick={() => router.push(dashHref)} className="nav-av" title={meta.full_name || 'Account'}>
+            <button type="button" onClick={() => router.push(dashHref)} className="nav-av" title={meta.full_name || 'Account'} aria-label="Your dashboard">
               {initials}
-            </div>
+            </button>
           )}
           <button
             type="button"

@@ -17,10 +17,27 @@ function VerifyForm() {
   const [resent, setResent] = useState(false);
 
   function handleOtp(val, idx) {
+    const digits = val.replace(/\D/g, '');
+    if (digits.length > 1) { fillOtp(digits, idx); return; }
     const next = [...otp];
-    next[idx] = val.slice(-1);
+    next[idx] = digits.slice(-1);
     setOtp(next);
-    if (val && idx < 5) document.getElementById(`otp-${idx+1}`)?.focus();
+    if (digits && idx < 5) document.getElementById(`otp-${idx+1}`)?.focus();
+  }
+
+  function fillOtp(text, startIdx = 0) {
+    const digits = text.replace(/\D/g, '').slice(0, 6 - startIdx);
+    if (!digits) return;
+    const next = [...otp];
+    digits.split('').forEach((d, i) => { next[startIdx + i] = d; });
+    setOtp(next);
+    const focusIdx = Math.min(startIdx + digits.length, 5);
+    document.getElementById(`otp-${focusIdx}`)?.focus();
+  }
+
+  function handlePaste(e, idx) {
+    e.preventDefault();
+    fillOtp(e.clipboardData.getData('text'), idx);
   }
 
   function handleKey(e, idx) {
@@ -58,17 +75,18 @@ function VerifyForm() {
         <div onClick={()=>router.push('/')} style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'var(--t)',cursor:'pointer',marginBottom:40,display:'inline-block'}}>
           Home<span style={{color:'var(--b)'}}>izz</span>
         </div>
-        <div style={{background:'#fff',borderRadius:24,padding:'40px 36px',border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
+        <div style={{background:'#fff',borderRadius:24,padding:'40px 24px',border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
           <div style={{width:72,height:72,background:'var(--tpp)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px',fontSize:'2rem'}}></div>
           <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Check your email</h2>
           <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:8}}>We sent a 6-digit code to</p>
           <p style={{color:'var(--t)',fontWeight:700,fontSize:'.95rem',marginBottom:32}}>{email||'your email'}</p>
 
-          <div style={{display:'flex',gap:10,justifyContent:'center',marginBottom:24}}>
+          <div style={{display:'flex',gap:8,justifyContent:'center',marginBottom:24}}>
             {otp.map((digit,i)=>(
-              <input key={i} id={`otp-${i}`} type="text" inputMode="numeric" maxLength={1} value={digit}
-                onChange={e=>handleOtp(e.target.value,i)} onKeyDown={e=>handleKey(e,i)}
-                style={{width:48,height:56,textAlign:'center',fontSize:'1.4rem',fontWeight:700,border:`2px solid ${digit?'var(--t)':'var(--borderl)'}`,borderRadius:12,outline:'none',color:'var(--b)',background:digit?'var(--tpp)':'#fff',transition:'all .2s',fontFamily:'var(--fb)'}}/>
+              <input key={i} id={`otp-${i}`} type="text" inputMode="numeric" autoComplete={i===0?'one-time-code':'off'}
+                aria-label={`Digit ${i+1} of 6`} value={digit}
+                onChange={e=>handleOtp(e.target.value,i)} onKeyDown={e=>handleKey(e,i)} onPaste={e=>handlePaste(e,i)}
+                style={{width:'min(48px,13vw)',height:56,textAlign:'center',fontSize:'1.4rem',fontWeight:700,border:`2px solid ${digit?'var(--t)':'var(--borderl)'}`,borderRadius:12,outline:'none',color:'var(--b)',background:digit?'var(--tpp)':'#fff',transition:'all .2s',fontFamily:'var(--fb)',boxSizing:'border-box'}}/>
             ))}
           </div>
 
@@ -82,7 +100,7 @@ function VerifyForm() {
             Didn't receive the code?{' '}
             {resent
               ?<span style={{color:'var(--sage)',fontWeight:600}}>Code sent! </span>
-              :<span onClick={resend} style={{color:'var(--t)',fontWeight:600,cursor:'pointer'}}>Resend</span>
+              :<button type="button" onClick={resend} style={{background:'none',border:'none',color:'var(--t)',fontWeight:600,cursor:'pointer',fontSize:'.8rem',padding:0}}>Resend</button>
             }
           </p>
         </div>

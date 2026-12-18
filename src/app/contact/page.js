@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Contact Homeizz',
+  title: 'Contact Us',
   description: 'Contact the Homeizz team about finding architects and interior designers, listing your studio, billing or partnerships. Email hello@homeizz.in.',
   path: '/contact',
 });
@@ -41,7 +41,7 @@ export default function ContactPage() {
           <div style={{maxWidth:800,margin:'0 auto'}}>
             <h1 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:12}}>Contact us</h1>
             <p style={{color:'rgba(255,255,255,.55)',maxWidth:560,lineHeight:1.6}}>
-              Questions, feedback, or a partnership idea? Pick the channel that fits.
+              Questions, feedback, or a partnership idea? Email is the fastest way to reach us — pick the address that fits.
             </p>
           </div>
         </div>

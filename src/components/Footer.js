@@ -73,10 +73,10 @@ export default function Footer() {
       </div>
 
       <div className="footer-btm">
-        <p>© {new Date().getFullYear()} Homeizz. All rights reserved. Made with in India.</p>
+        <p>© {new Date().getFullYear()} Homeizz. All rights reserved. Made in India.</p>
         <div className="fbadges">
           <span className="fbadge">Made in India</span>
-          <span className="fbadge"> Razorpay Secure</span>
+          <span className="fbadge">Razorpay Secure</span>
         </div>
       </div>
     </footer>

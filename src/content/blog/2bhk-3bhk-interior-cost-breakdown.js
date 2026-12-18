@@ -9,7 +9,7 @@ export const meta = {
   category: "Cost Guide",
   time: "7 min read",
   publishedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "2bhk interior cost breakdown",
     "3bhk interior cost breakdown",

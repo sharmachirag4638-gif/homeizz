@@ -58,7 +58,7 @@ export default function LeadForm({ kind, source, cta = 'Submit', done }) {
       <div className="lead-done">
         <div className="lead-done-tick">✓</div>
         <h2>{done?.title || "You're on the list"}</h2>
-        <p>{done?.body || "We'll call you within 24 hours."}</p>
+        <p>{done?.body || "We'll be in touch soon."}</p>
       </div>
     );
   }

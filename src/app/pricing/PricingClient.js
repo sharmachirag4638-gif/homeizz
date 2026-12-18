@@ -6,7 +6,7 @@ import { PLANS } from '@/lib/plans';
 const FAQ = [
   {
     q: 'How do paid professional plans work?',
-    a: 'Choose a monthly or annual plan for your firm. Billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard.',
+    a: 'Your first 3 months are free, with no card needed. After the trial, choose a monthly or annual plan; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard.',
   },
   {
     q: 'Do you take a commission on projects I close?',
@@ -46,7 +46,7 @@ export default function PricingClient() {
             Simple pricing.<br/>No commission. No tricks.
           </h1>
           <p style={{ fontSize: 'clamp(1rem,1.6vw,1.15rem)', color: 'var(--tm)', maxWidth: 620, margin: '0 auto', lineHeight: 1.6 }}>
-            Pick a plan that fits your firm. Whatever a homeowner pays you stays 100% yours. We don't take a cut of your projects.
+            First 3 months free, no card needed. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
           </p>
         </div>
       </section>
@@ -125,16 +125,6 @@ export default function PricingClient() {
                 boxShadow: plan.popular ? 'var(--shm)' : 'var(--sh)',
                 display: 'flex', flexDirection: 'column',
               }}>
-                {plan.popular && (
-                  <div style={{
-                    position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                    background: plan.color, color: '#fff',
-                    fontSize: '.72rem', fontWeight: 700, letterSpacing: '.5px',
-                    padding: '5px 16px', borderRadius: 10, textTransform: 'uppercase',
-                  }}>
-                    Most Popular
-                  </div>
-                )}
 
                 <div style={{ marginBottom: 20 }}>
                   <h3 style={{ fontFamily: 'var(--fd)', fontSize: '1.4rem', fontWeight: 600, color: 'var(--b)', marginBottom: 4 }}>
@@ -146,7 +136,7 @@ export default function PricingClient() {
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                     <span style={{ fontFamily: 'var(--fd)', fontSize: '2.6rem', fontWeight: 700, color: plan.color, lineHeight: 1 }}>
-                      ₹{displayPrice.toLocaleString('en-IN')}
+                      {billing==='annual'?'≈ ':''}₹{Math.round(displayPrice).toLocaleString('en-IN')}
                     </span>
                     <span style={{ fontSize: '.92rem', color: 'var(--tlt)', fontWeight: 500 }}>/month</span>
                   </div>
@@ -162,7 +152,7 @@ export default function PricingClient() {
                   )}
                 </div>
 
-                <Link href="/pro-signup" style={{
+                <Link href={`/pro-signup?plan=${plan.id}&billing=${billing}`} style={{
                   display: 'block', textAlign: 'center',
                   padding: '13px 20px', borderRadius: 10,
                   background: plan.popular ? plan.color : 'transparent',
@@ -172,7 +162,7 @@ export default function PricingClient() {
                   textDecoration: 'none', marginBottom: 22,
                   fontFamily: 'inherit',
                 }}>
-                  Choose Plan
+                  Start free — 3 months
                 </Link>
 
                 <div style={{ borderTop: '1px solid var(--borderl)', paddingTop: 20, flex: 1 }}>
@@ -197,7 +187,7 @@ export default function PricingClient() {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: 28, fontSize: '.86rem', color: 'var(--tlt)' }}>
-          Cancel anytime. No setup fees. No commission on projects.
+          3 months free to start. Cancel anytime. No setup fees. No commission on projects.
         </div>
       </section>
 

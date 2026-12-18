@@ -11,9 +11,9 @@ export const metadata = pageMeta({
 const SECTIONS = [
   { title: '1. Information We Collect', content: 'We collect information you provide when registering, including name, email, phone number, and professional details. We also collect usage data to improve our platform.' },
   { title: '2. How We Use Your Information', content: 'Your information is used to provide and improve our services, send notifications about enquiries, process payments, and communicate important updates about your account.' },
-  { title: '3. Data Sharing', content: 'We do not sell your personal data. We share limited information with service providers like Razorpay for payments and Resend for email notifications. These providers are bound by strict data protection agreements.' },
+  { title: '3. Data Sharing', content: 'We do not sell your personal data. We share limited information with service providers like Razorpay for payments, Resend for email notifications, Supabase for database and authentication, and Google Analytics for usage analytics. These providers are bound by strict data protection agreements.' },
   { title: '4. Data Security', content: 'We use industry-standard encryption and security practices. Your data is stored securely on Supabase servers with row-level security policies in place.' },
-  { title: '5. Cookies', content: 'We use essential cookies to keep you logged in and improve your experience. We do not use advertising cookies or tracking pixels.' },
+  { title: '5. Cookies & Analytics', content: 'We use essential cookies to keep you logged in. We also use Google Analytics to understand how visitors use the site (pages visited, approximate location, device type); Google Analytics sets its own cookies for this. We do not use advertising cookies and we do not sell personal data.' },
   { title: '6. Your Rights', content: 'You have the right to access, correct, or delete your personal data at any time. Contact us at hello@homeizz.in to exercise these rights.' },
   { title: '7. Contact', content: 'For privacy concerns, contact our team at hello@homeizz.in' },
 ];

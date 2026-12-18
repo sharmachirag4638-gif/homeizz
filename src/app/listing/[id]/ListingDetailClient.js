@@ -73,7 +73,7 @@ export default function ListingDetailClient({ listing, professional }) {
     } finally { setBusy(false); }
   }
 
-  const inputStyle = {width:'100%',padding:'11px 14px',border:'1.5px solid var(--borderl)',borderRadius:10,fontSize:'.88rem',color:'var(--b)',background:'#fff',outline:'none',fontFamily:'var(--fb)',boxSizing:'border-box'};
+  const inputStyle = {width:'100%',padding:'11px 14px',border:'1.5px solid var(--borderl)',borderRadius:10,fontSize:'16px',color:'var(--b)',background:'#fff',outline:'none',fontFamily:'var(--fb)',boxSizing:'border-box'};
   const labelStyle = {display:'block',fontSize:'.78rem',fontWeight:600,color:'var(--b)',marginBottom:5};
 
   return (
@@ -81,7 +81,7 @@ export default function ListingDetailClient({ listing, professional }) {
 
       {/* Photo Gallery */}
       <div style={{background:'#000',position:'relative'}}>
-        <div style={{maxWidth:1100,margin:'0 auto',padding:'0 44px',display:'grid',gridTemplateColumns:allPhotos.length>1?'1fr 280px':'1fr',gap:4,height:460}}>
+        <div className="listing-gallery" style={{maxWidth:1100,margin:'0 auto',padding:'0 44px',display:'grid',gridTemplateColumns:allPhotos.length>1?'1fr 280px':'1fr',gap:4,height:460}}>
           <div style={{position:'relative',overflow:'hidden'}}>
             {allPhotos[activePhoto]
               ?<img src={allPhotos[activePhoto]} alt={listing.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
@@ -91,12 +91,12 @@ export default function ListingDetailClient({ listing, professional }) {
           {allPhotos.length>1&&(
             <div style={{display:'flex',flexDirection:'column',gap:4,overflow:'hidden'}}>
               {allPhotos.slice(1,4).map((photo,i)=>(
-                <div key={i} onClick={()=>setActivePhoto(i+1)} style={{flex:1,overflow:'hidden',cursor:'pointer',position:'relative'}}>
+                <button type="button" key={i} onClick={()=>setActivePhoto(i+1)} aria-label={`Show photo ${i+2}`} style={{flex:1,overflow:'hidden',cursor:'pointer',position:'relative',border:'none',padding:0,background:'none'}}>
                   <img src={photo} alt={`Photo ${i+2}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   {i===2&&allPhotos.length>4&&(
                     <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:'1.1rem'}}>+{allPhotos.length-4} more</div>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -104,7 +104,7 @@ export default function ListingDetailClient({ listing, professional }) {
       </div>
 
       {/* Content */}
-      <div style={{maxWidth:1100,margin:'0 auto',padding:'32px 44px 72px',display:'grid',gridTemplateColumns:'1fr 360px',gap:32}}>
+      <div className="listing-body" style={{maxWidth:1100,margin:'0 auto',padding:'32px 44px 72px',display:'grid',gridTemplateColumns:'1fr 360px',gap:32}}>
 
         {/* Left */}
         <div>
@@ -167,7 +167,6 @@ export default function ListingDetailClient({ listing, professional }) {
                   </button>
                 ):success?(
                   <div style={{background:'#F0FDF4',border:'1.5px solid #86EFAC',borderRadius:12,padding:'16px',textAlign:'center'}}>
-                    <div style={{fontSize:'2rem',marginBottom:8}}></div>
                     <div style={{fontWeight:700,color:'#166534',marginBottom:4}}>Enquiry Sent!</div>
                     <div style={{fontSize:'.82rem',color:'#16a34a'}}>The professional will contact you soon.</div>
                   </div>
@@ -215,7 +214,6 @@ export default function ListingDetailClient({ listing, professional }) {
             ):(
               <div>
                 <div style={{background:'var(--tpp)',borderRadius:12,padding:'16px',marginBottom:14,textAlign:'center',border:'1.5px solid var(--tp)'}}>
-                  <div style={{fontSize:'1.5rem',marginBottom:6}}></div>
                   <div style={{fontWeight:700,color:'var(--b)',fontSize:'.88rem',marginBottom:4}}>Sign up to send enquiry</div>
                   <div style={{fontSize:'.75rem',color:'var(--tlt)'}}>Free to join — takes 30 seconds</div>
                 </div>
