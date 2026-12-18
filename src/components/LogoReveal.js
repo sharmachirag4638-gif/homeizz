@@ -5,26 +5,19 @@ import { useEffect, useState } from "react";
  * Logo-reveal intro: the HOMEIZZ wordmark itself is the logo.
  * Letters slide/stagger in with spring settle (Home ink, izz terracotta),
  * a terracotta rule sweeps under, tagline fades, overlay dissolves.
- * Plays once per session on direct landing; content renders underneath.
+ * Plays on every full page load (Chirag wants it on open); content renders underneath.
  */
 export default function LogoReveal() {
   const [phase, setPhase] = useState("play"); // idle | play | leaving | done
 
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem("homeizz-logo-reveal") === "1";
-    } catch (e) {}
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (seen || reduced) {
+    if (reduced) {
       setPhase("done");
       return;
     }
-    try {
-      sessionStorage.setItem("homeizz-logo-reveal", "1");
-    } catch (e) {}
     setPhase("play");
     const leave = setTimeout(() => setPhase("leaving"), 1600);
     const done = setTimeout(() => setPhase("done"), 2150);

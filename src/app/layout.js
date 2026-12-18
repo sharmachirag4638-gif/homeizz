@@ -118,7 +118,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
-        <script dangerouslySetInnerHTML={{__html:`try{if(sessionStorage.getItem('homeizz-logo-reveal')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.logoSeen='1'}catch(e){}`}} />
+        <script dangerouslySetInnerHTML={{__html:`try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.logoSeen='1'}catch(e){}`}} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

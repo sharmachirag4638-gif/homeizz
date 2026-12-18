@@ -1449,3 +1449,37 @@ html[data-logo-seen="1"] .logo-reveal{display:none!important;}
 @media(prefers-reduced-motion:reduce){.logo-reveal{display:none;}}
 
 @keyframes lrFailsafe{to{opacity:0;visibility:hidden;pointer-events:none;}}
+
+/* ═══ LAPTOP HERO FIX (2026-12-18) ═══
+   Root cause: hero had fixed height (86vh, max 840px) while its content
+   is ~700px tall, so on short laptop windows the centred content
+   overflowed upward under the fixed nav (eyebrow clipped). Headline
+   font kept growing with vw (to 70px) inside a 760px-capped container,
+   so the longest line overflowed the box on both sides.
+   Fix: hero grows with content, headline scales with a lower cap and
+   a wider container, text balances instead of overflowing. */
+.hhero{height:auto;min-height:min(86svh,840px);max-height:none;overflow:clip;}
+.hhero-inner{max-width:920px;padding:128px 24px 56px;}
+.hhero-h1{font-size:clamp(2rem,4.6vw,3.75rem);max-width:840px;margin-left:auto;margin-right:auto;text-wrap:balance;overflow-wrap:break-word;}
+.hhero-eyebrow{max-width:100%;text-align:center;}
+/* Nav: logo never shrinks/cuts, links stay on one line, padding scales */
+.nav{padding:0 clamp(16px,3.5vw,44px);}
+.nav-logo{flex-shrink:0;white-space:nowrap;}
+.nav-links{flex-shrink:0;}
+.nl{white-space:nowrap;}
+@media(max-width:1100px){.nl{padding:8px 10px;font-size:.84rem;}.nav-logo{font-size:1.4rem;}}
+/* Decorative silk/god-ray layers must not create scrollable overflow
+   (they inflated scrollWidth to ~2000px, letting some browsers
+   horizontally offset the page and cut the nav logo). */
+.browse-hd,.lead-hd,.premium-hd,.premium-cta,.pro-band,.sunset-cta{overflow:clip;}
+.hhero-scrim{overflow:clip;}
+.nav-drawer{contain:layout paint;}
+/* Drawer slides via clip-path instead of translateX(105%) so the closed
+   drawer never extends the page's scrollable overflow area. */
+.nav-drawer{transform:none;clip-path:inset(0 0 0 100%);transition:clip-path .28s cubic-bezier(.4,0,.2,1),visibility 0s .3s;}
+.nav-drawer.open{transform:none;clip-path:inset(0 0 0 0);transition:clip-path .28s cubic-bezier(.4,0,.2,1);}
+.sh,.prof-cover,.auth-left,.how{overflow:clip;}
+/* Silk layer: smaller bleed so it cannot inflate scrollable overflow */
+.hhero-scrim::after,.browse-hd::before,.lead-hd::before,.premium-hd::before,.premium-cta::after,.pro-band::after,.sunset-cta::before{inset:-18%;}
+.hhero-scrim::after,.browse-hd::before,.lead-hd::before,.premium-hd::before,.premium-cta::after,.pro-band::after,.sunset-cta::before,.pro-band::before{inset:0;}
+.god-rays{inset:-30% 0 auto 0;}
