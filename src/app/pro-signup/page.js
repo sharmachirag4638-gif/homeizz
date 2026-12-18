@@ -277,7 +277,7 @@ export default function ProSignup(){
               <h2 style={{marginBottom:6,fontFamily:'var(--fd)'}}>Individual or Firm?</h2>
               <p style={{marginBottom:28,fontSize:'.9rem'}}>This helps homeowners know who they are working with</p>
               <div style={{display:'flex',gap:14,marginBottom:28}}>
-                {[{id:'individual',icon:'👤',title:'Individual',sub:'Freelance designer or architect'},{id:'firm',icon:'🏢',title:'Firm / Company',sub:'Registered business or studio'}].map(opt=>(
+                {[{id:'individual',icon:'—',title:'Individual',sub:'Freelance designer or architect'},{id:'firm',icon:'—',title:'Firm / Company',sub:'Registered business or studio'}].map(opt=>(
                   <div key={opt.id} onClick={()=>setProfileType(opt.id)} style={{flex:1,border:`2px solid ${profileType===opt.id?'var(--t)':'var(--borderl)'}`,borderRadius:14,padding:'20px 16px',cursor:'pointer',textAlign:'center',background:profileType===opt.id?'var(--tpp)':'#fff'}}>
                     <div style={{fontSize:'2rem',marginBottom:8}}>{opt.icon}</div>
                     <div style={{fontWeight:700,color:'var(--b)',marginBottom:4}}>{opt.title}</div>
@@ -341,7 +341,7 @@ export default function ProSignup(){
                 </div>
                 <div onClick={()=>setPanIndia(!panIndia)} style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px',border:`2px solid ${panIndia?'var(--t)':'var(--borderl)'}`,borderRadius:12,cursor:'pointer',background:panIndia?'var(--tpp)':'#fff'}}>
                   <div style={{width:22,height:22,borderRadius:6,border:`2px solid ${panIndia?'var(--t)':'var(--borderl)'}`,background:panIndia?'var(--t)':'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                    {panIndia&&<span style={{color:'#fff',fontSize:'14px'}}>✓</span>}
+                    {panIndia&&<span style={{color:'#fff',fontSize:'14px'}}></span>}
                   </div>
                   <div>
                     <div style={{fontWeight:600,color:'var(--b)',fontSize:'.9rem'}}>I take Pan-India projects</div>
@@ -411,7 +411,7 @@ export default function ProSignup(){
               <p style={{marginBottom:20,fontSize:'.9rem'}}>Choose the plan you want for your professional profile</p>
 
               <div style={{background:'linear-gradient(135deg,#6B7F5E,#4A6040)',borderRadius:12,padding:'14px 20px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
-                <span style={{fontSize:'1.5rem'}}>🔒</span>
+                <span style={{fontSize:'1.5rem'}}></span>
                 <div>
                   <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>Secure Billing Through Razorpay</div>
                   <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>Monthly or annual plans. No commission on projects you close.</div>
@@ -449,7 +449,7 @@ export default function ProSignup(){
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'5px 12px',paddingTop:10,borderTop:'1px solid var(--borderl)'}}>
                       {plan.features.map((f,i)=>(
                         <div key={i} style={{fontSize:'.74rem',color:'var(--tm)',display:'flex',alignItems:'flex-start',gap:5}}>
-                          <span style={{color:plan.color,fontWeight:700,flexShrink:0}}>✓</span>
+                          <span aria-hidden="true" style={{color:plan.color,fontWeight:700,flexShrink:0}}>—</span>
                           <span>{f}</span>
                         </div>
                       ))}

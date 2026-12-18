@@ -57,7 +57,7 @@ export default function BlogIndexPage() {
                   <p style={{ color: 'var(--tm)', fontSize: '.95rem', lineHeight: 1.7, marginBottom: 16 }}>
                     {featured.excerpt}
                   </p>
-                  <div style={{ color: 'var(--t)', fontWeight: 600, fontSize: '.9rem' }}>Read article →</div>
+                  <div style={{ color: 'var(--t)', fontWeight: 600, fontSize: '.9rem' }}>Read article</div>
                 </div>
               </div>
             </Link>
@@ -98,7 +98,7 @@ export default function BlogIndexPage() {
             </p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link href="/browse" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '13px 28px', background: 'var(--t)', color: '#fff', borderRadius: 50, fontWeight: 700, fontSize: '.92rem', textDecoration: 'none' }}>
-                Browse Designers →
+                Browse Designers
               </Link>
               <Link href="/pricing" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '13px 28px', background: 'rgba(255,255,255,.08)', color: '#fff', borderRadius: 50, fontWeight: 600, fontSize: '.92rem', textDecoration: 'none', border: '1.5px solid rgba(255,255,255,.15)' }}>
                 I&apos;m a designer

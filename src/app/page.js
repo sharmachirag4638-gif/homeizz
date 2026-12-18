@@ -2,6 +2,8 @@ import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import SearchBar from '@/components/SearchBar';
+import ListingCard from '@/components/ListingCard';
+import { createServer } from '@/lib/supabase-server';
 import { SITE_URL, jsonLdScript } from '@/lib/seo';
 
 export const metadata = {
@@ -60,7 +62,7 @@ const FAQS = [
   },
   {
     q: 'Can I compare interior designer quotes?',
-    a: 'Yes. Homeizz is built so homeowners can shortlist multiple designers, review portfolios, and request quotes before choosing a professional.',
+    a: 'Yes. Homeizz is built so homeowners can compare multiple designers, review portfolios, and request quotes before choosing a professional.',
   },
   {
     q: 'Is Homeizz available outside metro cities?',
@@ -90,7 +92,15 @@ const homeJsonLd = {
   ],
 };
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  let featured = [];
+  try {
+    const sb = createServer();
+    const { data } = await sb.from('listings').select('*').eq('status', 'live').order('created_at', { ascending: false }).limit(3);
+    featured = data || [];
+  } catch (e) { featured = []; }
   return (
     <>
       <Nav />
@@ -121,9 +131,9 @@ export default function HomePage() {
             <div style={{textAlign:'center',marginBottom:48}}>
               <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:12}}>Find the right professional</h2>
             </div>
-            <div className="h-grid-3" style={{gap:20}}>
-              {CATEGORIES.map(cat=>(
-                <Link key={cat.name} href={cat.href} className="premium-card reveal" style={{textDecoration:'none',display:'block',borderRadius:20,overflow:'hidden',position:'relative',height:320}}>
+            <div className="cat-grid">
+              {CATEGORIES.map((cat,i)=>(
+                <Link key={cat.name} href={cat.href} className={`premium-card reveal${i===0?' cat-lead':''}`} style={{textDecoration:'none',display:'block',borderRadius:14,overflow:'hidden',position:'relative'}}>
                   <img src={cat.img} alt={cat.name} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,.1) 60%)'}}/>
                   <div style={{position:'absolute',bottom:24,left:24,right:24}}>
@@ -136,17 +146,36 @@ export default function HomePage() {
           </div>
         </section>
 
+        {featured.length > 0 && (
+        <section className="h-sec" style={{background:'#fff',borderTop:'1px solid var(--borderl)'}}>
+          <div className="h-cont">
+            <div className="h-row-between" style={{alignItems:'flex-end',marginBottom:36}}>
+              <div>
+                <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tlt)',marginBottom:12}}>Live on Homeizz</div>
+                <h2 style={{fontFamily:'var(--fd)',color:'var(--b)'}}>Studios you can enquire with today</h2>
+              </div>
+              <Link href="/browse" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'12px 24px',background:'transparent',color:'var(--t)',border:'1.5px solid var(--t)',borderRadius:10,fontWeight:600,fontSize:'.88rem',textDecoration:'none',whiteSpace:'nowrap'}}>
+                Browse all
+              </Link>
+            </div>
+            <div className="cgrid">
+              {featured.map(listing => <ListingCard key={listing.id} listing={listing} />)}
+            </div>
+          </div>
+        </section>
+        )}
+
         <section className="h-sec" style={{background:'var(--b)'}}>
           <div className="h-cont">
             <div style={{textAlign:'center',marginBottom:56}}>
               <h2 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:12}}>How Homeizz works</h2>
             </div>
-            <div className="h-grid-3" style={{gap:32}}>
+            <div className="steps-ed">
               {STEPS.map((step,i)=>(
-                <div key={i} style={{textAlign:'center',padding:'32px 24px',background:'rgba(255,255,255,.04)',borderRadius:20,border:'1px solid rgba(255,255,255,.08)'}}>
-                  <div style={{fontFamily:'var(--fd)',fontSize:'3.5rem',color:'var(--t)',opacity:.4,lineHeight:1,marginBottom:16}}>{step.n}</div>
-                  <h3 style={{fontFamily:'var(--fd)',color:'#fff',fontSize:'1.3rem',marginBottom:12}}>{step.title}</h3>
-                  <p style={{color:'rgba(255,255,255,.5)',fontSize:'.88rem',lineHeight:1.75}}>{step.desc}</p>
+                <div key={i} className="step-row reveal">
+                  <div className="step-row-n">{step.n}</div>
+                  <h3>{step.title}</h3>
+                  <p>{step.desc}</p>
                 </div>
               ))}
             </div>
@@ -160,7 +189,7 @@ export default function HomePage() {
             </div>
             <div style={{columns:'3 300px',gap:16}}>
               {INSPIRATION.map((img,i)=>(
-                <div key={i} style={{breakInside:'avoid',marginBottom:16,borderRadius:16,overflow:'hidden'}}>
+                <div key={i} style={{breakInside:'avoid',marginBottom:16,borderRadius:14,overflow:'hidden'}}>
                   <img src={img} alt={`Inspiration ${i+1}`} style={{width:'100%',display:'block'}} loading="lazy"/>
                 </div>
               ))}
@@ -175,7 +204,7 @@ export default function HomePage() {
             </div>
             <div className="h-grid-3" style={{gap:16}}>
               {CITIES.map(city=>(
-                <Link key={city.name} href={`/interior-designer/${city.slug}/modular-kitchen`} className="premium-card reveal" style={{textDecoration:'none',display:'block',borderRadius:16,overflow:'hidden',position:'relative',height:200}}>
+                <Link key={city.name} href={`/interior-designer/${city.slug}/modular-kitchen`} className="premium-card reveal" style={{textDecoration:'none',display:'block',borderRadius:14,overflow:'hidden',position:'relative',height:200}}>
                   <img src={city.img} alt={`Interior designers in ${city.name}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 60%)'}}/>
                   <div style={{position:'absolute',bottom:16,left:20}}>
@@ -194,19 +223,19 @@ export default function HomePage() {
                 <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tlt)',marginBottom:12}}>From Our Blog</div>
                 <h2 style={{fontFamily:'var(--fd)',color:'var(--b)'}}>Design guides and expert advice</h2>
               </div>
-              <Link href="/blog" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'12px 24px',background:'transparent',color:'var(--t)',border:'1.5px solid var(--t)',borderRadius:50,fontWeight:600,fontSize:'.88rem',textDecoration:'none',whiteSpace:'nowrap'}}>
+              <Link href="/blog" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'12px 24px',background:'transparent',color:'var(--t)',border:'1.5px solid var(--t)',borderRadius:10,fontWeight:600,fontSize:'.88rem',textDecoration:'none',whiteSpace:'nowrap'}}>
                 All articles
               </Link>
             </div>
             <div className="h-grid-3">
               {BLOGS.map((blog,i)=>(
-                <Link key={i} href={blog.href} className="premium-card reveal" style={{textDecoration:'none',display:'block',background:'#fff',borderRadius:16,overflow:'hidden',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
+                <Link key={i} href={blog.href} className="premium-card reveal" style={{textDecoration:'none',display:'block',background:'#fff',borderRadius:14,overflow:'hidden',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                   <div style={{height:200,overflow:'hidden'}}>
                     <img src={blog.img} alt={blog.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   </div>
                   <div style={{padding:'20px'}}>
                     <div style={{display:'flex',gap:8,marginBottom:12}}>
-                      <span style={{fontSize:'.7rem',fontWeight:600,color:'var(--t)',background:'var(--tpp)',padding:'3px 10px',borderRadius:50}}>{blog.category}</span>
+                      <span style={{fontSize:'.7rem',fontWeight:600,color:'var(--t)',background:'var(--tpp)',padding:'3px 10px',borderRadius:6}}>{blog.category}</span>
                       <span style={{fontSize:'.7rem',color:'var(--tlt)'}}>{blog.time}</span>
                     </div>
                     <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',fontSize:'1.1rem',lineHeight:1.3}}>{blog.title}</h3>
@@ -224,14 +253,14 @@ export default function HomePage() {
               <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tl)',marginBottom:14}}>For architects &amp; designers</div>
               <h2 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:16}}>Your next client is already searching.</h2>
               <p style={{color:'rgba(255,255,255,.68)',fontSize:'.98rem',lineHeight:1.75,maxWidth:480,marginBottom:26}}>
-                Homeowners on Homeizz compare verified studios, portfolios and quotes before they hire. Make sure yours is in the shortlist.
+                Homeowners on Homeizz compare verified studios, portfolios and quotes before they hire. Make sure yours is one of them.
               </p>
               <Link href="/get-listed" className="hhero-b1">List your studio</Link>
             </div>
             <div className="pro-points">
-              <div className="pro-point reveal"><div className="pro-dot">✓</div><div><strong>No commission</strong><span>Keep everything you win on your projects.</span></div></div>
-              <div className="pro-point reveal reveal-d1"><div className="pro-dot">✓</div><div><strong>Direct enquiries</strong><span>Homeowners reach you directly. No middlemen.</span></div></div>
-              <div className="pro-point reveal reveal-d2"><div className="pro-dot">✓</div><div><strong>No agents, no lead resale</strong><span>Your enquiries are yours. We never resell them.</span></div></div>
+              <div className="pro-point reveal"><div className="pro-dot">01</div><div><strong>No commission</strong><span>Keep everything you win on your projects.</span></div></div>
+              <div className="pro-point reveal reveal-d1"><div className="pro-dot">02</div><div><strong>Direct enquiries</strong><span>Homeowners reach you directly. No middlemen.</span></div></div>
+              <div className="pro-point reveal reveal-d2"><div className="pro-dot">03</div><div><strong>No agents, no lead resale</strong><span>Your enquiries are yours. We never resell them.</span></div></div>
             </div>
           </div>
         </section>
@@ -246,7 +275,7 @@ export default function HomePage() {
             </div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:16}}>
               {FAQS.map(faq => (
-                <div key={faq.q} style={{border:'1.5px solid var(--borderl)',borderRadius:16,padding:'22px',background:'#fff'}}>
+                <div key={faq.q} style={{border:'1px solid var(--borderl)',borderRadius:14,padding:'22px',background:'#fff'}}>
                   <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',fontSize:'1.15rem',lineHeight:1.35,marginBottom:10}}>{faq.q}</h3>
                   <p style={{color:'var(--tm)',fontSize:'.9rem',lineHeight:1.7,margin:0}}>{faq.a}</p>
                 </div>
@@ -259,10 +288,10 @@ export default function HomePage() {
           <div style={{maxWidth:600,margin:'0 auto'}}>
             <h2 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:16}}>Ready to build your dream home?</h2>
             <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
-              <Link href="/get-matched" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,fontSize:'1rem',textDecoration:'none'}}>
+              <Link href="/get-matched" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'var(--t)',color:'#fff',borderRadius:10,fontWeight:700,fontSize:'1rem',textDecoration:'none'}}>
                 Get matched free
               </Link>
-              <Link href="/get-listed" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'rgba(255,255,255,.08)',color:'#fff',borderRadius:50,fontWeight:600,fontSize:'1rem',textDecoration:'none',border:'1.5px solid rgba(255,255,255,.2)'}}>
+              <Link href="/get-listed" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'15px 32px',background:'rgba(255,255,255,.08)',color:'#fff',borderRadius:10,fontWeight:600,fontSize:'1rem',textDecoration:'none',border:'1.5px solid rgba(255,255,255,.2)'}}>
                 List as Professional
               </Link>
             </div>

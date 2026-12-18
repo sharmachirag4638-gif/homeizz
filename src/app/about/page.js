@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: 'How much does it cost for professionals to list?',
-    a: 'Professional plans are Starter at ₹499/mo (3 listings, basics), Growth at ₹1,499/mo (10 listings + WhatsApp alerts + priority placement + analytics — most popular), and Pro at ₹3,999/mo (25 listings + featured on home page + custom firm landing page + dedicated manager). Annual billing saves you 2 months on every plan. No commission on projects you close.'
+    a: 'Professional plans are Starter at ₹499/mo (3 listings, basics), Growth at ₹1,499/mo (10 listings + WhatsApp alerts + priority placement + analytics, most popular), and Pro at ₹3,999/mo (25 listings + featured on home page + custom firm landing page + dedicated manager). Annual billing saves you 2 months on every plan. No commission on projects you close.'
   },
   {
     q: 'Can I cancel my professional subscription?',
@@ -89,7 +89,7 @@ export default function FAQPage() {
             <h3 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:8}}>Still have questions?</h3>
             <p style={{color:'rgba(255,255,255,.55)',fontSize:'.88rem',marginBottom:16}}>We're here to help!</p>
             <a href="mailto:hello@homeizz.in" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'12px 24px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,textDecoration:'none',fontSize:'.88rem'}}>
-              📧 Contact Us
+               Contact Us
             </a>
           </div>
         </div>

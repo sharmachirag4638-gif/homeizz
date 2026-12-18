@@ -8,21 +8,21 @@ export const metadata = {
 
 const CHANNELS = [
   {
-    icon: '✉️',
+    icon: '',
     title: 'Email',
     value: 'hello@homeizz.in',
     href: 'mailto:hello@homeizz.in',
     note: 'Best for general questions and partnerships. We reply within one business day.',
   },
   {
-    icon: '🛠️',
+    icon: '',
     title: 'Support',
     value: 'support@homeizz.in',
     href: 'mailto:support@homeizz.in',
     note: 'Account, billing, or listing problems. Include your registered email so we can find you faster.',
   },
   {
-    icon: '🏢',
+    icon: '',
     title: 'Office',
     value: 'Bengaluru, India',
     href: null,

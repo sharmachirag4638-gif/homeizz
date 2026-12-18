@@ -59,7 +59,7 @@ function VerifyForm() {
           Home<span style={{color:'var(--b)'}}>izz</span>
         </div>
         <div style={{background:'#fff',borderRadius:24,padding:'40px 36px',border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
-          <div style={{width:72,height:72,background:'var(--tpp)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px',fontSize:'2rem'}}>📧</div>
+          <div style={{width:72,height:72,background:'var(--tpp)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px',fontSize:'2rem'}}></div>
           <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Check your email</h2>
           <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:8}}>We sent a 6-digit code to</p>
           <p style={{color:'var(--t)',fontWeight:700,fontSize:'.95rem',marginBottom:32}}>{email||'your email'}</p>
@@ -75,13 +75,13 @@ function VerifyForm() {
           {err&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:10,padding:'10px 14px',marginBottom:16,fontSize:'.84rem'}}>{err}</div>}
 
           <button onClick={verify} disabled={busy} style={{width:'100%',padding:'14px',background:busy?'var(--borderl)':'var(--t)',color:'#fff',border:'none',borderRadius:12,fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem',marginBottom:16}}>
-            {busy?'Verifying...':'Verify Email →'}
+            {busy?'Verifying...':'Verify Email'}
           </button>
 
           <p style={{fontSize:'.8rem',color:'var(--tlt)'}}>
             Didn't receive the code?{' '}
             {resent
-              ?<span style={{color:'var(--sage)',fontWeight:600}}>Code sent! ✓</span>
+              ?<span style={{color:'var(--sage)',fontWeight:600}}>Code sent! </span>
               :<span onClick={resend} style={{color:'var(--t)',fontWeight:600,cursor:'pointer'}}>Resend</span>
             }
           </p>

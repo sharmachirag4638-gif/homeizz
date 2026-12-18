@@ -10,7 +10,7 @@ const FAQ = [
   },
   {
     q: 'Do you take a commission on projects I close?',
-    a: "No, never. The monthly fee is all you pay. Whatever a homeowner pays you stays 100% yours — Homeizz doesn't touch project revenue.",
+    a: "No, never. The monthly fee is all you pay. Whatever a homeowner pays you stays 100% yours. Homeizz doesn't touch project revenue.",
   },
   {
     q: 'What happens if I cancel?',
@@ -18,11 +18,11 @@ const FAQ = [
   },
   {
     q: 'Can I upgrade or downgrade plans?',
-    a: 'Yes — change plans anytime from your dashboard. Upgrades take effect immediately. Downgrades take effect at the end of your current billing period.',
+    a: 'Yes, change plans anytime from your dashboard. Upgrades take effect immediately. Downgrades take effect at the end of your current billing period.',
   },
   {
     q: 'How do I get paid by homeowners?',
-    a: 'Directly. Homeowners contact you through Homeizz, then you handle quotes and payments however you normally do — bank transfer, UPI, cheque, your choice. We never sit between you and the homeowner.',
+    a: 'Directly. Homeowners contact you through Homeizz, then you handle quotes and payments however you normally do: bank transfer, UPI, cheque, your choice. We never sit between you and the homeowner.',
   },
   {
     q: 'Is there a setup fee or contract?',
@@ -46,16 +46,16 @@ export default function PricingClient() {
             Simple pricing.<br/>No commission. No tricks.
           </h1>
           <p style={{ fontSize: 'clamp(1rem,1.6vw,1.15rem)', color: 'var(--tm)', maxWidth: 620, margin: '0 auto', lineHeight: 1.6 }}>
-            Pick a plan that fits your firm. Whatever a homeowner pays you stays 100% yours — we don't take a cut of your projects.
+            Pick a plan that fits your firm. Whatever a homeowner pays you stays 100% yours. We don't take a cut of your projects.
           </p>
         </div>
       </section>
 
       {/* NO COMMISSION BANNER */}
       <section style={{ padding: '0 16px', maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ background: 'var(--sagep)', border: '1.5px solid var(--sage)', borderRadius: 16, padding: '20px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ background: 'var(--sagep)', border: '1.5px solid var(--sage)', borderRadius: 14, padding: '20px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span style={{ fontSize: '1.8rem' }}>🛡️</span>
+            <span style={{ fontSize: '1.8rem' }}></span>
             <div>
               <div style={{ fontFamily: 'var(--fd)', fontSize: '1.15rem', color: '#2D4A1F', fontWeight: 600 }}>
                 No commission on projects you close
@@ -65,19 +65,19 @@ export default function PricingClient() {
               </div>
             </div>
           </div>
-          <Link href="/pro-signup" style={{ background: 'var(--sage)', color: '#fff', padding: '11px 22px', borderRadius: 50, fontWeight: 700, fontSize: '.88rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-            Choose your plan →
+          <Link href="/pro-signup" style={{ background: 'var(--sage)', color: '#fff', padding: '11px 22px', borderRadius: 10, fontWeight: 700, fontSize: '.88rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            Choose your plan
           </Link>
         </div>
       </section>
 
       {/* BILLING TOGGLE */}
       <section style={{ padding: '40px 16px 0', textAlign: 'center' }}>
-        <div style={{ display: 'inline-flex', background: '#fff', borderRadius: 50, padding: 5, border: '1.5px solid var(--borderl)', boxShadow: 'var(--sh)' }}>
+        <div style={{ display: 'inline-flex', background: '#fff', borderRadius: 10, padding: 5, border: '1.5px solid var(--borderl)', boxShadow: 'var(--sh)' }}>
           <button
             onClick={() => setBilling('monthly')}
             style={{
-              padding: '10px 22px', borderRadius: 50, border: 'none', cursor: 'pointer',
+              padding: '10px 22px', borderRadius: 10, border: 'none', cursor: 'pointer',
               fontSize: '.88rem', fontWeight: 600, fontFamily: 'inherit',
               background: billing === 'monthly' ? 'var(--t)' : 'transparent',
               color: billing === 'monthly' ? '#fff' : 'var(--tlt)',
@@ -89,7 +89,7 @@ export default function PricingClient() {
           <button
             onClick={() => setBilling('annual')}
             style={{
-              padding: '10px 22px', borderRadius: 50, border: 'none', cursor: 'pointer',
+              padding: '10px 22px', borderRadius: 10, border: 'none', cursor: 'pointer',
               fontSize: '.88rem', fontWeight: 600, fontFamily: 'inherit',
               background: billing === 'annual' ? 'var(--t)' : 'transparent',
               color: billing === 'annual' ? '#fff' : 'var(--tlt)',
@@ -100,7 +100,7 @@ export default function PricingClient() {
             Annual
             <span style={{
               fontSize: '.68rem', fontWeight: 700, letterSpacing: '.3px',
-              padding: '2px 8px', borderRadius: 50,
+              padding: '2px 8px', borderRadius: 10,
               background: billing === 'annual' ? 'rgba(255,255,255,.22)' : 'var(--sage)',
               color: '#fff',
             }}>
@@ -119,7 +119,7 @@ export default function PricingClient() {
               <div key={plan.id} className="premium-card" style={{
                 background: '#fff',
                 border: plan.popular ? `2px solid ${plan.color}` : '1.5px solid var(--borderl)',
-                borderRadius: 18,
+                borderRadius: 14,
                 padding: '32px 26px',
                 position: 'relative',
                 boxShadow: plan.popular ? 'var(--shm)' : 'var(--sh)',
@@ -130,7 +130,7 @@ export default function PricingClient() {
                     position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
                     background: plan.color, color: '#fff',
                     fontSize: '.72rem', fontWeight: 700, letterSpacing: '.5px',
-                    padding: '5px 16px', borderRadius: 50, textTransform: 'uppercase',
+                    padding: '5px 16px', borderRadius: 10, textTransform: 'uppercase',
                   }}>
                     Most Popular
                   </div>
@@ -164,7 +164,7 @@ export default function PricingClient() {
 
                 <Link href="/pro-signup" style={{
                   display: 'block', textAlign: 'center',
-                  padding: '13px 20px', borderRadius: 50,
+                  padding: '13px 20px', borderRadius: 10,
                   background: plan.popular ? plan.color : 'transparent',
                   color: plan.popular ? '#fff' : plan.color,
                   border: `2px solid ${plan.color}`,
@@ -179,16 +179,13 @@ export default function PricingClient() {
                   <div style={{ fontSize: '.72rem', fontWeight: 700, color: 'var(--tlt)', textTransform: 'uppercase', letterSpacing: '.5px', marginBottom: 14 }}>
                     What's included
                   </div>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {plan.features.map((f, i) => (
                       <li key={i} style={{ fontSize: '.88rem', color: 'var(--tm)', display: 'flex', alignItems: 'flex-start', gap: 10, lineHeight: 1.5 }}>
-                        <span style={{
-                          flexShrink: 0, width: 18, height: 18, borderRadius: '50%',
-                          background: `${plan.color}22`, color: plan.color,
-                          fontSize: '.72rem', fontWeight: 700,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          marginTop: 2,
-                        }}>✓</span>
+                        <span aria-hidden="true" style={{
+                          flexShrink: 0, width: 14, height: 2, borderRadius: 2,
+                          background: plan.color, marginTop: 9,
+                        }} />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -207,9 +204,9 @@ export default function PricingClient() {
       {/* TRUST STRIP */}
       <section className="h-sec tight" style={{ background: '#fff', borderTop: '1px solid var(--borderl)', borderBottom: '1px solid var(--borderl)' }}>
         <div className="h-cont">
-          <div className="h-grid-3" style={{ gap: 32, textAlign: 'center' }}>
+          <div className="trust-ed">
             <div>
-              <div style={{ fontSize: '2rem', marginBottom: 10 }}>🛡️</div>
+              <div className="trust-ed-n">01</div>
               <h3 style={{ fontFamily: 'var(--fd)', fontSize: '1.15rem', color: 'var(--b)', marginBottom: 6, fontWeight: 600 }}>
                 No commission. Ever.
               </h3>
@@ -218,7 +215,7 @@ export default function PricingClient() {
               </p>
             </div>
             <div>
-              <div style={{ fontSize: '2rem', marginBottom: 10 }}>🚫</div>
+              <div className="trust-ed-n">02</div>
               <h3 style={{ fontFamily: 'var(--fd)', fontSize: '1.15rem', color: 'var(--b)', marginBottom: 6, fontWeight: 600 }}>
                 No lead resale.
               </h3>
@@ -227,7 +224,7 @@ export default function PricingClient() {
               </p>
             </div>
             <div>
-              <div style={{ fontSize: '2rem', marginBottom: 10 }}>🇮🇳</div>
+              <div className="trust-ed-n">03</div>
               <h3 style={{ fontFamily: 'var(--fd)', fontSize: '1.15rem', color: 'var(--b)', marginBottom: 6, fontWeight: 600 }}>
                 Built in India.
               </h3>
@@ -276,10 +273,10 @@ export default function PricingClient() {
             Sign up takes 2 minutes. Choose a monthly or annual plan that fits your firm.
           </p>
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/pro-signup" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '15px 32px', background: 'var(--t)', color: '#fff', borderRadius: 50, fontWeight: 700, fontSize: '1rem', textDecoration: 'none' }}>
-              Choose your plan →
+            <Link href="/pro-signup" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '15px 32px', background: 'var(--t)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: '1rem', textDecoration: 'none' }}>
+              Choose your plan
             </Link>
-            <Link href="/about" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '15px 32px', background: 'rgba(255,255,255,.08)', color: '#fff', borderRadius: 50, fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1.5px solid rgba(255,255,255,.2)' }}>
+            <Link href="/about" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '15px 32px', background: 'rgba(255,255,255,.08)', color: '#fff', borderRadius: 10, fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1.5px solid rgba(255,255,255,.2)' }}>
               Learn more
             </Link>
           </div>

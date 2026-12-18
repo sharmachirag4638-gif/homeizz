@@ -58,7 +58,7 @@ export default function HomeownerDashboard() {
           Home<span style={{color:'var(--sandl)'}}>izz</span>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:16}}>
-          <div style={{color:'rgba(255,255,255,.6)',fontSize:'.85rem'}}>👋 {displayName}</div>
+          <div style={{color:'rgba(255,255,255,.6)',fontSize:'.85rem'}}>{displayName}</div>
           <div onClick={signOut} style={{color:'rgba(255,255,255,.4)',fontSize:'.82rem',cursor:'pointer',padding:'6px 12px',border:'1px solid rgba(255,255,255,.15)',borderRadius:8}}>Sign Out</div>
         </div>
       </nav>
@@ -71,7 +71,7 @@ export default function HomeownerDashboard() {
             {initials}
           </div>
           <div>
-            <h1 style={{fontFamily:'var(--fd)',fontSize:'1.6rem',color:'var(--b)',marginBottom:2}}>Welcome, {displayName.split(' ')[0]}! 👋</h1>
+            <h1 style={{fontFamily:'var(--fd)',fontSize:'1.6rem',color:'var(--b)',marginBottom:2}}>Welcome, {displayName.split(' ')[0]}!</h1>
             <p style={{color:'var(--tlt)',fontSize:'.85rem'}}>{user?.email}</p>
           </div>
         </div>
@@ -79,9 +79,9 @@ export default function HomeownerDashboard() {
         {/* Stats */}
         <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16,marginBottom:28}}>
           {[
-            {label:'Enquiries Sent',value:enquiries.length,icon:'💬',color:'#C4622D'},
-            {label:'Replies Received',value:enquiries.filter(e=>e.status==='replied'||e.status==='accepted').length,icon:'✅',color:'#6B7F5E'},
-            {label:'Active Projects',value:enquiries.filter(e=>e.status==='accepted').length,icon:'🏠',color:'#B8860B'},
+            {label:'Enquiries Sent',value:enquiries.length,icon:'—',color:'#C4622D'},
+            {label:'Replies Received',value:enquiries.filter(e=>e.status==='replied'||e.status==='accepted').length,icon:'—',color:'#6B7F5E'},
+            {label:'Active Projects',value:enquiries.filter(e=>e.status==='accepted').length,icon:'—',color:'#B8860B'},
           ].map(stat=>(
             <div key={stat.label} style={{background:'#fff',borderRadius:16,padding:'20px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
               <div style={{fontSize:'1.5rem',marginBottom:8}}>{stat.icon}</div>
@@ -108,11 +108,11 @@ export default function HomeownerDashboard() {
           <div>
             {enquiries.length===0?(
               <div style={{background:'#fff',borderRadius:20,padding:'60px 40px',textAlign:'center',border:'2px dashed var(--borderl)'}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}>💬</div>
+                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No enquiries yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:24}}>Browse designers and send your first enquiry!</p>
                 <button onClick={()=>router.push('/browse')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
-                  Browse Designers →
+                  Browse Designers
                 </button>
               </div>
             ):(
@@ -129,7 +129,7 @@ export default function HomeownerDashboard() {
                           <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem'}}>{enq.listings?.title||'Listing'}</div>
                           <span style={{background:s.bg,color:s.color,fontSize:'.7rem',fontWeight:700,padding:'4px 10px',borderRadius:50}}>{s.label}</span>
                         </div>
-                        <div style={{fontSize:'.78rem',color:'var(--tlt)',marginBottom:8}}>📍 {enq.listings?.city} · {enq.budget} · {enq.project_type}</div>
+                        <div style={{fontSize:'.78rem',color:'var(--tlt)',marginBottom:8}}>{enq.listings?.city} · {enq.budget} · {enq.project_type}</div>
                         <div style={{fontSize:'.82rem',color:'var(--tm)',background:'var(--c)',padding:'10px 12px',borderRadius:8,lineHeight:1.6}}>{enq.message}</div>
                         <div style={{fontSize:'.72rem',color:'var(--tlt)',marginTop:8}}>{new Date(enq.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
                       </div>
@@ -150,7 +150,7 @@ export default function HomeownerDashboard() {
                 {label:'Full Name',value:meta.full_name},
                 {label:'Email',value:user?.email},
                 {label:'Phone',value:meta.phone},
-                {label:'Account Type',value:'🏠 Homeowner'},
+                {label:'Account Type',value:'Homeowner'},
               ].map(f=>(
                 <div key={f.label} style={{padding:'14px 16px',background:'var(--c)',borderRadius:10}}>
                   <div style={{fontSize:'.72rem',fontWeight:700,color:'var(--tlt)',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:4}}>{f.label}</div>
@@ -159,7 +159,7 @@ export default function HomeownerDashboard() {
               ))}
             </div>
             <div style={{marginTop:20,padding:'16px',background:'var(--tpp)',borderRadius:10,border:'1.5px solid var(--tp)'}}>
-              <div style={{fontWeight:600,color:'var(--t)',marginBottom:4,fontSize:'.88rem'}}>🎉 Free Account</div>
+              <div style={{fontWeight:600,color:'var(--t)',marginBottom:4,fontSize:'.88rem'}}> Free Account</div>
               <div style={{fontSize:'.8rem',color:'var(--tm)'}}>Homeowner accounts are always free on Homeizz. Browse and contact as many designers as you want!</div>
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function HomeownerDashboard() {
             <div style={{color:'rgba(255,255,255,.5)',fontSize:'.82rem'}}>Browse 500+ verified professionals across India</div>
           </div>
           <button onClick={()=>router.push('/browse')} style={{padding:'12px 24px',background:'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:'.88rem',whiteSpace:'nowrap'}}>
-            Browse Now →
+            Browse Now
           </button>
         </div>
       </div>
