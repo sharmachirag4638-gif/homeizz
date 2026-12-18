@@ -6,7 +6,8 @@ import { absoluteUrl, truncateMeta } from '@/lib/seo';
 
 export async function generateMetadata({ params }) {
   const sb = createServer();
-  const { data } = await sb.from('profiles').select('full_name,role,city,bio').eq('id', params.id).single();
+  let { data } = await sb.from('public_profiles').select('full_name,role,city,bio').eq('id', params.id).single();
+  if (!data) ({ data } = await sb.from('profiles').select('full_name,role,city,bio').eq('id', params.id).single());
   if (!data) return { title: 'Designer not found' };
   const role = data.role || 'designer';
   const title = `${data.full_name}${data.city ? ` - ${role} in ${data.city}` : ''}`;
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }) {
 
 export default async function DesignerPage({ params }) {
   const sb = createServer();
-  const { data: profile } = await sb.from('profiles').select('*').eq('id', params.id).single();
+  let { data: profile } = await sb.from('public_profiles').select('id,full_name,role,city,bio,user_type,created_at,updated_at').eq('id', params.id).single();
+  if (!profile) ({ data: profile } = await sb.from('profiles').select('id,full_name,role,city,bio,user_type,created_at,updated_at').eq('id', params.id).single());
   if (!profile) notFound();
   const { data: projects } = await sb.from('listings').select('*').eq('owner_id', params.id).eq('status', 'live');
 
@@ -41,7 +43,7 @@ export default async function DesignerPage({ params }) {
   return (
     <>
       <Nav />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c') }} />
       <div className="profile-pg">
         <div className="prof-cover">
           <div className="pc-in">

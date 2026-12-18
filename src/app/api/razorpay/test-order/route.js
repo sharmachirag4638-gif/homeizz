@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
  * Body: { amountPaise?: number }  (default 10000 = ₹100)
  */
 export async function POST(req) {
+  if (process.env.NODE_ENV === 'production') return Response.json({ error: 'Not found' }, { status: 404 });
   try {
     const body = await req.json().catch(() => ({}));
     const amountPaise = Number.isInteger(body.amountPaise) ? body.amountPaise : 10000; // ₹100

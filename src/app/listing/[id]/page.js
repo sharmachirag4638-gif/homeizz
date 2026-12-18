@@ -27,7 +27,8 @@ export default async function ListingDetailPage({ params }) {
   const sb = createServer();
   const { data: listing } = await sb.from('listings').select('*').eq('id', params.id).single();
   if (!listing) notFound();
-  const { data: professional } = await sb.from('profiles').select('*').eq('id', listing.owner_id).single();
+  let { data: professional } = await sb.from('public_profiles').select('id,full_name,role,city,bio,user_type,created_at,updated_at,phone').eq('id', listing.owner_id).single();
+  if (!professional) ({ data: professional } = await sb.from('profiles').select('id,full_name,role,city,bio,user_type,created_at,updated_at,phone').eq('id', listing.owner_id).single());
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -46,7 +47,7 @@ export default async function ListingDetailPage({ params }) {
   return (
     <>
       <Nav />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }} />
       <ListingDetailClient listing={listing} professional={professional} />
       <Footer />
     </>
