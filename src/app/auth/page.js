@@ -121,11 +121,11 @@ function AuthForm() {
       {/* Left — Form */}
       <div
         style={{
-          flex: "0 0 480px",
+          flex: "1 1 480px", maxWidth: "100%",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "48px",
+          padding: "48px clamp(20px, 6vw, 48px)",
           background: "#fff",
           overflowY: "auto",
         }}
