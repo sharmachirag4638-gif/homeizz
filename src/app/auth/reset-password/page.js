@@ -49,9 +49,9 @@ export default function ResetPasswordPage() {
   return (
     <div style={{ minHeight: "100vh", background: "var(--c)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div style={{ width: "100%", maxWidth: 420, background: "#fff", borderRadius: 20, padding: "36px 32px", border: "1.5px solid var(--borderl)", boxShadow: "var(--sh)" }}>
-        <div style={{ fontFamily: "var(--fd)", fontSize: "1.5rem", fontWeight: 700, color: "var(--t)", marginBottom: 20 }}>
+        <a href="/" aria-label="Homeizz home" style={{ fontFamily: "var(--fd)", fontSize: "1.5rem", fontWeight: 700, color: "var(--t)", marginBottom: 20, display: "inline-block", textDecoration: "none" }}>
           Home<span style={{ color: "var(--b)" }}>izz</span>
-        </div>
+        </a>
         <h1 style={{ fontFamily: "var(--fd)", color: "var(--b)", fontSize: "1.6rem", marginBottom: 8 }}>Set a new password</h1>
         {done ? (
           <p style={{ color: "var(--tm)", lineHeight: 1.7 }}>Password updated. Taking you to your dashboard…</p>

@@ -130,8 +130,9 @@ function AuthForm() {
           overflowY: "auto",
         }}
       >
-        <div
-          onClick={() => router.push("/")}
+        <a
+          href="/"
+          aria-label="Homeizz home"
           style={{
             fontFamily: "var(--fd)",
             fontSize: "1.6rem",
@@ -140,10 +141,11 @@ function AuthForm() {
             cursor: "pointer",
             marginBottom: 40,
             display: "inline-block",
+            textDecoration: "none",
           }}
         >
           Home<span style={{ color: "var(--b)" }}>izz</span>
-        </div>
+        </a>
         <h1
           style={{
             fontFamily: "var(--fd)",

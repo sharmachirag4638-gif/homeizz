@@ -291,7 +291,7 @@ function ProSignupForm(){
   return(
     <div style={{minHeight:'100vh',background:'var(--c)',paddingTop:64}}>
       <nav className="nav">
-        <div className="nav-logo" onClick={()=>router.push('/')}>Home<span>izz</span></div>
+        <a href="/" className="nav-logo" aria-label="Homeizz home" style={{textDecoration:'none'}}>Home<span>izz</span></a>
         <div style={{fontSize:'.85rem',color:'var(--tlt)'}}>Professional Signup</div>
       </nav>
 
@@ -509,7 +509,7 @@ function ProSignupForm(){
                 <span style={{fontSize:'1.5rem'}}></span>
                 <div>
                   <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>Free trial: Starter plan for 3 months</div>
-                  <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>Autopay set karo, 90 din free, kabhi bhi cancel. We remind you 7, 3 and 1 days before the first charge — no commission on projects you close.</div>
+                  <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>Set up autopay — 90 days free, cancel anytime. We remind you 7, 3 and 1 days before the first charge — no commission on projects you close.</div>
                 </div>
               </div>
 

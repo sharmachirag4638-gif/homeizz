@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-g">
         <div className="footer-brand">
-          <div className="footer-logo">Home<span>izz</span></div>
+          <a href="/" className="footer-logo" aria-label="Homeizz home" style={{textDecoration:'none',display:'inline-block'}}>Home<span>izz</span></a>
           <p>India's home design marketplace — connect with verified architects, interior designers, and home plan experts.</p>
           <div style={{display:'flex',gap:12,marginTop:16}}>
             <a href="https://instagram.com/homeizz.in" target="_blank" rel="noopener noreferrer" style={{display:'flex',alignItems:'center',gap:8,padding:'8px 16px',background:'linear-gradient(135deg,#E1306C,#833AB4)',color:'#fff',borderRadius:50,fontSize:'.8rem',fontWeight:600,textDecoration:'none'}}>

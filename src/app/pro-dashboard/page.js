@@ -305,9 +305,9 @@ export default function ProDashboard(){
     <div style={{minHeight:'100vh',background:'#F5F0EB',padding:'40px 20px'}}>
       <div style={{maxWidth:980,margin:'0 auto'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,marginBottom:28}}>
-          <div style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'var(--t)',cursor:'pointer'}} onClick={()=>router.push('/')}>
+          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'var(--t)',cursor:'pointer',textDecoration:'none',display:'inline-block'}}>
             Home<span style={{color:'var(--b)'}}>izz</span>
-          </div>
+          </a>
           <button onClick={signOut} style={{padding:'10px 16px',border:'1.5px solid var(--borderl)',borderRadius:10,background:'#fff',color:'var(--tm)',fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>
             Sign Out
           </button>
@@ -367,9 +367,9 @@ export default function ProDashboard(){
       {/* Sidebar */}
       <aside style={{width:260,minHeight:'100vh',background:'var(--b)',position:'fixed',left:0,top:0,bottom:0,zIndex:500,display:'flex',flexDirection:'column'}}>
         <div style={{padding:'22px 24px 18px',borderBottom:'1px solid rgba(255,255,255,.07)'}}>
-          <div style={{fontFamily:'var(--fd)',fontSize:'1.5rem',fontWeight:700,color:'var(--t)',cursor:'pointer'}} onClick={()=>router.push('/')}>
+          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.5rem',fontWeight:700,color:'var(--t)',cursor:'pointer',textDecoration:'none',display:'inline-block'}}>
             Home<span style={{color:'var(--sandl)'}}>izz</span>
-          </div>
+          </a>
           <div style={{fontSize:'.65rem',color:'rgba(255,255,255,.25)',marginTop:2,letterSpacing:'.5px'}}>PROFESSIONAL DASHBOARD</div>
         </div>
 
@@ -449,9 +449,9 @@ export default function ProDashboard(){
         {trial.active && !hasPaidAccess && (
           <div style={{background:'linear-gradient(135deg,#6B7F5E,#4A6040)',borderRadius:14,padding:'18px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
             <div style={{maxWidth:560}}>
-              <div style={{fontWeight:800,color:'#fff',fontSize:'1rem'}}>Set up autopay — 90 din free, kabhi bhi cancel</div>
+              <div style={{fontWeight:800,color:'#fff',fontSize:'1rem'}}>Set up autopay — 90 days free, cancel anytime</div>
               <div style={{color:'rgba(255,255,255,.88)',fontSize:'.86rem',marginTop:3,lineHeight:1.55}}>
-                UPI ya card autopay abhi set karo, trial mein ₹0. Pehla charge {formatBillingDate(trial.endsAt)} ko Starter ₹499/mo hoga (upgrade karne par us plan ka). Usse pehle kabhi bhi cancel — koi charge nahi. Hum 7, 3 aur 1 din pehle remind karenge. Card details hum kabhi store nahi karte; mandate Razorpay par banta hai.
+                Set up UPI or card autopay now — ₹0 during your trial. Your first charge will be on {formatBillingDate(trial.endsAt)} at Starter ₹499/mo (or your upgraded plan price if you upgrade). Cancel anytime before that and pay nothing. We will remind you 7, 3 and 1 days before the first charge. We never store your card details; the mandate is created securely with Razorpay.
               </div>
             </div>
             <button onClick={()=>startOrChangeSubscription('starter',{autopay:true})} disabled={!!billingBusy}

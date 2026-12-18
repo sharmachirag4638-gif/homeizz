@@ -46,7 +46,7 @@ export default function PricingClient() {
             Simple pricing.<br/>No commission. No tricks.
           </h1>
           <p style={{ fontSize: 'clamp(1rem,1.6vw,1.15rem)', color: 'var(--tm)', maxWidth: 620, margin: '0 auto', lineHeight: 1.6 }}>
-            Autopay set karo, 90 din free, kabhi bhi cancel. Start free on Starter — first charge only after 90 days. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
+            Set up autopay — 90 days free, cancel anytime. Start free on Starter, with your first charge only after 90 days. After that, pick a plan that fits your firm — whatever a homeowner pays you stays 100% yours.
           </p>
         </div>
       </section>

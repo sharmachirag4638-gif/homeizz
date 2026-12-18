@@ -61,9 +61,9 @@ export default function HomeownerDashboard() {
 
       {/* Top nav */}
       <nav style={{background:'var(--b)',height:64,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 32px',position:'fixed',top:0,left:0,right:0,zIndex:100}}>
-        <button onClick={()=>router.push('/')} aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'var(--t)',cursor:'pointer',background:'none',border:'none',padding:0}}>
+        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'var(--t)',cursor:'pointer',textDecoration:'none'}}>
           Home<span style={{color:'var(--sandl)'}}>izz</span>
-        </button>
+        </a>
         <div style={{display:'flex',alignItems:'center',gap:16}}>
           <div style={{color:'rgba(255,255,255,.6)',fontSize:'.85rem'}}>{displayName}</div>
           <button onClick={signOut} style={{color:'rgba(255,255,255,.4)',fontSize:'.82rem',cursor:'pointer',padding:'6px 12px',border:'1px solid rgba(255,255,255,.15)',borderRadius:8,background:'none'}}>Sign Out</button>
