@@ -1483,3 +1483,14 @@ html[data-logo-seen="1"] .logo-reveal{display:none!important;}
 .hhero-scrim::after,.browse-hd::before,.lead-hd::before,.premium-hd::before,.premium-cta::after,.pro-band::after,.sunset-cta::before{inset:-18%;}
 .hhero-scrim::after,.browse-hd::before,.lead-hd::before,.premium-hd::before,.premium-cta::after,.pro-band::after,.sunset-cta::before,.pro-band::before{inset:0;}
 .god-rays{inset:-30% 0 auto 0;}
+
+/* Endowed progress on get-listed */
+.lead-progress{margin-bottom:22px;padding:16px 18px;background:var(--tpp);border:1px solid var(--tp);border-radius:12px;}
+.lead-progress-top{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;font-weight:700;color:var(--b);margin-bottom:10px;}
+.lead-progress-top span:last-child{font-weight:500;color:var(--tlt);}
+.lead-progress-bar{height:8px;background:#fff;border:1px solid var(--tp);border-radius:999px;overflow:hidden;}
+.lead-progress-bar>div{height:100%;background:var(--t);border-radius:999px;transition:width .45s cubic-bezier(.22,1,.36,1);}
+.lead-steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:12px 0 0;padding:0;font-size:.82rem;color:var(--tlt);}
+.lead-steps li.done{color:var(--b);font-weight:600;}
+.lead-progress-note{font-size:.78rem;color:var(--tlt);margin-top:10px;}
+@media(max-width:520px){.lead-steps{grid-template-columns:1fr;}}

@@ -113,7 +113,7 @@ export default function PricingClient() {
       {/* PLAN CARDS */}
       <section style={{ padding: '32px 16px 40px', maxWidth: 1100, margin: '0 auto' }}>
         <div className="h-grid-3" style={{ gap: 22 }}>
-          {PLANS.map(plan => {
+          {[...PLANS].reverse().map(plan => {
             const displayPrice = billing === 'annual' ? plan.annualMonthly : plan.monthly;
             return (
               <div key={plan.id} className="premium-card" style={{
@@ -126,6 +126,9 @@ export default function PricingClient() {
                 display: 'flex', flexDirection: 'column',
               }}>
 
+                {plan.popular && (
+                  <div style={{ position: 'absolute', top: -13, left: '50%', transform: 'translateX(-50%)', background: plan.color, color: '#fff', fontSize: '.7rem', fontWeight: 800, letterSpacing: '.6px', textTransform: 'uppercase', padding: '5px 14px', borderRadius: 999, whiteSpace: 'nowrap' }}>Recommended</div>
+                )}
                 <div style={{ marginBottom: 20 }}>
                   <h3 style={{ fontFamily: 'var(--fd)', fontSize: '1.4rem', fontWeight: 600, color: 'var(--b)', marginBottom: 4 }}>
                     {plan.name}
