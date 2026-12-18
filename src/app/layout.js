@@ -1,6 +1,7 @@
 import './globals.css';
 import Script from 'next/script';
 import { SITE_URL, absoluteUrl } from '@/lib/seo';
+import PremiumEffects from '@/components/PremiumEffects';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION;
@@ -122,6 +123,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        <PremiumEffects />
         {children}
         {GA_ID && (
           <>

@@ -116,7 +116,7 @@ export default function PricingClient() {
           {PLANS.map(plan => {
             const displayPrice = billing === 'annual' ? plan.annualMonthly : plan.monthly;
             return (
-              <div key={plan.id} style={{
+              <div key={plan.id} className="premium-card" style={{
                 background: '#fff',
                 border: plan.popular ? `2px solid ${plan.color}` : '1.5px solid var(--borderl)',
                 borderRadius: 18,
@@ -267,7 +267,7 @@ export default function PricingClient() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="h-sec" style={{ background: 'var(--b)', textAlign: 'center' }}>
+      <section className="h-sec premium-cta" style={{ textAlign: 'center' }}>
         <div className="h-cont" style={{ maxWidth: 640 }}>
           <h2 style={{ fontFamily: 'var(--fd)', color: '#fff', fontSize: 'clamp(1.8rem,3.6vw,2.6rem)', marginBottom: 14, fontWeight: 600 }}>
             Ready to be seen by homeowners?
