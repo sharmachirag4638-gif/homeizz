@@ -1,10 +1,12 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Refund Policy | Homeizz',
-  description: 'Refund and cancellation policy for Homeizz.',
-};
+export const metadata = pageMeta({
+  title: 'Refund & Cancellation Policy',
+  description: 'Homeizz professional subscription cancellation and refund policy: cancel anytime, when refunds apply, and how to request one.',
+  path: '/refund',
+});
 
 export default function RefundPage() {
   return (

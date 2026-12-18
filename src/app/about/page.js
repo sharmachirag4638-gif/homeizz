@@ -1,13 +1,13 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import { jsonLdScript } from '@/lib/seo';
+import { jsonLdScript, pageMeta, breadcrumbJsonLd } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Homeizz FAQ - Architects, Interior Designers & Pricing',
+export const metadata = pageMeta({
+  title: 'About Homeizz & FAQ — Architects, Interior Designers, Pricing',
   description:
-    'Frequently asked questions about Homeizz, verified architects, interior designers, homeowner enquiries, professional listings, pricing, and support.',
-  alternates: { canonical: '/about' },
-};
+    'What Homeizz is, how homeowner enquiries work, how professionals are verified, and what listing plans cost (₹499–₹3,999/month, no commission).',
+  path: '/about',
+});
 
 const FAQS = [
   {

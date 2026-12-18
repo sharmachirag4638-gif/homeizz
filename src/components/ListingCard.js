@@ -7,7 +7,7 @@ export default function ListingCard({ listing }) {
       <div className="lc-img" style={{ background: 'linear-gradient(135deg,#F5DDD0,#FBF0E8)' }}>
         {listing.cover_image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={listing.cover_image} alt={listing.title} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
+          <img src={listing.cover_image} width={600} height={440} loading="lazy" alt={`${listing.title}${listing.city ? ' in ' + listing.city : ''}`} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
         ) : (
           <span className="lc-img-ico" style={{ fontSize: '3rem' }}></span>
         )}

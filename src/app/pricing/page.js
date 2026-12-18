@@ -1,18 +1,14 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import PricingClient from './PricingClient';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Pricing — Plans for Architects & Interior Designers',
   description:
-    "Simple plans for India's architects and interior designers. Starter ₹499/mo, Growth ₹1,499/mo, Pro ₹3,999/mo. No commission on projects.",
-  alternates: { canonical: '/pricing' },
-  openGraph: {
-    title: 'Homeizz Pricing — Plans for Architects & Designers',
-    description:
-      'Plans from ₹499/mo. No commission on projects you close.',
-  },
-};
+    "Simple plans for India's architects and interior designers: Starter ₹499/mo, Growth ₹1,499/mo, Pro ₹3,999/mo. No commission on projects, direct homeowner enquiries.",
+  path: '/pricing',
+});
 
 export default function PricingPage() {
   return (

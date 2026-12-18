@@ -2,7 +2,9 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { POSTS, getPost, getRelatedPosts } from "@/lib/blog";
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, jsonLdScript, breadcrumbJsonLd, faqJsonLd, NOINDEX } from "@/lib/seo";
+
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -10,7 +12,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const post = getPost(params.slug);
-  if (!post) return { title: "Post not found" };
+  if (!post) return { title: "Post not found", robots: NOINDEX };
   const url = absoluteUrl(`/blog/${post.slug}`);
   return {
     title: post.title,
@@ -25,8 +27,10 @@ export async function generateMetadata({ params }) {
       title: post.title,
       description: post.excerpt,
       url,
-      images: [{ url: post.img, width: 1200, height: 630 }],
+      images: [{ url: post.img, width: 1200, height: 630, alt: post.title }],
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt || post.publishedAt,
+      authors: ["Homeizz"],
     },
     twitter: {
       card: "summary_large_image",
@@ -86,7 +90,7 @@ export default function BlogPostPage({ params }) {
     description: post.excerpt,
     image: post.img,
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: post.updatedAt || post.publishedAt,
     author: { "@type": "Organization", name: "Homeizz", url: SITE_URL },
     publisher: {
       "@type": "Organization",
@@ -97,35 +101,24 @@ export default function BlogPostPage({ params }) {
   };
 
   const faqSchema = post.faqs?.length
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: post.faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      }
+    ? { "@context": "https://schema.org", ...faqJsonLd(post.faqs) }
     : null;
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    ...breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Blog", path: "/blog" },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ]),
+  };
 
   return (
     <>
       <Nav />
-      {/* Schema.org structured data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-          }}
-        />
-      )}
+      <script {...jsonLdScript(articleSchema)} />
+      <script {...jsonLdScript(breadcrumbSchema)} />
+      {faqSchema && <script {...jsonLdScript(faqSchema)} />}
 
       <div
         style={{ minHeight: "100vh", background: "var(--c)", paddingTop: 64 }}
@@ -141,6 +134,9 @@ export default function BlogPostPage({ params }) {
         >
           <img
             src={post.img}
+            width={1600}
+            height={900}
+            fetchPriority="high"
             alt={post.title}
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
@@ -366,9 +362,9 @@ export default function BlogPostPage({ params }) {
                 lineHeight: 1.6,
               }}
             >
-              Browse 100s of verified architects and interior designers across
-              India. Compare portfolios, send enquiries to multiple firms, get
-              quotes — free.
+              Browse verified architects and interior designers across India.
+              Compare portfolios, send enquiries directly to studios and get
+              quotes — free for homeowners, with no commission on your project.
             </p>
             <div
               style={{
@@ -396,7 +392,7 @@ export default function BlogPostPage({ params }) {
                 Browse Designers
               </Link>
               <Link
-                href="/pricing"
+                href="/get-listed"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -411,7 +407,7 @@ export default function BlogPostPage({ params }) {
                   textDecoration: "none",
                 }}
               >
-                I&apos;m a designer
+                I&apos;m a designer — get listed
               </Link>
             </div>
           </div>
@@ -454,6 +450,9 @@ export default function BlogPostPage({ params }) {
                     <div style={{ height: 140, overflow: "hidden" }}>
                       <img
                         src={r.img}
+                        width={600}
+                        height={400}
+                        loading="lazy"
                         alt={r.title}
                         style={{
                           width: "100%",
