@@ -53,6 +53,17 @@ export default function LeadForm({ kind, source, cta = 'Submit', done }) {
     }
   }
 
+
+  // Endowed progress (honest): opening the form counts as step 1 done,
+  // so studios start at 20% instead of 0. Remaining steps tick live.
+  const steps = isPro ? [
+    { label: 'Studio basics — started', done: true },
+    { label: 'Name & mobile', done: !!(f.name.trim() && f.phone.trim()) },
+    { label: 'City & category', done: !!(f.city && f.category) },
+    { label: 'Portfolio link', done: !!f.portfolio_url.trim() },
+  ] : [];
+  const pct = isPro ? Math.round((steps.filter(x => x.done).length / steps.length) * 100) : 0;
+
   if (state === 'sent') {
     return (
       <div className="lead-done">
@@ -66,6 +77,24 @@ export default function LeadForm({ kind, source, cta = 'Submit', done }) {
   return (
     <form className="lead-form" onSubmit={submit}>
       {err && <div className="lead-err">{err}</div>}
+      {isPro && (
+        <div className="lead-progress" aria-label={`Profile setup ${pct}% complete`}>
+          <div className="lead-progress-top">
+            <span>Your profile is {pct}% set up</span>
+            <span>{pct === 100 ? 'Ready to send' : 'Takes about a minute'}</span>
+          </div>
+          <div className="lead-progress-bar"><div style={{ width: pct + '%' }} /></div>
+          <ul className="lead-steps">
+            {steps.map(st => (
+              <li key={st.label} className={st.done ? 'done' : ''}>
+                <span aria-hidden="true">{st.done ? '✓' : '○'}</span> {st.label}
+              </li>
+            ))}
+          </ul>
+          <p className="lead-progress-note">Start now, account later — no signup or card needed to begin.</p>
+        </div>
+      )}
+
 
       <div className="lead-f">
         <label htmlFor="lf-name">{isPro ? 'Your name or firm name' : 'Your name'}</label>
