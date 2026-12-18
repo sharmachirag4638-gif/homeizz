@@ -204,7 +204,7 @@ export default async function InteriorPage({ params }) {
               The right interior designer helps you translate taste into working drawings, material choices, execution schedules, and a budget you can actually control. For {style.name.toLowerCase()} projects in {city.name}, compare portfolios carefully and check whether the designer handles sourcing, site supervision, and handover.
             </p>
             <p style={{ color: 'var(--tm)', fontSize: '.95rem', lineHeight: 1.8, margin: 0 }}>
-              Ask for a room-wise quote, GST clarity, a payment schedule, material brands, warranty terms, and timelines before signing. Homeizz keeps these city pages focused on real local search intent so homeowners can shortlist faster.
+              Ask for a room-wise quote, GST clarity, a payment schedule, material brands, warranty terms, and timelines before signing. Homeizz keeps these city pages focused on real local search intent so homeowners can compare faster.
             </p>
           </section>
 

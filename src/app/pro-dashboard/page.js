@@ -7,11 +7,11 @@ import { PLANS } from '@/lib/plans';
 export const dynamic = 'force-dynamic';
 
 const NAV = [
-  {id:'overview',icon:'📊',label:'Overview'},
-  {id:'listings',icon:'🖼️',label:'My Listings'},
-  {id:'enquiries',icon:'💬',label:'Enquiries'},
-  {id:'profile',icon:'👤',label:'My Profile'},
-  {id:'subscription',icon:'💳',label:'Subscription'},
+  {id:'overview',icon:'—',label:'Overview'},
+  {id:'listings',icon:'—',label:'My Listings'},
+  {id:'enquiries',icon:'—',label:'Enquiries'},
+  {id:'profile',icon:'—',label:'My Profile'},
+  {id:'subscription',icon:'—',label:'Subscription'},
 ];
 
 const planDetails = Object.fromEntries(PLANS.map(plan => [
@@ -326,7 +326,7 @@ export default function ProDashboard(){
                 <div style={{display:'flex',flexDirection:'column',gap:7,marginBottom:20,paddingTop:14,borderTop:'1px solid var(--borderl)'}}>
                   {p.features.map((f,i)=>(
                     <div key={i} style={{fontSize:'.78rem',color:'var(--tm)',display:'flex',alignItems:'flex-start',gap:6,lineHeight:1.4}}>
-                      <span style={{color:p.color,fontWeight:700,flexShrink:0}}>✓</span>
+                      <span aria-hidden="true" style={{color:p.color,fontWeight:700,flexShrink:0}}>—</span>
                       <span>{f}</span>
                     </div>
                   ))}
@@ -377,10 +377,10 @@ export default function ProDashboard(){
 
         <div style={{padding:'16px 24px',borderTop:'1px solid rgba(255,255,255,.07)',display:'flex',flexDirection:'column',gap:10}}>
           <div onClick={()=>router.push('/')} style={{display:'flex',alignItems:'center',gap:10,color:'rgba(255,255,255,.35)',cursor:'pointer',fontSize:'.82rem'}}>
-            <span>🌐</span> View Website
+            <span></span> View Website
           </div>
           <div onClick={signOut} style={{display:'flex',alignItems:'center',gap:10,color:'rgba(255,255,255,.35)',cursor:'pointer',fontSize:'.82rem'}}>
-            <span>🚪</span> Sign Out
+            <span></span> Sign Out
           </div>
         </div>
       </aside>
@@ -399,14 +399,14 @@ export default function ProDashboard(){
             </div>
           ))}
           <div className="h-mtab" onClick={signOut}>
-            <span>🚪</span> Sign Out
+            <span></span> Sign Out
           </div>
         </div>
 
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:32}}>
           <div>
             <h1 style={{fontFamily:'var(--fd)',fontSize:'1.8rem',color:'var(--b)',marginBottom:4}}>
-              {tab==='overview'&&`Good day, ${displayName.split(' ')[0]}! 👋`}
+              {tab==='overview'&&`Good day, ${displayName.split(' ')[0]}!`}
               {tab==='listings'&&'My Listings'}
               {tab==='enquiries'&&'Enquiries'}
               {tab==='profile'&&'My Profile'}
@@ -432,10 +432,10 @@ export default function ProDashboard(){
           <div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,marginBottom:24}}>
               {[
-                {label:'Total Listings',value:listings.length,icon:'🖼️',color:'#C4622D',sub:`of ${currentPlan.listings} allowed`},
-                {label:'New Enquiries',value:newEnquiries,icon:'💬',color:'#6B7F5E',sub:'unread'},
-                {label:'Total Enquiries',value:enquiries.length,icon:'📨',color:'#B8860B',sub:'all time'},
-                {label:'Billing Status',value:subscriptionStatus.replaceAll('_',' '),icon:'💳',color:'#2D7D6B',sub:activeBillingInterval},
+                {label:'Total Listings',value:listings.length,icon:'—',color:'#C4622D',sub:`of ${currentPlan.listings} allowed`},
+                {label:'New Enquiries',value:newEnquiries,icon:'—',color:'#6B7F5E',sub:'unread'},
+                {label:'Total Enquiries',value:enquiries.length,icon:'—',color:'#B8860B',sub:'all time'},
+                {label:'Billing Status',value:subscriptionStatus.replaceAll('_',' '),icon:'—',color:'#2D7D6B',sub:activeBillingInterval},
               ].map(stat=>(
                 <div key={stat.label} style={{background:'#fff',borderRadius:16,padding:'20px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
@@ -459,7 +459,7 @@ export default function ProDashboard(){
                   <div style={{color:'var(--tlt)',fontSize:'.82rem',marginTop:4}}>{hasBillingSubscription?'Active subscription':'Billing not connected'}</div>
                 </div>
                 <button onClick={()=>setTab('subscription')} style={{marginTop:16,width:'100%',padding:'10px',border:`1.5px solid ${currentPlan.color}`,borderRadius:10,background:'transparent',color:currentPlan.color,fontWeight:600,cursor:'pointer',fontSize:'.85rem'}}>
-                  Manage Plan →
+                  Manage Plan
                 </button>
               </div>
 
@@ -467,10 +467,10 @@ export default function ProDashboard(){
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:16}}>Quick Actions</h3>
                 <div style={{display:'flex',flexDirection:'column',gap:10}}>
                   {[
-                    {icon:'➕',label:'Add a new listing',action:()=>router.push('/pro-dashboard/add-listing')},
-                    {icon:'💬',label:'View enquiries',action:()=>setTab('enquiries')},
-                    {icon:'👤',label:'Update profile',action:()=>setTab('profile')},
-                    {icon:'🌐',label:'View website',action:()=>router.push('/')},
+                    {icon:'—',label:'Add a new listing',action:()=>router.push('/pro-dashboard/add-listing')},
+                    {icon:'—',label:'View enquiries',action:()=>setTab('enquiries')},
+                    {icon:'—',label:'Update profile',action:()=>setTab('profile')},
+                    {icon:'—',label:'View website',action:()=>router.push('/')},
                   ].map(a=>(
                     <div key={a.label} onClick={a.action} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',border:'1.5px solid var(--borderl)',borderRadius:10,cursor:'pointer',background:'var(--c)'}}>
                       <span style={{fontSize:'1.1rem'}}>{a.icon}</span>
@@ -486,7 +486,7 @@ export default function ProDashboard(){
               <div style={{background:'#fff',borderRadius:16,padding:'24px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
                   <h3 style={{fontFamily:'var(--fd)',color:'var(--b)'}}>Recent Enquiries</h3>
-                  <button onClick={()=>setTab('enquiries')} style={{background:'none',border:'none',color:'var(--t)',fontWeight:600,cursor:'pointer',fontSize:'.85rem'}}>View all →</button>
+                  <button onClick={()=>setTab('enquiries')} style={{background:'none',border:'none',color:'var(--t)',fontWeight:600,cursor:'pointer',fontSize:'.85rem'}}>View all</button>
                 </div>
                 <div style={{display:'flex',flexDirection:'column',gap:10}}>
                   {enquiries.slice(0,3).map(enq=>(
@@ -506,7 +506,7 @@ export default function ProDashboard(){
 
             {listings.length===0&&(
               <div style={{background:'#fff',borderRadius:16,padding:'48px',border:'2px dashed var(--borderl)',textAlign:'center',marginTop:24}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}>🖼️</div>
+                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No listings yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:20}}>Add your first listing to start getting enquiries</p>
                 <button onClick={()=>router.push('/pro-dashboard/add-listing')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.9rem',boxShadow:'0 4px 14px rgba(196,98,45,.3)'}}>
@@ -522,7 +522,7 @@ export default function ProDashboard(){
           <div>
             {listings.length===0?(
               <div style={{background:'#fff',borderRadius:16,padding:'60px',border:'2px dashed var(--borderl)',textAlign:'center'}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}>🖼️</div>
+                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No listings yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:20}}>You can add up to {currentPlan.listings} listings on your {currentPlan.name} plan</p>
                 <button onClick={()=>router.push('/pro-dashboard/add-listing')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
@@ -536,7 +536,7 @@ export default function ProDashboard(){
                     <div style={{height:180,background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',position:'relative',overflow:'hidden'}}>
                       {listing.cover_image
                         ?<img src={listing.cover_image} alt={listing.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-                        :<div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'2.5rem'}}>🏠</div>
+                        :<div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'2.5rem'}}></div>
                       }
                       <div style={{position:'absolute',top:10,right:10,background:listing.status==='live'?'#D1FAE5':'#FEF3C7',color:listing.status==='live'?'#065F46':'#92400E',fontSize:'.65rem',fontWeight:700,padding:'3px 8px',borderRadius:50}}>
                         {listing.status==='live'?'● Live':'● Draft'}
@@ -544,7 +544,7 @@ export default function ProDashboard(){
                     </div>
                     <div style={{padding:'16px'}}>
                       <div style={{fontWeight:700,color:'var(--b)',fontSize:'.9rem',marginBottom:4,display:'-webkit-box',WebkitLineClamp:1,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{listing.title}</div>
-                      <div style={{fontSize:'.75rem',color:'var(--tlt)',marginBottom:12}}>📍 {listing.city} · {listing.listing_type}</div>
+                      <div style={{fontSize:'.75rem',color:'var(--tlt)',marginBottom:12}}>{listing.city} · {listing.listing_type}</div>
                       <div style={{display:'flex',gap:8}}>
                         <button onClick={()=>router.push(`/listing/${listing.id}`)} style={{flex:1,padding:'8px',border:'1.5px solid var(--borderl)',borderRadius:8,background:'transparent',color:'var(--tm)',fontSize:'.78rem',fontWeight:600,cursor:'pointer'}}>View</button>
                         <button onClick={()=>deleteListing(listing.id)} style={{flex:1,padding:'8px',border:'1.5px solid #FECACA',borderRadius:8,background:'transparent',color:'#DC2626',fontSize:'.78rem',fontWeight:600,cursor:'pointer'}}>Delete</button>
@@ -554,7 +554,7 @@ export default function ProDashboard(){
                 ))}
                 {listings.length<currentPlan.listings&&(
                   <div onClick={()=>router.push('/pro-dashboard/add-listing')} style={{background:'#fff',borderRadius:16,border:'2px dashed var(--borderl)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'40px',cursor:'pointer',minHeight:280}}>
-                    <div style={{fontSize:'2.5rem',marginBottom:12}}>➕</div>
+                    <div style={{fontSize:'2.5rem',marginBottom:12}}></div>
                     <div style={{fontWeight:600,color:'var(--t)',fontSize:'.9rem'}}>Add Listing</div>
                     <div style={{fontSize:'.75rem',color:'var(--tlt)',marginTop:4}}>{currentPlan.listings-listings.length} slots remaining</div>
                   </div>
@@ -569,11 +569,11 @@ export default function ProDashboard(){
           <div>
             {enquiries.length===0?(
               <div style={{background:'#fff',borderRadius:16,padding:'60px',border:'2px dashed var(--borderl)',textAlign:'center'}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}>💬</div>
+                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No enquiries yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:20}}>Add listings to start receiving enquiries</p>
                 <button onClick={()=>setTab('listings')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
-                  Manage Listings →
+                  Manage Listings
                 </button>
               </div>
             ):(
@@ -590,9 +590,9 @@ export default function ProDashboard(){
                       </span>
                     </div>
                     <div style={{display:'flex',gap:10,marginBottom:12,flexWrap:'wrap'}}>
-                      {enq.budget&&<span style={{fontSize:'.75rem',background:'var(--c)',color:'var(--tm)',padding:'4px 10px',borderRadius:50,border:'1px solid var(--borderl)'}}>💰 {enq.budget}</span>}
-                      {enq.project_type&&<span style={{fontSize:'.75rem',background:'var(--c)',color:'var(--tm)',padding:'4px 10px',borderRadius:50,border:'1px solid var(--borderl)'}}>🏠 {enq.project_type}</span>}
-                      {enq.timeline&&<span style={{fontSize:'.75rem',background:'var(--c)',color:'var(--tm)',padding:'4px 10px',borderRadius:50,border:'1px solid var(--borderl)'}}>📅 {enq.timeline}</span>}
+                      {enq.budget&&<span style={{fontSize:'.75rem',background:'var(--c)',color:'var(--tm)',padding:'4px 10px',borderRadius:50,border:'1px solid var(--borderl)'}}> {enq.budget}</span>}
+                      {enq.project_type&&<span style={{fontSize:'.75rem',background:'var(--c)',color:'var(--tm)',padding:'4px 10px',borderRadius:50,border:'1px solid var(--borderl)'}}>{enq.project_type}</span>}
+                      {enq.timeline&&<span style={{fontSize:'.75rem',background:'var(--c)',color:'var(--tm)',padding:'4px 10px',borderRadius:50,border:'1px solid var(--borderl)'}}> {enq.timeline}</span>}
                     </div>
                     <div style={{background:'var(--c)',padding:'12px 14px',borderRadius:10,fontSize:'.85rem',color:'var(--tm)',lineHeight:1.7,marginBottom:12}}>{enq.message}</div>
                     <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
@@ -613,7 +613,7 @@ export default function ProDashboard(){
                         onClick={()=>markReplied(enq.id)}
                         style={{padding:'9px 16px',background:'var(--t)',color:'#fff',borderRadius:8,fontSize:'.8rem',fontWeight:600,textDecoration:'none',display:'inline-flex',alignItems:'center',gap:6}}
                       >
-                        ✉️ Reply via Email
+                         Reply via Email
                       </a>
                       {enq.homeowner_phone && (
                         <a
@@ -621,7 +621,7 @@ export default function ProDashboard(){
                           onClick={()=>markReplied(enq.id)}
                           style={{padding:'9px 16px',border:'1.5px solid var(--borderl)',color:'var(--tm)',borderRadius:8,fontSize:'.8rem',fontWeight:600,textDecoration:'none',display:'inline-flex',alignItems:'center',gap:6,background:'#fff'}}
                         >
-                          📞 Call
+                           Call
                         </a>
                       )}
                       <span style={{fontSize:'.72rem',color:'var(--tlt)',marginLeft:'auto'}}>{new Date(enq.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>
@@ -650,7 +650,7 @@ export default function ProDashboard(){
               {[
                 {label:'Email',value:user?.email},
                 {label:'Phone',value:meta.phone},
-                {label:'Profile Type',value:meta.profile_type==='individual'?'👤 Individual':'🏢 Firm'},
+                {label:'Profile Type',value:meta.profile_type==='individual'?' Individual':' Firm'},
                 {label:'Experience',value:meta.experience},
                 {label:'Primary City',value:meta.primary_city},
                 {label:'Min Budget',value:meta.min_budget},
@@ -742,7 +742,7 @@ export default function ProDashboard(){
                     <div style={{display:'flex',flexDirection:'column',gap:7,marginBottom:20,paddingTop:14,borderTop:'1px solid var(--borderl)'}}>
                       {p.features.map((f,i)=>(
                         <div key={i} style={{fontSize:'.78rem',color:'var(--tm)',display:'flex',alignItems:'flex-start',gap:6,lineHeight:1.4}}>
-                          <span style={{color:p.color,fontWeight:700,flexShrink:0}}>✓</span>
+                          <span aria-hidden="true" style={{color:p.color,fontWeight:700,flexShrink:0}}>—</span>
                           <span>{f}</span>
                         </div>
                       ))}

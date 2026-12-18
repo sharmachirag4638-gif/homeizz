@@ -201,7 +201,7 @@ export default async function ArchitectsPage({ params }) {
           <section style={{ background: '#fff', border: '1.5px solid var(--borderl)', borderRadius: 18, padding: '28px 30px', marginBottom: 40 }}>
             <h2 style={{ fontFamily: 'var(--fd)', color: 'var(--b)', fontSize: '1.7rem', marginBottom: 12 }}>Hire the right architect in {city.name}</h2>
             <p style={{ color: 'var(--tm)', fontSize: '.95rem', lineHeight: 1.8, marginBottom: 14 }}>
-              A strong {style.name.toLowerCase()} architect helps you plan structure, light, ventilation, materials, budget, and approvals before construction starts. Use this page to compare local portfolios and shortlist professionals who understand {city.name}'s climate, plot sizes, contractor ecosystem, and municipal approval flow.
+              A strong {style.name.toLowerCase()} architect helps you plan structure, light, ventilation, materials, budget, and approvals before construction starts. Use this page to compare local portfolios and compare professionals who understand {city.name}'s climate, plot sizes, contractor ecosystem, and municipal approval flow.
             </p>
             <p style={{ color: 'var(--tm)', fontSize: '.95rem', lineHeight: 1.8, margin: 0 }}>
               Before you hire, ask for recent drawings, a fee structure, site visit frequency, approval support, and examples of completed homes in or around {city.name}. Homeizz keeps these landing pages focused on local search intent so homeowners can move from discovery to quote comparison quickly.

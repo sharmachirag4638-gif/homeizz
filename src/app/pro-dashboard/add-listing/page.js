@@ -197,7 +197,7 @@ export default function AddListing() {
   if (success) return (
     <div style={{minHeight:'100vh',background:'var(--c)',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}>
       <div style={{background:'#fff',borderRadius:20,padding:'48px 40px',textAlign:'center',maxWidth:440,border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
-        <div style={{fontSize:'4rem',marginBottom:16}}>🎉</div>
+        <div style={{fontSize:'4rem',marginBottom:16}}></div>
         <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Listing Published!</h2>
         <p style={{color:'var(--tlt)',fontSize:'.9rem',marginBottom:28}}>Your listing is now live on Homeizz. Homeowners can discover and contact you!</p>
         <div style={{display:'flex',gap:12,justifyContent:'center'}}>
@@ -242,7 +242,7 @@ export default function AddListing() {
                 <div>
                   <label style={labelStyle}>Listing Type <span style={{color:'var(--t)'}}>*</span></label>
                   <div style={{display:'flex',gap:10}}>
-                    {[{id:'interior',icon:'🛋️',label:'Interior Design'},{id:'architecture',icon:'🏛️',label:'Architecture'},{id:'plan',icon:'📐',label:'Home Plan'}].map(t=>(
+                    {[{id:'interior',icon:'—',label:'Interior Design'},{id:'architecture',icon:'—',label:'Architecture'},{id:'plan',icon:'—',label:'Home Plan'}].map(t=>(
                       <div key={t.id} onClick={()=>setListingType(t.id)} style={{flex:1,border:`2px solid ${listingType===t.id?'var(--t)':'var(--borderl)'}`,borderRadius:12,padding:'14px 10px',cursor:'pointer',textAlign:'center',background:listingType===t.id?'var(--tpp)':'#fff',transition:'all .2s'}}>
                         <div style={{fontSize:'1.5rem',marginBottom:6}}>{t.icon}</div>
                         <div style={{fontSize:'.78rem',fontWeight:600,color:listingType===t.id?'var(--t)':'var(--b)'}}>{t.label}</div>
@@ -301,7 +301,7 @@ export default function AddListing() {
                 <div>
                   <label style={labelStyle}>Price Unit <span style={{color:'var(--t)'}}>*</span></label>
                   <div style={{display:'flex',gap:10}}>
-                    {[{id:'per sqft',label:'Per Sq Ft',icon:'📐'},{id:'total project',label:'Total Project',icon:'🏠'},{id:'on request',label:'On Request',icon:'💬'}].map(u=>(
+                    {[{id:'per sqft',label:'Per Sq Ft',icon:'—'},{id:'total project',label:'Total Project',icon:'—'},{id:'on request',label:'On Request',icon:'—'}].map(u=>(
                       <div key={u.id} onClick={()=>setPriceUnit(u.id)} style={{flex:1,border:`2px solid ${priceUnit===u.id?'var(--t)':'var(--borderl)'}`,borderRadius:12,padding:'14px 10px',cursor:'pointer',textAlign:'center',background:priceUnit===u.id?'var(--tpp)':'#fff',transition:'all .2s'}}>
                         <div style={{fontSize:'1.3rem',marginBottom:4}}>{u.icon}</div>
                         <div style={{fontSize:'.78rem',fontWeight:600,color:priceUnit===u.id?'var(--t)':'var(--b)'}}>{u.label}</div>
@@ -343,7 +343,7 @@ export default function AddListing() {
                     </div>
                   ):(
                     <label style={{display:'block',border:'2px dashed var(--borderl)',borderRadius:12,padding:'32px',textAlign:'center',cursor:'pointer',background:'var(--c)'}}>
-                      <div style={{fontSize:'2.5rem',marginBottom:8}}>📸</div>
+                      <div style={{fontSize:'2.5rem',marginBottom:8}}></div>
                       <div style={{fontWeight:600,color:'var(--b)',marginBottom:4}}>Click to upload cover photo</div>
                       <div style={{fontSize:'.75rem',color:'var(--tlt)'}}>JPG, PNG — max 10MB</div>
                       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverImage} style={{display:'none'}}/>
@@ -364,7 +364,7 @@ export default function AddListing() {
                   )}
                   {photoPreviews.length<10&&(
                     <label style={{display:'block',border:'2px dashed var(--borderl)',borderRadius:12,padding:'20px',textAlign:'center',cursor:'pointer',background:'var(--c)'}}>
-                      <div style={{fontSize:'1.5rem',marginBottom:4}}>➕</div>
+                      <div style={{fontSize:'1.5rem',marginBottom:4}}></div>
                       <div style={{fontSize:'.82rem',fontWeight:600,color:'var(--b)'}}>Add photos ({photoPreviews.length}/10)</div>
                       <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotos} style={{display:'none'}}/>
                     </label>
@@ -377,9 +377,9 @@ export default function AddListing() {
           <div style={{display:'flex',gap:12,marginTop:32}}>
             {step>1&&<button onClick={()=>setStep(s=>s-1)} style={{flex:1,padding:'14px',border:'2px solid var(--borderl)',borderRadius:12,background:'#fff',color:'var(--tm)',fontWeight:600,cursor:'pointer',fontSize:'.9rem'}}>← Back</button>}
             {step<4
-              ?<button onClick={nextStep} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)'}}>Continue →</button>
+              ?<button onClick={nextStep} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)'}}>Continue</button>
               :<button onClick={submit} disabled={busy} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:busy?'var(--borderl)':'var(--t)',color:'#fff',fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem'}}>
-                {busy?'Publishing...':'🚀 Publish Listing'}
+                {busy?'Publishing...':'Publish Listing'}
               </button>
             }
           </div>

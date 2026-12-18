@@ -85,7 +85,7 @@ export default function ListingDetailClient({ listing, professional }) {
           <div style={{position:'relative',overflow:'hidden'}}>
             {allPhotos[activePhoto]
               ?<img src={allPhotos[activePhoto]} alt={listing.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-              :<div style={{width:'100%',height:'100%',background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'5rem'}}>🏠</div>
+              :<div style={{width:'100%',height:'100%',background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'5rem'}}></div>
             }
           </div>
           {allPhotos.length>1&&(
@@ -114,11 +114,11 @@ export default function ListingDetailClient({ listing, professional }) {
           </div>
           <h1 style={{fontFamily:'var(--fd)',fontSize:'clamp(1.6rem,3vw,2.2rem)',color:'var(--b)',marginBottom:12,lineHeight:1.2}}>{listing.title}</h1>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:24}}>
-            {listing.city&&<Tag icon="📍" label={listing.city}/>}
-            {listing.style&&<Tag icon="✨" label={listing.style}/>}
-            {listing.project_type&&<Tag icon="🏠" label={listing.project_type}/>}
-            {listing.bedrooms&&<Tag icon="🛏" label={listing.bedrooms}/>}
-            {listing.sqft&&<Tag icon="📐" label={`${listing.sqft} sqft`}/>}
+            {listing.city&&<Tag icon="" label={listing.city}/>}
+            {listing.style&&<Tag icon="" label={listing.style}/>}
+            {listing.project_type&&<Tag icon="" label={listing.project_type}/>}
+            {listing.bedrooms&&<Tag icon="" label={listing.bedrooms}/>}
+            {listing.sqft&&<Tag icon="" label={`${listing.sqft} sqft`}/>}
           </div>
           <div style={{background:'#fff',borderRadius:16,padding:'24px',border:'1.5px solid var(--borderl)',marginBottom:24}}>
             <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',fontSize:'1.2rem',marginBottom:12}}>About this project</h2>
@@ -163,11 +163,11 @@ export default function ListingDetailClient({ listing, professional }) {
               <div>
                 {!showEnquiry?(
                   <button onClick={()=>setShowEnquiry(true)} style={{width:'100%',padding:'14px',background:'var(--t)',color:'#fff',border:'none',borderRadius:12,fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)',marginBottom:10}}>
-                    💬 Send Enquiry
+                    Send Enquiry
                   </button>
                 ):success?(
                   <div style={{background:'#F0FDF4',border:'1.5px solid #86EFAC',borderRadius:12,padding:'16px',textAlign:'center'}}>
-                    <div style={{fontSize:'2rem',marginBottom:8}}>✅</div>
+                    <div style={{fontSize:'2rem',marginBottom:8}}></div>
                     <div style={{fontWeight:700,color:'#166534',marginBottom:4}}>Enquiry Sent!</div>
                     <div style={{fontSize:'.82rem',color:'#16a34a'}}>The professional will contact you soon.</div>
                   </div>
@@ -201,33 +201,33 @@ export default function ListingDetailClient({ listing, professional }) {
                     <div style={{display:'flex',gap:8}}>
                       <button onClick={()=>setShowEnquiry(false)} style={{flex:1,padding:'11px',border:'1.5px solid var(--borderl)',borderRadius:10,background:'#fff',color:'var(--tm)',fontWeight:600,cursor:'pointer',fontSize:'.85rem'}}>Cancel</button>
                       <button onClick={sendEnquiry} disabled={busy} style={{flex:2,padding:'11px',background:busy?'var(--borderl)':'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.88rem'}}>
-                        {busy?'Sending...':'Send →'}
+                        {busy?'Sending...':'Send'}
                       </button>
                     </div>
                   </div>
                 )}
                 {professional?.whatsapp_public&&professional?.phone&&!showEnquiry&&(
                   <a href={`https://wa.me/91${professional.phone}?text=${encodeURIComponent(`Hi! I found your profile on Homeizz. Listing: ${listing.title}`)}`} target="_blank" rel="noopener noreferrer" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'12px',background:'#25D366',color:'#fff',border:'none',borderRadius:12,fontWeight:700,cursor:'pointer',fontSize:'.9rem',textDecoration:'none',boxSizing:'border-box',marginTop:10}}>
-                    📱 WhatsApp Directly
+                     WhatsApp Directly
                   </a>
                 )}
               </div>
             ):(
               <div>
                 <div style={{background:'var(--tpp)',borderRadius:12,padding:'16px',marginBottom:14,textAlign:'center',border:'1.5px solid var(--tp)'}}>
-                  <div style={{fontSize:'1.5rem',marginBottom:6}}>🔒</div>
+                  <div style={{fontSize:'1.5rem',marginBottom:6}}></div>
                   <div style={{fontWeight:700,color:'var(--b)',fontSize:'.88rem',marginBottom:4}}>Sign up to send enquiry</div>
                   <div style={{fontSize:'.75rem',color:'var(--tlt)'}}>Free to join — takes 30 seconds</div>
                 </div>
                 <button onClick={()=>router.push(`/auth?redirect=/listing/${listing.id}`)} style={{width:'100%',padding:'14px',background:'var(--t)',color:'#fff',border:'none',borderRadius:12,fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)',marginBottom:10}}>
-                  Sign up to Contact →
+                  Sign up to Contact
                 </button>
                 <button onClick={()=>router.push(`/auth?redirect=/listing/${listing.id}`)} style={{width:'100%',padding:'12px',background:'transparent',color:'var(--t)',border:'1.5px solid var(--t)',borderRadius:12,fontWeight:600,cursor:'pointer',fontSize:'.88rem'}}>
                   Already have account? Sign in
                 </button>
               </div>
             )}
-            <div style={{display:'flex',alignItems:'center',gap:6,justifyContent:'center',marginTop:14,color:'var(--tlt)',fontSize:'.72rem'}}>🔒 Your details are safe with Homeizz</div>
+            <div style={{display:'flex',alignItems:'center',gap:6,justifyContent:'center',marginTop:14,color:'var(--tlt)',fontSize:'.72rem'}}> Your details are safe with Homeizz</div>
           </div>
 
           <div style={{background:'#fff',borderRadius:16,padding:'20px',border:'1.5px solid var(--borderl)'}}>

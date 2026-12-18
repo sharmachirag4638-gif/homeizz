@@ -68,7 +68,7 @@ export default function RequestQuotePage() {
             )}
             <form onSubmit={submit}>
               <div className="payblk">
-                <div className="payblk-t">📝 Project details</div>
+                <div className="payblk-t"> Project details</div>
                 <div className="pfields">
                   <div className="prow2">
                     <div className="fi">
@@ -113,7 +113,7 @@ export default function RequestQuotePage() {
               <button type="submit" className="pay-btn" disabled={busy}>
                 {busy ? 'Submitting…' : 'Send request to 3–5 designers'}
               </button>
-              <p className="pay-secure">🔒 Free to request. You only pay when you hire and approve a milestone.</p>
+              <p className="pay-secure"> Free to request. You only pay when you hire and approve a milestone.</p>
             </form>
           </div>
         </div>

@@ -1272,3 +1272,143 @@ input:focus,select:focus,textarea:focus{border-color:var(--t)!important;box-shad
   .spotlight::before{display:none;}
   .spot-dim > .spotlight:not(.spot-on){opacity:1;}
 }
+
+/* ═══ DE-VIBECODE PASS (editorial, solid, restrained) ═══
+   Removes generic AI-site tropes site-wide: liquid glass, glassmorphism,
+   heavy shadows, pill-everything, harsh gradients, colored stripes.
+   Keeps brand + approved effects (magnetic, spotlight, god rays, silk),
+   toned down so it reads designed, not generated. */
+:root{
+  --sh:0 1px 3px rgba(44,21,8,.05);
+  --shm:0 2px 10px rgba(44,21,8,.07);
+  --shl:0 6px 22px rgba(44,21,8,.10);
+}
+
+/* 1. Nav: solid warm cream editorial bar, hairline border, no glass */
+.nav{top:0;left:0;right:0;height:64px;border-radius:0;padding:0 44px;
+  background:#FAF6F0;backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:none;border-bottom:1px solid var(--border);box-shadow:none;}
+.nl{border-radius:8px;}
+.nl:hover{background:var(--tpp);}
+.nl-cta{border-radius:10px;box-shadow:none;}
+.nav-av{background:var(--t);border:1px solid var(--tp);}
+
+/* Buttons: consistent editorial radius, flat */
+.btn{border-radius:10px;}
+.btn-p{box-shadow:none;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(196,98,45,.22);}
+.btn-o{border-width:1.5px;}
+.btn-o:hover{transform:translateY(-1px);}
+.btn-g{background:transparent;border:1.5px solid rgba(255,255,255,.45);}
+.btn-g:hover{background:rgba(255,255,255,.10);transform:translateY(-1px);}
+.hhero-b1,.hhero-b2{border-radius:10px;transition:background .2s,transform .2s;}
+.hhero-b1{background:#FAF6F0;}
+.hhero-b2{background:transparent;border:1.5px solid rgba(255,255,255,.55);}
+.hhero-b1:hover,.hhero-b2:hover{transform:translateY(-1px);box-shadow:none;}
+.ctab,.a-submit,.pay-btn,.dt-add,.nl-cta{box-shadow:none;}
+.ctab{border-radius:10px;}
+.ctab-p:hover,.a-submit:hover,.pay-btn:hover{transform:translateY(-1px);}
+
+/* 2. Cards: solid warm white, hairline borders, no glass/blur */
+.lead-card,.auth-box,.list-form,.price-c,.pro-c,.payblk,.os,.psc,.prof-main,.dc,.sc,
+.lcard,.tcard,.feat,.rev,.spec,.ai,.floor-c,.search-suite,.sbox,.hero-stats,.fc,.pc3{
+  background:#FFFDF9;backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--borderl);box-shadow:var(--sh);}
+.pro-point{background:rgba(255,253,249,.06);border:1px solid rgba(255,253,249,.16);
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:12px;}
+.pro-point:hover{transform:none;background:rgba(255,253,249,.09);}
+.pro-dot{width:auto;min-width:30px;height:30px;border-radius:8px;background:transparent;
+  border:1px solid rgba(232,132,90,.5);color:var(--tl);font-family:var(--fd);
+  font-size:.82rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bfilt-wrap,.topbar,.dtop{background:#FAF6F0;backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-bottom:1px solid var(--border);}
+.dtop{background:#FFFDF9;}
+.lc-bdg,.g-tag,.g-btn,.save-fab{background:#FFFDF9;backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--borderl);box-shadow:none;border-radius:8px;}
+.save-fab{border-radius:10px;}
+.hhero-eyebrow,.lead-eyebrow,.sec-lbl{background:rgba(44,21,8,.55);border:1px solid rgba(255,255,255,.25);
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:8px;}
+.hhero-chip{background:rgba(44,21,8,.45);border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:8px;}
+.hero-pill{border-radius:8px;box-shadow:none;border:1px solid var(--tp);}
+.pill-dot::after{animation:none;border:none;}
+
+/* 4+5. Softer hover lift, editorial radii */
+.premium-card{transition:transform .25s ease,box-shadow .25s ease;}
+.premium-card:hover{transform:translateY(-3px);box-shadow:var(--shl);}
+.premium-card:hover img{transform:scale(1.03);}
+.premium-card::after{display:none;}
+.lcard,.tcard,.feat,.step,.price-c,.pro-c,.payblk,.os,.psc,.prof-main,.dc,.sc,.pc3,
+.search-suite,.hero-stats,.list-form,.floor-c{border-radius:14px;}
+.lcard:hover,.tcard:hover,.feat:hover,.sc:hover{transform:translateY(-3px);box-shadow:var(--shm);}
+.step{border-radius:14px;background:rgba(255,253,249,.04);border:1px solid rgba(255,253,249,.12);}
+.step:hover{background:rgba(255,253,249,.07);transform:none;}
+.step-n{box-shadow:none;border-radius:8px;}
+.feat-ico,.step-ico,.fc-ico,.ap-ico,.pi-ico{border-radius:10px;}
+.feat:hover .feat-ico{background:var(--tp);}
+.feat:hover .feat-ico svg{color:var(--t)!important;}
+.search-main,.filter-toggle,.filter-field,.ghost-btn,.fg input,.fg select,.google-btn,
+.atoggle,.utype,.popt,.pmethod,.upload-box,.list-tb,.search-empty{border-radius:10px;}
+.at{border-radius:8px;}
+.at.on{box-shadow:none;}
+.tag,.schip,.af-chip,.ftag,.pro-ver,.pcb,.sbadge,.inq-s,.ds-bdg,.pop-bdg,.pc3-pop{border-radius:6px;}
+.toast{border-radius:10px;border-left:none;box-shadow:var(--shm);}
+.err-box,.suc-box{border-left:none;border:1px solid currentColor;border-radius:10px;}
+
+/* 7. Gradients: muted, warm, film-like. Effects kept, toned down */
+.hhero-scrim{background:linear-gradient(180deg,rgba(26,14,6,.46) 0%,rgba(26,14,6,.20) 42%,rgba(44,21,8,.58) 100%);}
+.pro-band{background:linear-gradient(150deg,#2C1508 0%,#45200C 62%,#5C2D0E 100%);}
+.pro-band::before{opacity:.45;}
+.premium-hd{background:linear-gradient(150deg,#2C1508 0%,#3D1A08 55%,#4E260E 100%);}
+.premium-hd::after{opacity:.4;}
+.premium-cta{background:linear-gradient(150deg,#2C1508 0%,#45200C 62%,#5C2D0E 100%);box-shadow:none;border-radius:14px;}
+.premium-cta::before{opacity:.4;}
+.sunset-cta{background:linear-gradient(180deg,#F8EFE4 0%,#EFD3BE 46%,#D98A5F 82%,#B85A30 100%)!important;}
+.sunset-cta h2{text-shadow:none;}
+.how,.sh,.prof-cover,.auth-left{background:linear-gradient(158deg,#2C1508 0%,#3A1C09 60%,#45200C 100%);}
+.hero-bg{background:linear-gradient(165deg,#FDF8F2 0%,#F8EFE4 55%,#F3E6D3 100%);}
+.hero-dots,.how::before,.sh::before,.prof-cover::before,.auth-left::before{display:none;}
+.god-rays{opacity:.55;}
+.spotlight::before{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(232,132,90,.12),rgba(232,132,90,.04) 42%,transparent 68%);}
+.spot-dim > .spotlight:not(.spot-on){opacity:.92;}
+.hhero-scrim::after,.browse-hd::before,.lead-hd::before,.premium-hd::before,.premium-cta::after,.pro-band::after,.sunset-cta::before{opacity:.5;filter:blur(34px) saturate(1);}
+
+/* 10. Colored stripes removed */
+.feat::before{display:none;}
+.sc::after{display:none;}
+.dsi,.sb-item{border-left:none;}
+.dsi.on,.sb-item.on{background:rgba(196,98,45,.16);}
+.lead-point{border-left:1px solid var(--border);}
+.lead-point:hover{transform:none;border-left-color:var(--t);}
+
+/* 9. Editorial layouts: asymmetric categories, numbered step rows, trust rows */
+.cat-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;}
+.cat-grid .premium-card{height:300px;}
+.cat-grid .cat-lead{height:300px;}
+.steps-ed{max-width:880px;margin:0 auto;}
+.step-row{display:grid;grid-template-columns:72px 1fr 1.4fr;gap:28px;align-items:baseline;
+  padding:28px 4px;border-top:1px solid rgba(255,253,249,.14);}
+.step-row:last-child{border-bottom:1px solid rgba(255,253,249,.14);}
+.step-row-n{font-family:var(--fd);font-size:1.6rem;font-weight:600;color:var(--tl);}
+.step-row h3{font-family:var(--fd);color:#fff;font-size:1.35rem;font-weight:600;}
+.step-row p{color:rgba(255,255,255,.55);font-size:.9rem;line-height:1.7;}
+.trust-ed{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;text-align:left;}
+.trust-ed>div{border-top:2px solid var(--t);padding-top:18px;}
+.trust-ed-n{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--t);margin-bottom:10px;letter-spacing:1px;}
+@media(max-width:820px){
+  .nav{padding:0 16px;}
+  .cat-grid{grid-template-columns:1fr;}
+  .cat-grid .premium-card,.cat-grid .cat-lead{height:220px;}
+  .step-row{grid-template-columns:52px 1fr;gap:14px;}
+  .step-row p{grid-column:2;}
+  .trust-ed{grid-template-columns:1fr;gap:24px;}
+}
+
+/* 11. Skeleton loaders */
+.skel{background:linear-gradient(100deg,#F0E4D4 40%,#F8EFE4 50%,#F0E4D4 60%);
+  background-size:200% 100%;border-radius:8px;animation:skelPulse 1.4s ease-in-out infinite;}
+.skel-light{background:linear-gradient(100deg,rgba(255,253,249,.14) 40%,rgba(255,253,249,.26) 50%,rgba(255,253,249,.14) 60%);
+  background-size:200% 100%;}
+.skel-card{background:#FFFDF9;border:1px solid var(--borderl);border-radius:14px;overflow:hidden;}
+@keyframes skelPulse{from{background-position:120% 0;}to{background-position:-80% 0;}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none;}}

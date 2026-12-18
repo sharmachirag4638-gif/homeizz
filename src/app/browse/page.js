@@ -25,11 +25,11 @@ function ListingCard({ listing }) {
       <div className="lcard-img">
         {listing.cover_image
           ? <img src={listing.cover_image} alt={listing.title} />
-          : <div className="lcard-ph">🏠</div>
+          : <div className="lcard-ph"></div>
         }
       </div>
       <div className="lcard-body">
-        <div className="lcard-city">📍 {listing.city}</div>
+        <div className="lcard-city">{listing.city}</div>
         <div className="lcard-title">{listing.title}</div>
         <div className="lcard-price">{listing.min_budget || 'Price on request'}</div>
       </div>
