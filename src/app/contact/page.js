@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Contact Us',
+  title: 'Contact Homeizz — Talk to Our Team',
   description: 'Contact the Homeizz team about finding architects and interior designers, listing your studio, billing or partnerships. Email hello@homeizz.in.',
   path: '/contact',
 });

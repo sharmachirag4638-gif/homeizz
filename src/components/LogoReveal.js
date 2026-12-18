@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * Plays once per session on direct landing; content renders underneath.
  */
 export default function LogoReveal() {
-  const [phase, setPhase] = useState("idle"); // idle | play | leaving | done
+  const [phase, setPhase] = useState("play"); // idle | play | leaving | done
 
   useEffect(() => {
     let seen = false;
@@ -26,15 +26,15 @@ export default function LogoReveal() {
       sessionStorage.setItem("homeizz-logo-reveal", "1");
     } catch (e) {}
     setPhase("play");
-    const leave = setTimeout(() => setPhase("leaving"), 1850);
-    const done = setTimeout(() => setPhase("done"), 2400);
+    const leave = setTimeout(() => setPhase("leaving"), 1600);
+    const done = setTimeout(() => setPhase("done"), 2150);
     return () => {
       clearTimeout(leave);
       clearTimeout(done);
     };
   }, []);
 
-  if (phase === "idle" || phase === "done") return null;
+  if (phase === "done") return null;
 
   const skip = () => setPhase("leaving");
   const letters = [

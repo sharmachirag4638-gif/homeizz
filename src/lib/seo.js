@@ -19,7 +19,12 @@ export function titleCase(value = "") {
 
 export function truncateMeta(value = "", maxLength = 155) {
   if (value.length <= maxLength) return value;
-  return `${value.slice(0, maxLength - 1).trimEnd()}...`;
+  const cut = value.slice(0, maxLength - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+export function articleFor(word = "") {
+  return /^[aeiou]/i.test(word.trim()) ? "an" : "a";
 }
 
 export function jsonLdScript(data) {
@@ -32,7 +37,7 @@ export function jsonLdScript(data) {
 }
 
 export const OG_IMAGE =
-  "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&h=630&fit=crop&q=80";
+  "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&h=630&fit=crop&q=80&auto=format";
 
 // Unique title/description + canonical + OG/Twitter for a static public page.
 // Title is passed without the "| Homeizz" suffix; the layout template adds it.

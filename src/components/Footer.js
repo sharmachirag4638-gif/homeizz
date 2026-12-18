@@ -35,6 +35,7 @@ export default function Footer() {
           <Link href="/browse">Browse listings</Link>
           <Link href="/architects/mumbai/modern">Architects</Link>
           <Link href="/interior-designer/mumbai/modular-kitchen">Interior designers</Link>
+          <Link href="/get-matched">Get matched</Link>
           <Link href="/blog">Design Blog</Link>
         </div>
 
@@ -69,6 +70,7 @@ export default function Footer() {
           <Link href="/contact">Contact</Link>
           <Link href="/terms">Terms of Service</Link>
           <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/refund">Refund Policy</Link>
         </div>
       </div>
 
