@@ -7,7 +7,7 @@ import LogoReveal from "@/components/LogoReveal";
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION;
 const OG_IMAGE =
-  "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&h=630&fit=crop&q=80";
+  "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&h=630&fit=crop&q=80&auto=format";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,7 +43,6 @@ export const metadata = {
       "max-video-preview": -1,
     },
   },
-  alternates: { canonical: "/" },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
   },
@@ -119,24 +118,16 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
-        {/* Preconnect (Next injects font links, but these speed up Razorpay checkout too) */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        <link rel="preconnect" href="https://checkout.razorpay.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{__html:`try{if(sessionStorage.getItem('homeizz-logo-reveal')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.logoSeen='1'}catch(e){}`}} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c"),
           }}
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
         <a href="#main-content" className="skip-link">Skip to content</a>

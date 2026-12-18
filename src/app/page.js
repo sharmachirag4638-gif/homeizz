@@ -30,33 +30,33 @@ export const metadata = {
 };
 
 const CITIES = [
-  { slug: 'mumbai', name: 'Mumbai', img: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&q=80' },
-  { slug: 'delhi', name: 'Delhi', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80' },
-  { slug: 'bangalore', name: 'Bangalore', img: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=800&q=80' },
-  { slug: 'hyderabad', name: 'Hyderabad', img: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&q=80' },
-  { slug: 'chennai', name: 'Chennai', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800&q=80' },
-  { slug: 'pune', name: 'Pune', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80' },
+  { slug: 'mumbai', name: 'Mumbai', img: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&q=80&auto=format' },
+  { slug: 'delhi', name: 'Delhi', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80&auto=format' },
+  { slug: 'bangalore', name: 'Bangalore', img: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=800&q=80&auto=format' },
+  { slug: 'hyderabad', name: 'Hyderabad', img: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&q=80&auto=format' },
+  { slug: 'chennai', name: 'Chennai', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800&q=80&auto=format' },
+  { slug: 'pune', name: 'Pune', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80&auto=format' },
 ];
 
 const CATEGORIES = [
-  { name: 'Architecture', desc: 'House plans, villas and renovations', href: '/browse?type=architecture', img: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80' },
-  { name: 'Interior Design', desc: 'Transform your spaces', href: '/browse?type=interior', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80' },
-  { name: 'Home Plans', desc: 'Ready-to-build designs', href: '/browse?type=plan', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80' },
+  { name: 'Architecture', desc: 'House plans, villas and renovations', href: '/browse?type=architecture', img: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80&auto=format' },
+  { name: 'Interior Design', desc: 'Transform your spaces', href: '/browse?type=interior', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&auto=format' },
+  { name: 'Home Plans', desc: 'Ready-to-build designs', href: '/browse?type=plan', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80&auto=format' },
 ];
 
 const INSPIRATION = [
-  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80',
-  'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&q=80',
-  'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80',
-  'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&q=80',
-  'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=600&q=80',
-  'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=600&q=80',
+  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80&auto=format',
+  'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&q=80&auto=format',
+  'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80&auto=format',
+  'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&q=80&auto=format',
+  'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=600&q=80&auto=format',
+  'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=600&q=80&auto=format',
 ];
 
 const BLOGS = [
-  { title: 'How to Choose an Interior Designer in Mumbai: A 2026 Guide', category: 'City Guide', time: '7 min read', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&q=80', href: '/blog/top-interior-designers-mumbai' },
-  { title: 'Modern vs Minimalist: Which Style is Right for You?', category: 'Design Guide', time: '7 min read', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80', href: '/blog/modern-vs-minimalist' },
-  { title: 'How Much Does Interior Design Cost in India 2026?', category: 'Cost Guide', time: '8 min read', img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80', href: '/blog/interior-design-cost-india' },
+  { title: 'How to Choose an Interior Designer in Mumbai: A 2026 Guide', category: 'City Guide', time: '7 min read', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&q=80&auto=format', href: '/blog/top-interior-designers-mumbai' },
+  { title: 'Modern vs Minimalist: Which Style is Right for You?', category: 'Design Guide', time: '7 min read', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80&auto=format', href: '/blog/modern-vs-minimalist' },
+  { title: 'How Much Does Interior Design Cost in India 2026?', category: 'Cost Guide', time: '8 min read', img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80&auto=format', href: '/blog/interior-design-cost-india' },
 ];
 
 const STEPS = [

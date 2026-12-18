@@ -14,6 +14,7 @@ const nextConfig = {
       { source: '/pro-dashboard', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] },
       { source: '/auth', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] },
       { source: '/verify', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] },
+      { source: '/pro-signup', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/test-payment', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] },
       { source: '/robots.txt', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] },
       { source: '/favicon.svg', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, immutable' }] },

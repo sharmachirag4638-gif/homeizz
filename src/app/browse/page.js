@@ -8,7 +8,7 @@ import { pageMeta, jsonLdScript, breadcrumbJsonLd, absoluteUrl } from '@/lib/seo
 
 
 export const metadata = pageMeta({
-  title: 'Browse Architects, Interior Designers & Home Plans in India',
+  title: 'Architects & Interior Designers in India',
   description:
     'Browse verified architects, interior designers, modular kitchen experts and ready-to-build home plans across India. Compare portfolios and send free enquiries.',
   path: '/browse',
