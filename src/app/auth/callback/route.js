@@ -1,4 +1,5 @@
 import { createServer } from '@/lib/supabase-server';
+import { sendWelcomeEmailIfNeeded } from '@/lib/welcome-email';
 import { NextResponse } from 'next/server';
 
 /**
@@ -31,6 +32,13 @@ export async function GET(request) {
         await supabase.auth.updateUser({
           data: { role: 'homeowner' }
         });
+      }
+
+      // Welcome email on first login only (once-per-account flag inside;
+      // never throws, so login is never blocked by email failure).
+      await sendWelcomeEmailIfNeeded(data.user);
+
+      if (!role) {
         return NextResponse.redirect(`${origin}/dashboard`);
       }
 

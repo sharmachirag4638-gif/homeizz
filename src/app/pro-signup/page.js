@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { CITIES as CITY_LIST } from '@/lib/cities';
 import { PLANS as PLAN_LIST } from '@/lib/plans';
 import { createClient } from '@/lib/supabase-browser';
+import { triggerWelcomeEmail } from '@/lib/welcome-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +98,8 @@ function ProSignupForm(){
       const currentUser = data?.user;
       if(!currentUser) return;
       if(currentUser.user_metadata?.role === 'professional'){
-        router.push('/pro-dashboard?billing=1');
+        triggerWelcomeEmail();
+      router.push('/pro-dashboard?billing=1');
         return;
       }
       setExistingUser(currentUser);

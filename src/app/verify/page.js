@@ -2,6 +2,7 @@
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
+import { triggerWelcomeEmail } from '@/lib/welcome-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +54,7 @@ function VerifyForm() {
     try {
       const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
       if (error) throw error;
+      triggerWelcomeEmail();
       // Redirect based on role
       if (role === 'professional') {
         router.push('/pro-dashboard');

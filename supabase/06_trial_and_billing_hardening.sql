@@ -118,6 +118,7 @@ BEGIN
      OR NEW.subscription_last_payment_id IS DISTINCT FROM OLD.subscription_last_payment_id
      OR NEW.subscription_last_event IS DISTINCT FROM OLD.subscription_last_event
      OR NEW.subscription_updated_at IS DISTINCT FROM OLD.subscription_updated_at
+     OR NEW.welcome_email_sent IS DISTINCT FROM OLD.welcome_email_sent
   THEN
     RAISE EXCEPTION 'Billing columns can only be changed by the server';
   END IF;
@@ -250,3 +251,17 @@ DROP TRIGGER IF EXISTS trg_guard_quote_rate ON public.quote_requests;
 CREATE TRIGGER trg_guard_quote_rate
   BEFORE INSERT ON public.quote_requests
   FOR EACH ROW EXECUTE FUNCTION public.guard_enquiry_rate();
+
+-- 7. WELCOME EMAIL once-per-account flag --------------------------------
+-- App sends "Welcome to Homeizz" via Resend after signup verification /
+-- first Google login. This flag (claimed atomically server-side) prevents
+-- duplicates. Until this migration runs, the app falls back to auth
+-- app_metadata.welcome_email_sent, so code is safe either way.
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS welcome_email_sent boolean NOT NULL DEFAULT false;
+
+-- Existing accounts should not receive a welcome email retroactively
+-- (the app also skips accounts older than 30 days).
+UPDATE public.profiles SET welcome_email_sent = true
+WHERE welcome_email_sent = false
+  AND created_at < now() - interval '30 days';
