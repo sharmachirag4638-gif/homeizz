@@ -12,7 +12,7 @@ export const metadata = pageMeta({
 });
 
 const POINTS = [
-  { t: 'Free for the first 3 months', d: 'First batch of studios joins free for 3 months. No card, no commitment. After that, plans start at ₹499/month — pay only if the enquiries are worth it.' },
+  { t: 'Free for the first 3 months', d: 'Every studio starts with a 3-month free trial on the Starter plan. No card, no commitment. After that, plans start at ₹499/month — pay only if the enquiries are worth it.' },
   { t: 'We build your profile for you', d: 'Send us your Instagram or a few photos. We write the profile and put it live for you to approve.' },
   { t: 'Direct enquiries, no commission', d: 'Name, number and project details come straight to you. No commission on anything you win, and we never resell your enquiries.' },
 ];

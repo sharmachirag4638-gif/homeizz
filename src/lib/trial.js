@@ -5,6 +5,10 @@
 // days so the dashboard never paywalls a new studio by mistake.
 
 export const TRIAL_DAYS = 90;
+// Buffer after a trial/plan ends: listings stay visible and the dashboard
+// stays open for this many extra days, with reminder notifications, before
+// listings are hidden until renewal.
+export const GRACE_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function trialEndsAt(profile, user) {
@@ -37,7 +41,52 @@ export function hasLiveSubscription(profile) {
   return !!id && ["authenticated", "active"].includes(status);
 }
 
-// Dashboard / listing access: paid subscription OR active trial.
+// When the current paid period ends (if a subscription exists but is no
+// longer live — e.g. cancelled / payment missed).
+export function subscriptionEndsAt(profile) {
+  const raw = profile?.subscription_current_end;
+  if (!raw) return null;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// Full access picture for a professional:
+//   phase: 'paid' | 'trial' | 'grace' | 'expired'
+//   endsAt: when the trial/paid period ends (null while paid)
+//   graceEndsAt: when listings get hidden if not renewed
+//   daysLeft: days left in trial/paid period
+//   graceDaysLeft: days left in the grace buffer
+//   reminder: which notification is due today ('7d'|'3d'|'1d'|'expiry'|'grace'|'hidden'|null)
+export function accessState(profile, user) {
+  if (hasLiveSubscription(profile)) {
+    return { phase: 'paid', endsAt: subscriptionEndsAt(profile), graceEndsAt: null, daysLeft: null, graceDaysLeft: 0, reminder: null };
+  }
+  const trialEnd = trialEndsAt(profile, user);
+  const subEnd = subscriptionEndsAt(profile);
+  // Whichever entitlement ran out last is the one the grace buffer follows.
+  const endsAt = [trialEnd, subEnd].filter(Boolean).sort((a, b) => b - a)[0] || null;
+  if (!endsAt) {
+    return { phase: 'expired', endsAt: null, graceEndsAt: null, daysLeft: 0, graceDaysLeft: 0, reminder: null };
+  }
+  const graceEndsAt = new Date(endsAt.getTime() + GRACE_DAYS * DAY_MS);
+  const now = Date.now();
+  if (now < endsAt.getTime()) {
+    const daysLeft = Math.ceil((endsAt.getTime() - now) / DAY_MS);
+    const reminder = daysLeft === 7 ? '7d' : daysLeft === 3 ? '3d' : daysLeft === 1 ? '1d' : null;
+    return { phase: 'trial', endsAt, graceEndsAt, daysLeft, graceDaysLeft: GRACE_DAYS, reminder };
+  }
+  if (now < graceEndsAt.getTime()) {
+    const graceDaysLeft = Math.ceil((graceEndsAt.getTime() - now) / DAY_MS);
+    // Notify on the expiry day itself, then during the buffer.
+    const reminder = graceDaysLeft === GRACE_DAYS ? 'expiry' : 'grace';
+    return { phase: 'grace', endsAt, graceEndsAt, daysLeft: 0, graceDaysLeft, reminder };
+  }
+  return { phase: 'expired', endsAt, graceEndsAt, daysLeft: 0, graceDaysLeft: 0, reminder: 'hidden' };
+}
+
+// Dashboard / listing access: paid subscription, active trial, or the
+// grace buffer after either ends. Listings are hidden only once the
+// grace buffer runs out without renewal.
 export function hasProAccess(profile, user) {
-  return hasLiveSubscription(profile) || trialState(profile, user).active;
+  return accessState(profile, user).phase !== 'expired';
 }

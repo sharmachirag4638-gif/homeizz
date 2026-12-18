@@ -16,9 +16,38 @@ const STYLES = [
   'Luxury','Budget-friendly','Scandinavian','Bohemian','Art Deco'
 ];
 
-const PROJECT_TYPES = [
-  'Residential','Commercial','Office','Retail','Hospitality','Villa','Apartment','Bungalow'
+// Specialities are tailored to who is signing up — architects and interior
+// designers do different work, so they pick from different lists.
+const ARCHITECT_SPECIALITIES = [
+  'Residential architecture','Commercial architecture','Institutional buildings',
+  'Landscape architecture','Urban design','Interior architecture','Renovation & retrofitting',
+  'Vastu-compliant planning','Sustainable / green building','Heritage conservation',
+  'Hospital & healthcare','Educational campuses','Industrial buildings','Mixed-use development',
 ];
+const DESIGNER_SPECIALITIES = [
+  'Residential interiors','Modular kitchen','Wardrobes & storage','Living & bedroom design',
+  'Office interiors','Retail & showroom design','Hospitality interiors','Turnkey interiors',
+  'Space planning','Lighting design','False ceiling & wall panelling','Furniture & decor styling',
+  'Kids room design','Home office design',
+];
+const ARCHITECT_PROJECTS = [
+  'Independent house','Villa','Apartment building','Farmhouse','Office building',
+  'School / college','Hospital','Hotel','Factory / warehouse','Township',
+];
+const DESIGNER_PROJECTS = [
+  '1BHK','2BHK','3BHK','4BHK+','Penthouse','Villa interiors','Office','Cafe / restaurant','Salon / spa','Clinic',
+];
+
+function specialitiesFor(proType){
+  if(proType==='Architect') return ARCHITECT_SPECIALITIES;
+  if(proType==='Interior Designer') return DESIGNER_SPECIALITIES;
+  return [...new Set([...ARCHITECT_SPECIALITIES, ...DESIGNER_SPECIALITIES])];
+}
+function projectTypesFor(proType){
+  if(proType==='Architect') return ARCHITECT_PROJECTS;
+  if(proType==='Interior Designer') return DESIGNER_PROJECTS;
+  return [...new Set([...ARCHITECT_PROJECTS, ...DESIGNER_PROJECTS])];
+}
 
 const PLANS = PLAN_LIST;
 
@@ -39,6 +68,65 @@ function Field({label,type='text',value,onChange,placeholder,disabled=false}){
       <label htmlFor={id} style={labelStyle}>{label}</label>
       <input id={id} type={type} value={value} placeholder={placeholder} disabled={disabled} onChange={e=>onChange(e.target.value)} style={{...inputStyle,opacity:disabled ? .75 : 1,cursor:disabled?'not-allowed':'text'}}/>
     </div>
+  );
+}
+
+// Password fields: copy/paste is blocked on purpose — the confirm password
+// must be typed again by hand so a typo can't slip through unnoticed.
+function PasswordField({label,value,onChange,placeholder,blockPaste=false}){
+  const id = fieldId(label);
+  const [show,setShow] = useState(false);
+  const [hint,setHint] = useState('');
+  const block = (msg) => (e) => { e.preventDefault(); setHint(msg); };
+  return(
+    <div>
+      <label htmlFor={id} style={labelStyle}>{label}</label>
+      <div style={{position:'relative'}}>
+        <input
+          id={id}
+          type={show?'text':'password'}
+          value={value}
+          placeholder={placeholder}
+          autoComplete="new-password"
+          onChange={e=>{setHint('');onChange(e.target.value);}}
+          onPaste={blockPaste ? block('Please type your password again — pasting is turned off here.') : undefined}
+          onCopy={block('Copying is turned off for passwords.')}
+          onCut={block('Copying is turned off for passwords.')}
+          style={{...inputStyle,paddingRight:64}}
+        />
+        <button type="button" onClick={()=>setShow(v=>!v)} aria-label={show?'Hide password':'Show password'}
+          style={{position:'absolute',right:8,top:'50%',transform:'translateY(-50%)',border:'none',background:'transparent',color:'var(--t)',fontWeight:700,fontSize:'.78rem',cursor:'pointer',padding:'6px 8px'}}>
+          {show?'Hide':'Show'}
+        </button>
+      </div>
+      {hint&&<div role="alert" style={{marginTop:6,fontSize:'.8rem',color:'#B45309',fontWeight:600}}>{hint}</div>}
+    </div>
+  );
+}
+
+// Selected-tags bar: every chip the user taps pops up here, removable with x.
+function SelectedBar({items,onRemove,emptyText}){
+  return(
+    <div aria-live="polite" style={{minHeight:52,border:'1.5px dashed var(--borderl)',borderRadius:12,padding:'10px 12px',display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',background:'var(--c)'}}>
+      {items.length===0
+        ? <span style={{fontSize:'.85rem',color:'var(--tlt)'}}>{emptyText}</span>
+        : items.map(item=>(
+          <span key={item} className="chip-pop" style={{display:'inline-flex',alignItems:'center',gap:6,padding:'6px 8px 6px 12px',borderRadius:50,background:'var(--t)',color:'#fff',fontSize:'.82rem',fontWeight:600}}>
+            {item}
+            <button type="button" aria-label={`Remove ${item}`} onClick={()=>onRemove(item)}
+              style={{border:'none',background:'rgba(255,255,255,.25)',color:'#fff',width:18,height:18,borderRadius:'50%',cursor:'pointer',fontSize:'.7rem',lineHeight:1,display:'flex',alignItems:'center',justifyContent:'center',padding:0}}>×</button>
+          </span>
+        ))}
+    </div>
+  );
+}
+
+function Chip({label,selected,onClick}){
+  return(
+    <button type="button" aria-pressed={selected} onClick={onClick}
+      style={{padding:'8px 16px',borderRadius:50,border:`1.5px solid ${selected?'var(--t)':'var(--borderl)'}`,background:selected?'var(--tpp)':'#fff',color:selected?'var(--t)':'var(--tm)',fontSize:'.85rem',fontWeight:selected?700:500,cursor:'pointer',fontFamily:'var(--fb)'}}>
+      {label}
+    </button>
   );
 }
 
@@ -83,6 +171,7 @@ function ProSignupForm(){
   const [primaryCity,setPrimaryCity] = useState('');
   const [otherCities,setOtherCities] = useState([]);
   const [panIndia,setPanIndia] = useState(false);
+  const [specialities,setSpecialities] = useState([]);
   const [styles,setStyles] = useState([]);
   const [otherStyle,setOtherStyle] = useState('');
   const [projectTypes,setProjectTypes] = useState([]);
@@ -91,7 +180,9 @@ function ProSignupForm(){
   const [instagram,setInstagram] = useState('');
   const [website,setWebsite] = useState('');
   const [googleBusiness,setGoogleBusiness] = useState('');
-  const [selectedPlan,setSelectedPlan] = useState(PLANS.some(p=>p.id===searchParams.get('plan'))?searchParams.get('plan'):'growth');
+  // The free trial always starts on Starter; this selection is only the
+  // plan they intend to move to after the trial.
+  const [selectedPlan,setSelectedPlan] = useState(PLANS.some(p=>p.id===searchParams.get('plan'))?searchParams.get('plan'):'starter');
 
   useEffect(()=>{
     sb.auth.getUser().then(({data})=>{
@@ -111,6 +202,7 @@ function ProSignupForm(){
   },[]);
 
   function toggleOtherCity(city){setOtherCities(prev=>prev.includes(city)?prev.filter(c=>c!==city):[...prev,city]);}
+  function toggleSpeciality(s){setSpecialities(prev=>prev.includes(s)?prev.filter(x=>x!==s):[...prev,s]);}
   function toggleStyle(s){setStyles(prev=>prev.includes(s)?prev.filter(x=>x!==s):[...prev,s]);}
   function toggleProjectType(t){setProjectTypes(prev=>prev.includes(t)?prev.filter(x=>x!==t):[...prev,t]);}
 
@@ -129,7 +221,7 @@ function ProSignupForm(){
     if(step===3){if(!proType||!experience||!minBudget) return setErr('Please fill all required fields');}
     if(step===4){if(!primaryCity) return setErr('Please select your primary city');}
     if(step===5){
-      if(styles.length===0&&!otherStyle.trim()) return setErr('Select at least one style');
+      if(specialities.length===0&&!otherStyle.trim()) return setErr('Select at least one speciality');
       if(projectTypes.length===0&&!otherProjectType.trim()) return setErr('Select at least one project type');
     }
     setStep(s=>s+1);
@@ -137,7 +229,8 @@ function ProSignupForm(){
 
   async function createAccount(){
     const displayName = profileType==='individual'?name:companyName;
-    const allStyles = otherStyle.trim() ? [...styles, otherStyle.trim()] : styles;
+    const allSpecialities = otherStyle.trim() ? [...specialities, otherStyle.trim()] : specialities;
+    const allStyles = styles;
     const allProjectTypes = otherProjectType.trim() ? [...projectTypes, otherProjectType.trim()] : projectTypes;
     const professionalData = {
       full_name:displayName, phone, role:'professional',
@@ -151,10 +244,10 @@ function ProSignupForm(){
       avg_completion_time:avgCompletionTime,
       min_budget:minBudget, primary_city:primaryCity,
       other_cities:otherCities, pan_india:panIndia,
-      styles:allStyles, project_types:allProjectTypes,
+      specialities:allSpecialities, styles:allStyles, project_types:allProjectTypes,
       bio, instagram, website,
       google_business:googleBusiness,
-      plan:selectedPlan, billing,
+      plan:selectedPlan, intended_plan:selectedPlan, trial_plan:'starter', billing,
       billing_interval:billing,
     };
 
@@ -202,6 +295,15 @@ function ProSignupForm(){
         <div style={{fontSize:'.85rem',color:'var(--tlt)'}}>Professional Signup</div>
       </nav>
 
+      <style>{`
+        @keyframes chipPop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+        .chip-pop { animation: chipPop .25s ease-out; }
+        @media (max-width: 560px) {
+          .signup-card { padding: 24px 18px !important; }
+          .signup-step-label { display: none; }
+          .signup-plan-features { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
       <div style={{maxWidth:680,margin:'0 auto',padding:'40px 20px 80px'}}>
         <div style={{marginBottom:40}}>
           <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
@@ -210,7 +312,7 @@ function ProSignupForm(){
                 <div style={{width:32,height:32,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',background:step>s.id?'#6B7F5E':step===s.id?'var(--t)':'var(--borderl)',color:step>=s.id?'#fff':'var(--tlt)',fontWeight:700,fontSize:'.8rem'}}>
                   {step>s.id?'✓':s.id}
                 </div>
-                <span style={{fontSize:'.6rem',color:step===s.id?'var(--t)':'var(--tlt)',fontWeight:step===s.id?700:400}}>{s.label}</span>
+                <span className="signup-step-label" style={{fontSize:'.6rem',color:step===s.id?'var(--t)':'var(--tlt)',fontWeight:step===s.id?700:400,textAlign:'center'}}>{s.label}</span>
               </div>
             ))}
           </div>
@@ -219,7 +321,7 @@ function ProSignupForm(){
           </div>
         </div>
 
-        <div style={{background:'#fff',borderRadius:20,padding:'36px 40px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
+        <div className="signup-card" style={{background:'#fff',borderRadius:20,padding:'36px 40px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
           {err&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:10,padding:'12px 16px',marginBottom:20,fontSize:'.875rem'}}>{err}</div>}
 
           {step===1&&(
@@ -236,8 +338,11 @@ function ProSignupForm(){
                 <Field label="Phone number" type="tel" value={phone} onChange={setPhone} placeholder="Enter your phone number"/>
                 {!existingUser&&(
                   <>
-                    <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="Min 8 characters"/>
-                    <Field label="Confirm Password" type="password" value={confirmPassword} onChange={setConfirmPassword} placeholder="Repeat password"/>
+                    <PasswordField label="Password" value={password} onChange={setPassword} placeholder="Min 8 characters"/>
+                    <PasswordField label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} placeholder="Type your password again" blockPaste/>
+                    <p style={{fontSize:'.8rem',color:'var(--tlt)',margin:0}}>For your security, pasting is turned off in Confirm Password — please type it again in full.</p>
+                    {password&&confirmPassword&&password!==confirmPassword&&<p role="alert" style={{fontSize:'.82rem',color:'#DC2626',fontWeight:600,margin:0}}>Passwords do not match yet.</p>}
+                    {password&&confirmPassword&&password===confirmPassword&&password.length>=8&&<p style={{fontSize:'.82rem',color:'#2D7D6B',fontWeight:600,margin:0}}>Passwords match.</p>}
                   </>
                 )}
               </div>
@@ -281,7 +386,7 @@ function ProSignupForm(){
                   <label style={labelStyle}>I am a *</label>
                   <div style={{display:'flex',gap:10}}>
                     {['Architect','Interior Designer','Both'].map(t=>(
-                      <div key={t} onClick={()=>setProType(t)} style={{flex:1,padding:'10px 8px',border:`2px solid ${proType===t?'var(--t)':'var(--borderl)'}`,borderRadius:10,cursor:'pointer',textAlign:'center',fontSize:'.82rem',fontWeight:600,background:proType===t?'var(--tpp)':'#fff',color:proType===t?'var(--t)':'var(--tm)'}}>
+                      <div key={t} onClick={()=>{setProType(t);setSpecialities(prev=>prev.filter(x=>specialitiesFor(t).includes(x)));setProjectTypes(prev=>prev.filter(x=>projectTypesFor(t).includes(x)));}} style={{flex:1,padding:'10px 8px',border:`2px solid ${proType===t?'var(--t)':'var(--borderl)'}`,borderRadius:10,cursor:'pointer',textAlign:'center',fontSize:'.82rem',fontWeight:600,background:proType===t?'var(--tpp)':'#fff',color:proType===t?'var(--t)':'var(--tm)'}}>
                         {t}
                       </div>
                     ))}
@@ -327,34 +432,52 @@ function ProSignupForm(){
           {step===5&&(
             <div>
               <h2 style={{marginBottom:6,fontFamily:'var(--fd)'}}>Your Specialities</h2>
-              <p style={{marginBottom:28,fontSize:'.9rem'}}>Homeowners search by style and project type</p>
+              <p style={{marginBottom:20,fontSize:'.9rem'}}>
+                {proType==='Architect'
+                  ? 'Architecture specialities homeowners can find you by. Tap to select — your picks appear in the bar below.'
+                  : proType==='Interior Designer'
+                  ? 'Interior design specialities homeowners can find you by. Tap to select — your picks appear in the bar below.'
+                  : 'Tap your specialities — your picks appear in the bar below.'}
+              </p>
               <div style={{display:'flex',flexDirection:'column',gap:24}}>
                 <div>
-                  <label style={labelStyle}>Design Styles *</label>
+                  <label style={labelStyle}>Selected ({specialities.length + styles.length + projectTypes.length})</label>
+                  <SelectedBar
+                    items={[...specialities, ...styles, ...projectTypes]}
+                    onRemove={(item)=>{setSpecialities(prev=>prev.filter(x=>x!==item));setStyles(prev=>prev.filter(x=>x!==item));setProjectTypes(prev=>prev.filter(x=>x!==item));}}
+                    emptyText="Nothing selected yet — tap an option below and it will pop up here."
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>{proType==='Interior Designer' ? 'Interior design specialities *' : proType==='Architect' ? 'Architecture specialities *' : 'Specialities *'}</label>
                   <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
-                    {STYLES.map(s=>(
-                      <div key={s} onClick={()=>toggleStyle(s)} style={{padding:'8px 16px',borderRadius:50,border:`1.5px solid ${styles.includes(s)?'var(--t)':'var(--borderl)'}`,background:styles.includes(s)?'var(--tpp)':'#fff',color:styles.includes(s)?'var(--t)':'var(--tm)',fontSize:'.85rem',fontWeight:500,cursor:'pointer'}}>
-                        {s}
-                      </div>
+                    {specialitiesFor(proType).map(s=>(
+                      <Chip key={s} label={s} selected={specialities.includes(s)} onClick={()=>toggleSpeciality(s)}/>
                     ))}
                   </div>
                   <div style={{marginTop:12}}>
-                    <label style={{...labelStyle,fontWeight:400,color:'var(--tlt)'}}>Other style (optional)</label>
-                    <input value={otherStyle} onChange={e=>setOtherStyle(e.target.value)} placeholder="e.g. Japandi, Coastal, Wabi-Sabi..." style={inputStyle}/>
+                    <label style={{...labelStyle,fontWeight:400,color:'var(--tlt)'}}>Other speciality (optional)</label>
+                    <input value={otherStyle} onChange={e=>setOtherStyle(e.target.value)} placeholder={proType==='Architect' ? 'e.g. Parametric design, Modular construction...' : 'e.g. Japandi, Wabi-Sabi, Smart-home interiors...'} style={inputStyle}/>
                   </div>
                 </div>
                 <div>
                   <label style={labelStyle}>Project Types *</label>
                   <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
-                    {PROJECT_TYPES.map(t=>(
-                      <div key={t} onClick={()=>toggleProjectType(t)} style={{padding:'8px 16px',borderRadius:50,border:`1.5px solid ${projectTypes.includes(t)?'var(--t)':'var(--borderl)'}`,background:projectTypes.includes(t)?'var(--tpp)':'#fff',color:projectTypes.includes(t)?'var(--t)':'var(--tm)',fontSize:'.85rem',fontWeight:500,cursor:'pointer'}}>
-                        {t}
-                      </div>
+                    {projectTypesFor(proType).map(t=>(
+                      <Chip key={t} label={t} selected={projectTypes.includes(t)} onClick={()=>toggleProjectType(t)}/>
                     ))}
                   </div>
                   <div style={{marginTop:12}}>
                     <label style={{...labelStyle,fontWeight:400,color:'var(--tlt)'}}>Other project type (optional)</label>
                     <input value={otherProjectType} onChange={e=>setOtherProjectType(e.target.value)} placeholder="e.g. Heritage restoration, Co-working..." style={inputStyle}/>
+                  </div>
+                </div>
+                <div>
+                  <label style={labelStyle}>Design Styles (optional)</label>
+                  <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
+                    {STYLES.map(s=>(
+                      <Chip key={s} label={s} selected={styles.includes(s)} onClick={()=>toggleStyle(s)}/>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -379,14 +502,14 @@ function ProSignupForm(){
 
           {step===7&&(
             <div>
-              <h2 style={{marginBottom:6,fontFamily:'var(--fd)'}}>Choose Your Plan</h2>
-              <p style={{marginBottom:20,fontSize:'.9rem'}}>Your first 3 months are free — no card needed. Pick the plan you want after the trial; you only pay if you continue.</p>
+              <h2 style={{marginBottom:6,fontFamily:'var(--fd)'}}>Start Free on Starter</h2>
+              <p style={{marginBottom:20,fontSize:'.9rem'}}>Every professional starts with a <strong>3-month free trial on the Starter plan</strong> — no card needed. Below, pick the plan you would like after the trial; Growth and Pro are paid upgrades, and you only pay if you continue. Your listings stay visible the whole time your trial or plan is active.</p>
 
               <div style={{background:'linear-gradient(135deg,#6B7F5E,#4A6040)',borderRadius:12,padding:'14px 20px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
                 <span style={{fontSize:'1.5rem'}}></span>
                 <div>
-                  <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>3 months free, then secure billing through Razorpay</div>
-                  <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>Monthly or annual plans. No commission on projects you close.</div>
+                  <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>Free trial: Starter plan for 3 months</div>
+                  <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>No card to start. Upgrade to Growth or Pro anytime after — no commission on projects you close.</div>
                 </div>
               </div>
 
@@ -410,15 +533,20 @@ function ProSignupForm(){
                     
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
                       <div>
-                        <div style={{fontWeight:700,color:'var(--b)',fontSize:'1.05rem',marginBottom:2}}>{plan.name}</div>
-                        <div style={{fontSize:'.78rem',color:'var(--tlt)'}}>{plan.listings} listings · Visible for {plan.visibility}</div>
+                        <div style={{fontWeight:700,color:'var(--b)',fontSize:'1.05rem',marginBottom:2,display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+                          {plan.name}
+                          <span style={{fontSize:'.62rem',fontWeight:800,letterSpacing:'.5px',textTransform:'uppercase',padding:'3px 8px',borderRadius:50,background:plan.id==='starter'?'#6B7F5E':'var(--c)',color:plan.id==='starter'?'#fff':'var(--tlt)',border:plan.id==='starter'?'none':'1px solid var(--borderl)'}}>
+                            {plan.id==='starter'?'Free trial starts here':'Paid upgrade after trial'}
+                          </span>
+                        </div>
+                        <div style={{fontSize:'.78rem',color:'var(--tlt)'}}>{plan.listings} listings · Always visible while active</div>
                       </div>
                       <div style={{textAlign:'right'}}>
                         <div style={{fontWeight:800,color:plan.color,fontSize:'1.4rem',lineHeight:1}}>₹{Math.round(displayPrice).toLocaleString('en-IN')}<span style={{fontSize:'.72rem',fontWeight:500,color:'var(--tlt)'}}>/mo</span></div>
                         {billing==='annual' && <div style={{fontSize:'.66rem',color:'var(--sage)',fontWeight:700,marginTop:3}}>₹{plan.annual.toLocaleString('en-IN')}/yr · billed yearly</div>}
                       </div>
                     </div>
-                    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'5px 12px',paddingTop:10,borderTop:'1px solid var(--borderl)'}}>
+                    <div className="signup-plan-features" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'5px 12px',paddingTop:10,borderTop:'1px solid var(--borderl)'}}>
                       {plan.features.map((f,i)=>(
                         <div key={i} style={{fontSize:'.74rem',color:'var(--tm)',display:'flex',alignItems:'flex-start',gap:5}}>
                           <span aria-hidden="true" style={{color:plan.color,fontWeight:700,flexShrink:0}}>—</span>
@@ -438,7 +566,7 @@ function ProSignupForm(){
             {step<7
               ?<button onClick={nextStep} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)'}}>Continue</button>
               :<button onClick={submit} disabled={busy} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:busy?'var(--borderl)':'var(--t)',color:'#fff',fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem'}}>
-                {busy?'Setting up...':existingUser?'Upgrade Account & Start Free Trial':'Create Account & Start Free Trial'}
+                {busy?'Setting up...':existingUser?'Upgrade Account & Start Free Starter Trial':'Create Account & Start Free Starter Trial'}
               </button>
             }
           </div>
