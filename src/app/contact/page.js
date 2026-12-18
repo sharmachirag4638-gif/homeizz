@@ -35,7 +35,7 @@ export default function ContactPage() {
     <>
       <Nav/>
       <div style={{minHeight:'100vh',background:'var(--c)',paddingTop:64}}>
-        <div style={{background:'var(--b)',padding:'60px 44px'}}>
+        <div className="premium-hd" style={{padding:'60px 44px'}}>
           <div style={{maxWidth:800,margin:'0 auto'}}>
             <h1 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:12}}>Contact us</h1>
             <p style={{color:'rgba(255,255,255,.55)',maxWidth:560,lineHeight:1.6}}>

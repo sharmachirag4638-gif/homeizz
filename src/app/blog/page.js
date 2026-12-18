@@ -41,7 +41,7 @@ export default function BlogIndexPage() {
         {/* Featured post */}
         {featured && (
           <section style={{ padding: '24px 16px 40px', maxWidth: 1100, margin: '0 auto' }}>
-            <Link href={`/blog/${featured.slug}`} style={{ textDecoration: 'none', display: 'block', borderRadius: 20, overflow: 'hidden', background: '#fff', border: '1.5px solid var(--borderl)', boxShadow: 'var(--shm)' }}>
+            <Link href={`/blog/${featured.slug}`} className="premium-card" style={{ textDecoration: 'none', display: 'block', borderRadius: 20, overflow: 'hidden', background: '#fff', border: '1.5px solid var(--borderl)', boxShadow: 'var(--shm)' }}>
               <div className="h-grid-2" style={{ gap: 0, alignItems: 'stretch' }}>
                 <div style={{ minHeight: 320, position: 'relative', overflow: 'hidden' }}>
                   <img src={featured.img} alt={featured.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -68,7 +68,7 @@ export default function BlogIndexPage() {
         <section style={{ padding: '8px 16px 80px', maxWidth: 1100, margin: '0 auto' }}>
           <div className="h-grid-3" style={{ gap: 22 }}>
             {rest.map(post => (
-              <Link key={post.slug} href={`/blog/${post.slug}`} style={{ textDecoration: 'none', display: 'block', background: '#fff', borderRadius: 16, overflow: 'hidden', border: '1.5px solid var(--borderl)', boxShadow: 'var(--sh)' }}>
+              <Link key={post.slug} href={`/blog/${post.slug}`} className="premium-card" style={{ textDecoration: 'none', display: 'block', background: '#fff', borderRadius: 16, overflow: 'hidden', border: '1.5px solid var(--borderl)', boxShadow: 'var(--sh)' }}>
                 <div style={{ height: 200, overflow: 'hidden' }}>
                   <img src={post.img} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
@@ -89,7 +89,7 @@ export default function BlogIndexPage() {
           </div>
 
           {/* CTA */}
-          <div style={{ marginTop: 56, background: 'var(--b)', borderRadius: 18, padding: '40px 32px', textAlign: 'center' }}>
+          <div className="premium-cta" style={{ marginTop: 56, borderRadius: 20, padding: '44px 32px', textAlign: 'center' }}>
             <h2 style={{ fontFamily: 'var(--fd)', color: '#fff', fontSize: 'clamp(1.4rem, 2.5vw, 1.9rem)', marginBottom: 10, fontWeight: 600 }}>
               Ready to find your designer?
             </h2>

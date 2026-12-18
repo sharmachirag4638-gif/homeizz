@@ -68,7 +68,7 @@ export default function FAQPage() {
       <Nav/>
       <script {...jsonLdScript(faqJsonLd)} />
       <div style={{minHeight:'100vh',background:'var(--c)',paddingTop:64}}>
-        <div style={{background:'var(--b)',padding:'60px 44px'}}>
+        <div className="premium-hd" style={{padding:'60px 44px'}}>
           <div style={{maxWidth:800,margin:'0 auto'}}>
             <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tl)',marginBottom:12}}>Help Center</div>
             <h1 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:12}}>Frequently Asked<br/><em style={{color:'var(--tl)'}}>Questions</em></h1>
@@ -85,7 +85,7 @@ export default function FAQPage() {
             ))}
           </div>
 
-          <div style={{marginTop:40,background:'var(--b)',borderRadius:16,padding:'28px',textAlign:'center'}}>
+          <div className="premium-cta" style={{marginTop:40,borderRadius:20,padding:'36px 28px',textAlign:'center'}}>
             <h3 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:8}}>Still have questions?</h3>
             <p style={{color:'rgba(255,255,255,.55)',fontSize:'.88rem',marginBottom:16}}>We're here to help!</p>
             <a href="mailto:hello@homeizz.in" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'12px 24px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,textDecoration:'none',fontSize:'.88rem'}}>

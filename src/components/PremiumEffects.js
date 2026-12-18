@@ -13,6 +13,35 @@ export default function PremiumEffects() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Auto-tag below-fold cards/sections on every page for staggered reveal
+    if (!reduced) {
+      const auto = document.querySelectorAll(
+        '.lcard,.feat,.tcard,.step,.lead-card,.lead-point,.pc3,.payblk,.prof-main,.psc,.price-c,.pro-c,.spec,.rev,.pj-card,.stat-card,.sc,.dc,.h-grid-3 > *,.h-grid-2 > *,.h-grid-auto > *'
+      );
+      let n = 0;
+      auto.forEach(el => {
+        if (el.classList.contains('reveal')) return;
+        if (el.getBoundingClientRect().top > window.innerHeight * 0.88) {
+          el.classList.add('reveal');
+          if (n % 3 === 1) el.classList.add('reveal-d1');
+          if (n % 3 === 2) el.classList.add('reveal-d2');
+          n += 1;
+        }
+      });
+    }
+
+    // Pointer-tracked sheen (cards) + flashlight (dark headers), desktop only
+    const sheenEls = document.querySelectorAll('.lcard,.premium-card,.browse-hd,.lead-hd,.sh,.prof-cover,.auth-left');
+    const onSheen = e => {
+      const el = e.currentTarget;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+    };
+    if (!reduced && window.matchMedia('(pointer: fine)').matches) {
+      sheenEls.forEach(el => el.addEventListener('pointermove', onSheen));
+    }
+
     // Staggered reveal on scroll (slow-in, slow-out; follow-through via CSS delay)
     const revealEls = document.querySelectorAll('.reveal');
     let observer;
@@ -36,7 +65,7 @@ export default function PremiumEffects() {
     // Photo trail in the hero (desktop pointer only)
     const hero = document.querySelector('.hhero');
     if (!hero || reduced || !window.matchMedia('(pointer: fine)').matches) {
-      return () => observer && observer.disconnect();
+      return () => { if (observer) observer.disconnect(); sheenEls.forEach(el => el.removeEventListener('pointermove', onSheen)); };
     }
 
     let last = 0;
@@ -61,6 +90,7 @@ export default function PremiumEffects() {
     return () => {
       hero.removeEventListener('pointermove', onMove);
       if (observer) observer.disconnect();
+      sheenEls.forEach(el => el.removeEventListener('pointermove', onSheen));
     };
   }, []);
 

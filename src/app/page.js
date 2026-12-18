@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import SearchBar from '@/components/SearchBar';
-import PremiumEffects from '@/components/PremiumEffects';
 import { SITE_URL, jsonLdScript } from '@/lib/seo';
 
 export const metadata = {
@@ -95,7 +94,6 @@ export default function HomePage() {
   return (
     <>
       <Nav />
-      <PremiumEffects />
       <script {...jsonLdScript(homeJsonLd)} />
       <main>
         <section className="hhero">
