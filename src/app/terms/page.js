@@ -1,10 +1,12 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Terms of Service | Homeizz',
-  description: 'Terms of service for Homeizz.',
-};
+export const metadata = pageMeta({
+  title: 'Terms of Service',
+  description: 'Terms for using Homeizz as a homeowner or professional: listings, subscriptions, enquiries, no-commission model and acceptable use.',
+  path: '/terms',
+});
 
 const SECTIONS = [
   { title: '1. Acceptance of Terms', content: 'By creating an account or using Homeizz, you agree to these Terms of Service. If you do not agree, please do not use the platform.' },

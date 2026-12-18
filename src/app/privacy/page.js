@@ -1,10 +1,12 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Privacy Policy | Homeizz',
-  description: 'How Homeizz handles your data.',
-};
+export const metadata = pageMeta({
+  title: 'Privacy Policy',
+  description: 'How Homeizz collects, uses and protects your personal data when you browse, enquire or list your studio.',
+  path: '/privacy',
+});
 
 const SECTIONS = [
   { title: '1. Information We Collect', content: 'We collect information you provide when registering, including name, email, phone number, and professional details. We also collect usage data to improve our platform.' },

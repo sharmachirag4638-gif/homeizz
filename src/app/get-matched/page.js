@@ -1,13 +1,14 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import LeadForm from '@/components/LeadForm';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Get matched with an architect or interior designer | Homeizz',
+export const metadata = pageMeta({
+  title: 'Get Matched With an Architect or Interior Designer — Free',
   description:
-    'Tell us about your home project and Homeizz will match you with verified architects and interior designers in your city. Free for homeowners.',
-  alternates: { canonical: '/get-matched' },
-};
+    'Tell Homeizz about your home project and get matched with verified architects and interior designers in your city. Free for homeowners, no commission, no spam.',
+  path: '/get-matched',
+});
 
 const POINTS = [
   { t: 'Free for homeowners', d: 'Always. We charge professionals, never you.' },

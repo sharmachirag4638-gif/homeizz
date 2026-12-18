@@ -1,0 +1,67 @@
+// Shared prose styles for blog post bodies (matches interior-design-cost-india).
+const prose = { color: "var(--tm)", fontSize: "1.05rem", lineHeight: 1.85 };
+
+export const S = {
+  h2: {
+    fontFamily: "var(--fd)",
+    color: "var(--b)",
+    fontSize: "clamp(1.4rem, 3vw, 1.85rem)",
+    fontWeight: 600,
+    marginTop: 44,
+    marginBottom: 18,
+    lineHeight: 1.2,
+    letterSpacing: "-0.2px",
+  },
+  h3: {
+    fontFamily: "var(--fd)",
+    color: "var(--b)",
+    fontSize: "1.2rem",
+    fontWeight: 600,
+    marginTop: 28,
+    marginBottom: 10,
+  },
+  p: { ...prose, marginBottom: 18 },
+  ul: { ...prose, marginBottom: 18, paddingLeft: 22 },
+  li: { marginBottom: 8, lineHeight: 1.7 },
+  table: {
+    width: "100%",
+    borderCollapse: "collapse",
+    marginBottom: 24,
+    fontSize: ".95rem",
+    background: "#fff",
+    border: "1.5px solid var(--borderl)",
+    borderRadius: 12,
+    overflow: "hidden",
+  },
+  th: {
+    background: "var(--tpp)",
+    color: "var(--b)",
+    fontWeight: 700,
+    fontSize: ".85rem",
+    textAlign: "left",
+    padding: "14px 16px",
+    borderBottom: "1.5px solid var(--borderl)",
+  },
+  td: {
+    padding: "12px 16px",
+    borderBottom: "1px solid var(--borderl)",
+    color: "var(--tm)",
+    verticalAlign: "top",
+  },
+  callout: {
+    background: "var(--tpp)",
+    borderLeft: "3px solid var(--t)",
+    padding: "16px 20px",
+    borderRadius: "0 10px 10px 0",
+    marginBottom: 24,
+    color: "var(--tm)",
+    fontSize: "1rem",
+    lineHeight: 1.7,
+  },
+  link: {
+    color: "var(--t)",
+    fontWeight: 600,
+    textDecoration: "underline",
+    textUnderlineOffset: 3,
+  },
+};

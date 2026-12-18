@@ -3,28 +3,23 @@ import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import BrowseFilters from '@/components/BrowseFilters';
-import { createServer } from '@/lib/supabase-server';
+import { getBrowseListings } from '@/lib/public-data';
+import { pageMeta, jsonLdScript, breadcrumbJsonLd, absoluteUrl } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'Browse Architects, Interior Designers & Home Plans',
+export const metadata = pageMeta({
+  title: 'Browse Architects, Interior Designers & Home Plans in India',
   description:
-    'Browse verified architects, interior designers, modular kitchen experts, and ready-to-build home plans across India on Homeizz.',
-  alternates: { canonical: '/browse' },
-  openGraph: {
-    title: 'Browse Architects, Interior Designers & Home Plans',
-    description:
-      'Compare portfolios, styles, budgets, and quotes from verified home design professionals across India.',
-  },
-};
+    'Browse verified architects, interior designers, modular kitchen experts and ready-to-build home plans across India. Compare portfolios and send free enquiries.',
+  path: '/browse',
+});
 
 function ListingCard({ listing }) {
   return (
     <Link href={`/listing/${listing.id}`} className="lcard">
       <div className="lcard-img">
         {listing.cover_image
-          ? <img src={listing.cover_image} alt={listing.title} />
+          ? <img src={listing.cover_image} width={600} height={440} loading="lazy" alt={`${listing.title}${listing.city ? ' in ' + listing.city : ''}`} />
           : <div className="lcard-ph"></div>
         }
       </div>
@@ -44,24 +39,34 @@ export default async function BrowsePage({ searchParams }) {
   let listings = [];
   let failed = false;
   try {
-    const sb = createServer();
-    let query = sb.from('listings').select('*').eq('status', 'live');
-    if (city)  query = query.ilike('city', city);
-    if (style) query = query.ilike('style', style);
-    if (type)  query = query.eq('listing_type', type);
-    if (q)     query = query.ilike('title', `%${q}%`);
-    query = query.order('created_at', { ascending: false });
-    const { data, error } = await query;
-    if (error) throw error;
-    listings = data || [];
+    listings = await getBrowseListings(city || '', style || '', type || '', q || '');
   } catch (e) {
     console.error('Browse error:', e);
     failed = true;
   }
 
+  const browseJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Browse', path: '/browse' }]),
+      {
+        '@type': 'ItemList',
+        name: 'Architects, interior designers and home plans on Homeizz',
+        numberOfItems: listings.length,
+        itemListElement: listings.slice(0, 30).map((listing, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: absoluteUrl(`/listing/${listing.id}`),
+          name: listing.title,
+        })),
+      },
+    ],
+  };
+
   return (
     <>
       <Nav />
+      <script {...jsonLdScript(browseJsonLd)} />
       <div className="browse-page">
         <div className="browse-hd">
           <div className="browse-hd-inner">

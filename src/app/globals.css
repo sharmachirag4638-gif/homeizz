@@ -139,7 +139,8 @@ a{text-decoration:none;color:inherit;}
 
 /* FOOTER */
 .footer{background:var(--b);padding:60px 44px 28px;}
-.footer-g{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:44px;max-width:1160px;margin:0 auto 44px;}
+.footer-g{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:32px;max-width:1160px;margin:0 auto 44px;}
+@media(max-width:1024px){.footer-g{grid-template-columns:1fr 1fr 1fr;}}
 .footer-logo{font-family:var(--fd);font-size:1.7rem;font-weight:700;color:var(--t);cursor:pointer;}
 .footer-logo span{color:var(--sandl);}
 .footer-brand p{font-size:.83rem;color:rgba(255,255,255,.38);line-height:1.7;margin-top:11px;max-width:230px;}

@@ -2,16 +2,31 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 import { POSTS } from '@/lib/blog';
+import { pageMeta, jsonLdScript, breadcrumbJsonLd, absoluteUrl } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Blog — Home Design Guides for India',
+export const metadata = pageMeta({
+  title: 'Home Design Blog — Costs, City Guides & Hiring Advice for India',
   description:
-    "Real guides on interior design costs, architects in your city, vastu, modern vs minimalist, and how to hire the right designer. Written for Indian homeowners.",
-  alternates: { canonical: '/blog' },
-  openGraph: {
-    title: 'Homeizz Blog — Home Design Guides for India',
-    description: 'Real, in-depth guides on home design, costs, and finding the right architect in India.',
-  },
+    'Guides on interior design costs, choosing architects and designers in your city, vastu, modern vs minimalist, and questions to ask before hiring. Written for Indian homeowners.',
+  path: '/blog',
+});
+
+const blogJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }]),
+    {
+      '@type': 'ItemList',
+      name: 'Homeizz home design guides',
+      numberOfItems: POSTS.length,
+      itemListElement: POSTS.map((post, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: absoluteUrl(`/blog/${post.slug}`),
+        name: post.title,
+      })),
+    },
+  ],
 };
 
 export default function BlogIndexPage() {
@@ -21,6 +36,7 @@ export default function BlogIndexPage() {
   return (
     <>
       <Nav />
+      <script {...jsonLdScript(blogJsonLd)} />
       <div style={{ minHeight: '100vh', background: 'var(--c)', paddingTop: 64 }}>
 
         {/* Header */}
@@ -44,7 +60,7 @@ export default function BlogIndexPage() {
             <Link href={`/blog/${featured.slug}`} className="premium-card" style={{ textDecoration: 'none', display: 'block', borderRadius: 20, overflow: 'hidden', background: '#fff', border: '1.5px solid var(--borderl)', boxShadow: 'var(--shm)' }}>
               <div className="h-grid-2" style={{ gap: 0, alignItems: 'stretch' }}>
                 <div style={{ minHeight: 320, position: 'relative', overflow: 'hidden' }}>
-                  <img src={featured.img} alt={featured.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={featured.img} width={800} height={640} fetchPriority="high" alt={featured.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div style={{ padding: '40px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14 }}>
@@ -70,7 +86,7 @@ export default function BlogIndexPage() {
             {rest.map(post => (
               <Link key={post.slug} href={`/blog/${post.slug}`} className="premium-card" style={{ textDecoration: 'none', display: 'block', background: '#fff', borderRadius: 16, overflow: 'hidden', border: '1.5px solid var(--borderl)', boxShadow: 'var(--sh)' }}>
                 <div style={{ height: 200, overflow: 'hidden' }}>
-                  <img src={post.img} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={post.img} width={600} height={400} loading="lazy" alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div style={{ padding: '20px 22px 22px' }}>
                   <div style={{ display: 'flex', gap: 8, marginBottom: 10, alignItems: 'center' }}>

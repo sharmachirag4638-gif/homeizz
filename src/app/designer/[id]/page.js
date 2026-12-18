@@ -1,23 +1,18 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { notFound } from "next/navigation";
-import { createServer } from "@/lib/supabase-server";
-import { absoluteUrl, truncateMeta } from "@/lib/seo";
+import { getPublicProfile, getOwnerListings } from "@/lib/public-data";
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
+import { absoluteUrl, truncateMeta, jsonLdScript, breadcrumbJsonLd, NOINDEX } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
-  const sb = createServer();
-  let { data } = await sb
-    .from("public_profiles")
-    .select("full_name,role,city,bio")
-    .eq("id", params.id)
-    .single();
-  if (!data)
-    ({ data } = await sb
-      .from("profiles")
-      .select("full_name,role,city,bio")
-      .eq("id", params.id)
-      .single());
-  if (!data) return { title: "Designer not found" };
+  const data = await getPublicProfile(params.id);
+  if (!data) return { title: "Designer not found", robots: NOINDEX };
   const role = data.role || "designer";
   const title = `${data.full_name}${data.city ? ` - ${role} in ${data.city}` : ""}`;
   const description = truncateMeta(
@@ -29,55 +24,46 @@ export async function generateMetadata({ params }) {
     description,
     alternates: { canonical: `/designer/${params.id}` },
     openGraph: {
+      type: "profile",
       title,
       description,
       url: absoluteUrl(`/designer/${params.id}`),
     },
+    twitter: { card: "summary", title, description },
   };
 }
 
 export default async function DesignerPage({ params }) {
-  const sb = createServer();
-  let { data: profile } = await sb
-    .from("public_profiles")
-    .select("id,full_name,role,city,bio,user_type,created_at,updated_at")
-    .eq("id", params.id)
-    .single();
-  if (!profile)
-    ({ data: profile } = await sb
-      .from("profiles")
-      .select("id,full_name,role,city,bio,user_type,created_at,updated_at")
-      .eq("id", params.id)
-      .single());
+  const profile = await getPublicProfile(params.id);
   if (!profile) notFound();
-  const { data: projects } = await sb
-    .from("listings")
-    .select("*")
-    .eq("owner_id", params.id)
-    .eq("status", "live");
+  const projects = await getOwnerListings(params.id);
 
   const personJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: profile.full_name,
-    url: absoluteUrl(`/designer/${params.id}`),
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: profile.city,
-      addressCountry: "IN",
-    },
-    description: profile.bio,
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        name: profile.full_name,
+        url: absoluteUrl(`/designer/${params.id}`),
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: profile.city,
+          addressCountry: "IN",
+        },
+        description: profile.bio || undefined,
+      },
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Browse", path: "/browse" },
+        { name: profile.full_name, path: `/designer/${params.id}` },
+      ]),
+    ],
   };
 
   return (
     <>
       <Nav />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <script {...jsonLdScript(personJsonLd)} />
       <div className="profile-pg">
         <div className="prof-cover">
           <div className="pc-in">

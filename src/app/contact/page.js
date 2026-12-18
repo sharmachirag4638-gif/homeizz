@@ -1,10 +1,12 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Contact | Homeizz',
-  description: 'Get in touch with the Homeizz team.',
-};
+export const metadata = pageMeta({
+  title: 'Contact Homeizz',
+  description: 'Contact the Homeizz team about finding architects and interior designers, listing your studio, billing or partnerships. Email hello@homeizz.in.',
+  path: '/contact',
+});
 
 const CHANNELS = [
   {

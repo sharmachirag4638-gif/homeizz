@@ -3,19 +3,29 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import SearchBar from '@/components/SearchBar';
 import ListingCard from '@/components/ListingCard';
-import { createServer } from '@/lib/supabase-server';
-import { SITE_URL, jsonLdScript } from '@/lib/seo';
+import { getFeaturedListings } from '@/lib/public-data';
+import { SITE_URL, jsonLdScript, OG_IMAGE } from '@/lib/seo';
 
 export const metadata = {
-  title: 'Homeizz - Architects & Interior Designers in India',
+  title: { absolute: 'Homeizz — Architects & Interior Designers in India' },
   description:
-    'Find verified architects, interior designers, modular kitchen experts, and ready-to-build home plans across India. Compare portfolios and request quotes.',
+    'Find verified architects and interior designers across India. Compare portfolios, send direct enquiries and get quotes — free for homeowners, no commission.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Homeizz - Architects & Interior Designers in India',
+    type: 'website',
+    siteName: 'Homeizz',
+    locale: 'en_IN',
+    title: 'Homeizz — Architects & Interior Designers in India',
     description:
-      'Discover verified architects, interior designers, modular kitchen experts, and home plans across India.',
+      'Compare verified architects and interior designers near you, see their work, and get quotes. Free for homeowners.',
     url: SITE_URL,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Modern Indian home design on Homeizz' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Homeizz — Architects & Interior Designers in India',
+    description: 'Verified architects and interior designers across India. Free for homeowners, no commission.',
+    images: [OG_IMAGE],
   },
 };
 
@@ -29,7 +39,7 @@ const CITIES = [
 ];
 
 const CATEGORIES = [
-  { name: 'Architecture', desc: 'Award-winning architects', href: '/browse?type=architecture', img: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80' },
+  { name: 'Architecture', desc: 'House plans, villas and renovations', href: '/browse?type=architecture', img: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80' },
   { name: 'Interior Design', desc: 'Transform your spaces', href: '/browse?type=interior', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80' },
   { name: 'Home Plans', desc: 'Ready-to-build designs', href: '/browse?type=plan', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80' },
 ];
@@ -44,13 +54,13 @@ const INSPIRATION = [
 ];
 
 const BLOGS = [
-  { title: 'Top 10 Interior Designers in Mumbai 2026', category: 'City Guide', time: '5 min read', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&q=80', href: '/blog/top-interior-designers-mumbai' },
+  { title: 'How to Choose an Interior Designer in Mumbai: A 2026 Guide', category: 'City Guide', time: '7 min read', img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&q=80', href: '/blog/top-interior-designers-mumbai' },
   { title: 'Modern vs Minimalist: Which Style is Right for You?', category: 'Design Guide', time: '7 min read', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80', href: '/blog/modern-vs-minimalist' },
   { title: 'How Much Does Interior Design Cost in India 2026?', category: 'Cost Guide', time: '8 min read', img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80', href: '/blog/interior-design-cost-india' },
 ];
 
 const STEPS = [
-  { n: '01', title: 'Browse & Discover', desc: 'Explore thousands of verified architects and designers across India.' },
+  { n: '01', title: 'Browse & Discover', desc: 'Explore verified architects and interior designers in your city and compare their portfolios.' },
   { n: '02', title: 'Connect & Compare', desc: 'Send enquiries to multiple professionals. Compare their portfolios and quotes.' },
   { n: '03', title: 'Build with Confidence', desc: 'Choose your designer and start your dream project.' },
 ];
@@ -63,6 +73,10 @@ const FAQS = [
   {
     q: 'Can I compare interior designer quotes?',
     a: 'Yes. Homeizz is built so homeowners can compare multiple designers, review portfolios, and request quotes before choosing a professional.',
+  },
+  {
+    q: 'Is Homeizz free for homeowners? Do you take a commission?',
+    a: 'Yes, browsing and enquiries are free for homeowners. Homeizz takes no commission on your project — professionals pay a flat listing plan, and enquiries go to them directly.',
   },
   {
     q: 'Is Homeizz available outside metro cities?',
@@ -92,22 +106,19 @@ const homeJsonLd = {
   ],
 };
 
-export const dynamic = 'force-dynamic';
+// ISR: homepage is static HTML, refreshed every 5 minutes (featured listings).
+export const revalidate = 300;
 
 export default async function HomePage() {
   let featured = [];
-  try {
-    const sb = createServer();
-    const { data } = await sb.from('listings').select('*').eq('status', 'live').order('created_at', { ascending: false }).limit(3);
-    featured = data || [];
-  } catch (e) { featured = []; }
+  try { featured = await getFeaturedListings(); } catch (e) { featured = []; }
   return (
     <>
       <Nav />
       <script {...jsonLdScript(homeJsonLd)} />
       <main>
         <section className="hhero">
-          <img className="hhero-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1800&q=90" alt="Modern luxury home exterior in India" />
+          <img className="hhero-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1800&q=90" width={1800} height={1200} fetchPriority="high" alt="Modern luxury home exterior in India" />
           <div className="hhero-scrim" />
           <div className="hhero-inner">
             <div className="hhero-eyebrow">Verified studios · No agents · No confusion</div>
@@ -134,7 +145,7 @@ export default async function HomePage() {
             <div className="cat-grid">
               {CATEGORIES.map((cat,i)=>(
                 <Link key={cat.name} href={cat.href} className={`premium-card reveal${i===0?' cat-lead':''}`} style={{textDecoration:'none',display:'block',borderRadius:14,overflow:'hidden',position:'relative'}}>
-                  <img src={cat.img} alt={cat.name} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+                  <img src={cat.img} width={800} height={600} loading="lazy" alt={`${cat.name} projects on Homeizz`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,.1) 60%)'}}/>
                   <div style={{position:'absolute',bottom:24,left:24,right:24}}>
                     <h3 style={{fontFamily:'var(--fd)',color:'#fff',fontSize:'1.5rem',marginBottom:4}}>{cat.name}</h3>
@@ -190,7 +201,7 @@ export default async function HomePage() {
             <div style={{columns:'3 300px',gap:16}}>
               {INSPIRATION.map((img,i)=>(
                 <div key={i} style={{breakInside:'avoid',marginBottom:16,borderRadius:14,overflow:'hidden'}}>
-                  <img src={img} alt={`Inspiration ${i+1}`} style={{width:'100%',display:'block'}} loading="lazy"/>
+                  <img src={img} width={600} height={450} alt={`Home interior design inspiration ${i+1}`} style={{width:'100%',display:'block'}} loading="lazy"/>
                 </div>
               ))}
             </div>
@@ -205,7 +216,7 @@ export default async function HomePage() {
             <div className="h-grid-3" style={{gap:16}}>
               {CITIES.map(city=>(
                 <Link key={city.name} href={`/interior-designer/${city.slug}/modular-kitchen`} className="premium-card reveal" style={{textDecoration:'none',display:'block',borderRadius:14,overflow:'hidden',position:'relative',height:200}}>
-                  <img src={city.img} alt={`Interior designers in ${city.name}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+                  <img src={city.img} width={800} height={500} loading="lazy" alt={`Interior designers in ${city.name}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 60%)'}}/>
                   <div style={{position:'absolute',bottom:16,left:20}}>
                     <div style={{fontFamily:'var(--fd)',color:'#fff',fontSize:'1.4rem',fontWeight:600}}>{city.name}</div>
@@ -231,7 +242,7 @@ export default async function HomePage() {
               {BLOGS.map((blog,i)=>(
                 <Link key={i} href={blog.href} className="premium-card reveal" style={{textDecoration:'none',display:'block',background:'#fff',borderRadius:14,overflow:'hidden',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                   <div style={{height:200,overflow:'hidden'}}>
-                    <img src={blog.img} alt={blog.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+                    <img src={blog.img} width={600} height={400} loading="lazy" alt={blog.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
                   </div>
                   <div style={{padding:'20px'}}>
                     <div style={{display:'flex',gap:8,marginBottom:12}}>
@@ -261,6 +272,7 @@ export default async function HomePage() {
               <div className="pro-point reveal"><div className="pro-dot">01</div><div><strong>No commission</strong><span>Keep everything you win on your projects.</span></div></div>
               <div className="pro-point reveal reveal-d1"><div className="pro-dot">02</div><div><strong>Direct enquiries</strong><span>Homeowners reach you directly. No middlemen.</span></div></div>
               <div className="pro-point reveal reveal-d2"><div className="pro-dot">03</div><div><strong>No agents, no lead resale</strong><span>Your enquiries are yours. We never resell them.</span></div></div>
+              <div className="pro-point reveal"><div className="pro-dot">04</div><div><strong>Free for 3 months</strong><span>First batch of studios lists free. Plans from ₹499/month after that — <Link href="/pricing" style={{color:'#fff',textDecoration:'underline'}}>see pricing</Link>.</span></div></div>
             </div>
           </div>
         </section>

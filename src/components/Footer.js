@@ -1,5 +1,16 @@
 import Link from 'next/link';
 
+const FOOTER_CITIES = [
+  { slug: 'delhi', name: 'Delhi' },
+  { slug: 'gurgaon', name: 'Gurgaon' },
+  { slug: 'noida', name: 'Noida' },
+  { slug: 'mumbai', name: 'Mumbai' },
+  { slug: 'bangalore', name: 'Bangalore' },
+  { slug: 'pune', name: 'Pune' },
+  { slug: 'hyderabad', name: 'Hyderabad' },
+  { slug: 'chennai', name: 'Chennai' },
+];
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -28,7 +39,22 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
+          <h4>Architects</h4>
+          {FOOTER_CITIES.map(c => (
+            <Link key={c.slug} href={`/architects/${c.slug}/modern`}>Architects in {c.name}</Link>
+          ))}
+        </div>
+
+        <div className="footer-col">
+          <h4>Interior Designers</h4>
+          {FOOTER_CITIES.map(c => (
+            <Link key={c.slug} href={`/interior-designer/${c.slug}/full-home`}>Interior designers in {c.name}</Link>
+          ))}
+        </div>
+
+        <div className="footer-col">
           <h4>For Professionals</h4>
+          <Link href="/get-listed">Get listed</Link>
           <Link href="/pro-signup">List your work</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/auth">Sign in</Link>

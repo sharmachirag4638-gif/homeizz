@@ -67,10 +67,11 @@ const linkStyle = { color: 'var(--t)', fontWeight: 600, textDecoration: 'underli
 export const meta = {
   slug: 'interior-design-cost-india',
   title: 'How Much Does Home Interior Design Cost in India 2026?',
-  excerpt: 'A complete breakdown of interior design costs across India in 2026 — by BHK, by city, by style. Real numbers, hidden costs, and how to save without cutting corners.',
+  excerpt: 'A complete breakdown of interior design costs across India in 2026 — by BHK, by city, by style. Indicative ranges, hidden costs, and how to save without cutting corners.',
   category: 'Cost Guide',
   time: '9 min read',
   publishedAt: '2026-04-29',
+  updatedAt: '2026-12-18',
   img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1600&q=80',
   keywords: [
     'interior design cost india',
@@ -107,14 +108,14 @@ export const meta = {
       a: 'No. Standard practice is 10% on signing, 30% on design approval, 30% at midway execution, 20% near completion, 10% on final handover. Avoid anyone asking for 50%+ upfront.',
     },
   ],
-  related: ['top-interior-designers-mumbai', 'modern-vs-minimalist', 'questions-ask-interior-designer'],
+  related: ['2bhk-3bhk-interior-cost-breakdown', 'interior-designer-cost-delhi-ncr', 'questions-ask-interior-designer'],
 };
 
 export default function CostGuideBody() {
   return (
     <article>
       <p style={pStyle}>
-        If you&apos;re planning to design or renovate your home in India and you&apos;re tired of vague quotes, this guide gives you the actual numbers — by apartment size, by city, and by style. We&apos;ll cover what&apos;s included, what&apos;s hidden, and how to save without cutting corners that you&apos;ll regret.
+        If you&apos;re planning to design or renovate your home in India and you&apos;re tired of vague quotes, this guide gives you indicative planning ranges — by apartment size, by city, and by style. We&apos;ll cover what&apos;s included, what&apos;s hidden, and how to save without cutting corners that you&apos;ll regret.
       </p>
 
       <h2 style={h2Style} id="quick-answer">The quick answer</h2>
@@ -345,7 +346,7 @@ export default function CostGuideBody() {
       <h2 style={h2Style}>How to actually find the right designer</h2>
       <p style={pStyle}>Here&apos;s what works:</p>
       <ol style={ulStyle}>
-        <li style={liStyle}><strong>Shortlist 3 designers</strong> who match your style, your city, and your budget tier.</li>
+        <li style={liStyle}><strong>Compare 3 designers</strong> who match your style, your city, and your budget tier.</li>
         <li style={liStyle}><strong>Ask for line-item quotes with GST</strong> — the only way to do apples-to-apples comparison.</li>
         <li style={liStyle}><strong>Check 2 client references in person</strong> — not just photos on Instagram.</li>
         <li style={liStyle}><strong>Verify their execution team.</strong> They should have actual carpenters, electricians, painters — not subcontractors of subcontractors.</li>

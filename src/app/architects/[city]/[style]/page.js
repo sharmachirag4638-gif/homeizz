@@ -2,10 +2,19 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import { createServer } from '@/lib/supabase-server';
+import { getCityListings } from '@/lib/public-data';
 import { CITIES, findCity } from '@/lib/cities';
 import { ARCHITECTURE_STYLES } from '@/lib/styles';
-import { SITE_URL, absoluteUrl, jsonLdScript, truncateMeta } from '@/lib/seo';
+import { SITE_URL, absoluteUrl, jsonLdScript, truncateMeta, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo';
+import CityGuideSections from '@/components/CityGuideSections';
+import { cityFaqs } from '@/lib/city-guide';
+
+// ISR: city landing pages are cached HTML, refreshed hourly.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 const CITY_IMAGES = {
   mumbai: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=1200&q=80',
@@ -76,16 +85,8 @@ export default async function ArchitectsPage({ params }) {
   const style = findArchitectureStyle(decodeURIComponent(params.style));
   if (!city || !style) notFound();
 
-  const sb = createServer();
-  const { data: listings } = await sb
-    .from('listings')
-    .select('*')
-    .eq('status', 'live')
-    .eq('city', city.name)
-    .eq('listing_type', 'architecture')
-    .ilike('style', style.slug)
-    .order('created_at', { ascending: false })
-    .limit(30);
+  let listings = [];
+  try { listings = await getCityListings(city.name, 'architecture', style.slug); } catch (e) { listings = []; }
 
   const canonical = `/architects/${city.slug}/${style.slug}`;
   const pageTitle = `${style.name} Architects in ${city.name}`;
@@ -107,14 +108,13 @@ export default async function ArchitectsPage({ params }) {
           areaServed: { '@type': 'City', name: city.name },
         },
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Architects', item: absoluteUrl('/browse?type=architecture') },
-          { '@type': 'ListItem', position: 3, name: city.name, item: absoluteUrl(canonical) },
-        ],
-      },
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Architects', path: '/browse?type=architecture' },
+        { name: city.name, path: canonical },
+        { name: style.name, path: canonical },
+      ]),
+      faqJsonLd(cityFaqs('architect', city, style)),
       {
         '@type': 'ItemList',
         name: pageTitle,
@@ -135,7 +135,7 @@ export default async function ArchitectsPage({ params }) {
       <script {...jsonLdScript(schema)} />
       <div style={{ background: 'var(--c)', minHeight: '100vh', paddingTop: 64 }}>
         <div style={{ height: 400, position: 'relative', overflow: 'hidden' }}>
-          <img src={cityImage(city.slug)} alt={`${city.name} architecture and home design`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src={cityImage(city.slug)} width={1200} height={630} fetchPriority="high" alt={`${city.name} architecture and home design`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom,rgba(0,0,0,.3),rgba(0,0,0,.72))' }} />
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '40px 44px' }}>
             <div style={{ maxWidth: 1100, margin: '0 auto', width: '100%' }}>
@@ -179,7 +179,7 @@ export default async function ArchitectsPage({ params }) {
                 <Link key={listing.id} href={`/listing/${listing.id}`} style={{ textDecoration: 'none', display: 'block', background: '#fff', borderRadius: 20, overflow: 'hidden', border: '1.5px solid var(--borderl)', boxShadow: 'var(--sh)' }}>
                   <div style={{ height: 220, background: 'linear-gradient(135deg,#F5DDD0,#FBF0E8)', position: 'relative', overflow: 'hidden' }}>
                     {listing.cover_image ? (
-                      <img src={listing.cover_image} alt={`${listing.title} architecture project in ${listing.city || city.name}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={listing.cover_image} width={600} height={440} loading="lazy" alt={`${listing.title} architecture project in ${listing.city || city.name}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
                       <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--tlt)' }}>Architecture project</div>
                     )}
@@ -198,22 +198,14 @@ export default async function ArchitectsPage({ params }) {
             </div>
           )}
 
-          <section style={{ background: '#fff', border: '1.5px solid var(--borderl)', borderRadius: 18, padding: '28px 30px', marginBottom: 40 }}>
-            <h2 style={{ fontFamily: 'var(--fd)', color: 'var(--b)', fontSize: '1.7rem', marginBottom: 12 }}>Hire the right architect in {city.name}</h2>
-            <p style={{ color: 'var(--tm)', fontSize: '.95rem', lineHeight: 1.8, marginBottom: 14 }}>
-              A strong {style.name.toLowerCase()} architect helps you plan structure, light, ventilation, materials, budget, and approvals before construction starts. Use this page to compare local portfolios and compare professionals who understand {city.name}'s climate, plot sizes, contractor ecosystem, and municipal approval flow.
-            </p>
-            <p style={{ color: 'var(--tm)', fontSize: '.95rem', lineHeight: 1.8, margin: 0 }}>
-              Before you hire, ask for recent drawings, a fee structure, site visit frequency, approval support, and examples of completed homes in or around {city.name}. Homeizz keeps these landing pages focused on local search intent so homeowners can move from discovery to quote comparison quickly.
-            </p>
-          </section>
+          <CityGuideSections kind="architect" city={city} style={style} />
 
           <section style={{ marginBottom: 44 }}>
             <h2 style={{ fontFamily: 'var(--fd)', color: 'var(--b)', marginBottom: 18 }}>Explore architects in other cities</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(200px,1fr))', gap: 12 }}>
               {CITIES.filter(option => option.slug !== city.slug).slice(0, 12).map(option => (
                 <Link key={option.slug} href={`/architects/${option.slug}/${style.slug}`} style={{ textDecoration: 'none', display: 'block', borderRadius: 14, overflow: 'hidden', position: 'relative', height: 120 }}>
-                  <img src={cityImage(option.slug)} alt={`${style.name} architects in ${option.name}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={cityImage(option.slug)} width={400} height={240} loading="lazy" alt={`${style.name} architects in ${option.name}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top,rgba(0,0,0,.7),transparent)' }} />
                   <div style={{ position: 'absolute', bottom: 12, left: 14, fontFamily: 'var(--fd)', color: '#fff', fontSize: '1.1rem', fontWeight: 600 }}>{option.name}</div>
                 </Link>
