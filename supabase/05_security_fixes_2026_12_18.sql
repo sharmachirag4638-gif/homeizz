@@ -79,6 +79,10 @@ CREATE POLICY "profiles_owner_delete" ON public.profiles
 -- RLS cannot restrict individual columns, so use a trigger.
 -- Service role (server code) and postgres (dashboard/SQL editor)
 -- bypass; anon/authenticated cannot change billing state.
+-- NOTE: this function is SECURITY DEFINER, so current_user inside it is
+-- always the function owner (postgres) — checking current_user would
+-- bypass the guard for everyone. auth.role() reflects the caller's JWT
+-- role and session_user the original login role; use those instead.
 CREATE OR REPLACE FUNCTION public.protect_profile_billing_columns()
   RETURNS trigger
   LANGUAGE plpgsql
@@ -86,7 +90,8 @@ CREATE OR REPLACE FUNCTION public.protect_profile_billing_columns()
   SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF current_user IN ('service_role', 'postgres', 'supabase_admin') THEN
+  IF coalesce(auth.role(), '') = 'service_role'
+     OR (auth.role() IS NULL AND session_user IN ('postgres', 'supabase_admin', 'supabase_auth_admin')) THEN
     RETURN NEW;
   END IF;
 

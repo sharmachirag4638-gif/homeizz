@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 async function getProfile(admin, userId) {
   const { data } = await admin
     .from('profiles')
-    .select('id, full_name, phone, user_type, plan, billing_interval, subscription_status, razorpay_subscription_id, razorpay_plan_id, subscription_cancel_at_cycle_end')
+    .select('id, full_name, phone, user_type, plan, billing_interval, subscription_status, razorpay_subscription_id, razorpay_plan_id, subscription_current_start, subscription_cancel_at_cycle_end')
     .eq('id', userId)
     .single();
   return data || null;
@@ -59,7 +59,7 @@ export async function POST(req) {
       }, { status: 409 });
     }
 
-    const currentPlanId = profile?.plan || 'growth';
+    const currentPlanId = profile?.plan || 'starter';
     const currentInterval = normalizeBillingInterval(profile?.billing_interval);
     if (currentPlanId === targetPlanId && currentInterval === targetInterval) {
       return NextResponse.json({
@@ -84,11 +84,17 @@ export async function POST(req) {
       },
     });
 
-    const appliesNow = scheduleChangeAt === 'now';
+    // Deferred autopay (mandate authorised, first charge still future):
+    // changing the Razorpay plan is fine, but locally the account stays
+    // on Starter with the target pending until that charge happens.
+    const charged = profile?.subscription_status === 'active'
+      || (profile?.subscription_current_start
+        && new Date(profile.subscription_current_start).getTime() <= Date.now());
+    const appliesNow = scheduleChangeAt === 'now' && charged;
     const patch = subscriptionPatchFromRazorpay(subscription, {
-      plan: appliesNow ? targetPlanId : currentPlanId,
+      plan: appliesNow ? targetPlanId : (charged ? currentPlanId : 'starter'),
       billing_interval: appliesNow ? targetInterval : currentInterval,
-      razorpay_plan_id: appliesNow ? razorpayPlanId : (profile.razorpay_plan_id || subscription.plan_id),
+      razorpay_plan_id: (scheduleChangeAt === 'now' || !charged) ? razorpayPlanId : (profile.razorpay_plan_id || subscription.plan_id),
       subscription_status: subscription.status || profile.subscription_status,
       subscription_cancel_at_cycle_end: false,
       subscription_cancelled_at: null,

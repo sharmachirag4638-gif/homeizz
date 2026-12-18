@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { CITIES as CITY_LIST } from '@/lib/cities';
 import { ARCHITECTURE_STYLES, INTERIOR_CATEGORIES } from '@/lib/styles';
-import { hasProAccess } from '@/lib/trial';
+import { hasProAccess, effectivePlanId } from '@/lib/trial';
+import { PLANS } from '@/lib/plans';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,9 @@ export default function AddListing() {
   const sb = createClient();
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [planLimit, setPlanLimit] = useState(null);
+  const [liveCount, setLiveCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [success, setSuccess] = useState(false);
@@ -76,27 +80,46 @@ export default function AddListing() {
   const [photoPreviews, setPhotoPreviews] = useState([]);
 
   useEffect(() => {
-    sb.auth.getUser().then(async ({ data }) => {
-      if (!data.user) { router.push('/auth'); return; }
-      if (data.user.user_metadata?.role !== 'professional') { router.push('/pro-signup?upgrade=1'); return; }
+    (async () => {
+      try {
+        const { data, error: authError } = await sb.auth.getUser();
+        if (authError) throw authError;
+        if (!data.user) { router.push('/auth'); return; }
+        if (data.user.user_metadata?.role !== 'professional') { router.push('/pro-signup?upgrade=1'); return; }
 
-      let { data: profile, error: profileError } = await sb
-        .from('profiles')
-        .select('subscription_status, razorpay_subscription_id, trial_ends_at, created_at')
-        .eq('id', data.user.id)
-        .single();
-      if (profileError) {
-        ({ data: profile } = await sb
+        let { data: profile, error: profileError } = await sb
           .from('profiles')
-          .select('subscription_status, razorpay_subscription_id, created_at')
+          .select('plan, subscription_status, razorpay_subscription_id, subscription_current_start, trial_ends_at, created_at')
           .eq('id', data.user.id)
-          .single());
-      }
-      if (!hasPaidAccess(profile, data.user)) { router.push('/pro-dashboard?billing=1'); return; }
+          .single();
+        if (profileError) {
+          ({ data: profile } = await sb
+            .from('profiles')
+            .select('plan, subscription_status, razorpay_subscription_id, created_at')
+            .eq('id', data.user.id)
+            .single());
+        }
+        if (!hasPaidAccess(profile, data.user)) { router.push('/pro-dashboard?billing=1'); return; }
 
-      setUser(data.user);
-    });
+        const limit = PLANS.find(p => p.id === effectivePlanId(profile))?.listings ?? 3;
+        setPlanLimit(limit);
+        const { count, error: countError } = await sb
+          .from('listings')
+          .select('id', { count: 'exact', head: true })
+          .eq('owner_id', data.user.id)
+          .eq('status', 'live');
+        if (!countError) setLiveCount(count || 0);
+
+        setUser(data.user);
+      } catch (e) {
+        setErr(e.message || 'Could not verify your account. Please refresh.');
+      } finally {
+        setAuthLoading(false);
+      }
+    })();
   }, []);
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [step]);
 
   const MAX_BYTES = 10 * 1024 * 1024;
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -156,6 +179,10 @@ export default function AddListing() {
   }
 
   async function submit() {
+    if (!user) return setErr('Please wait for your account to load, then try again.');
+    if (planLimit !== null && liveCount >= planLimit) {
+      return setErr(`You have reached your plan limit of ${planLimit} live listings. Upgrade your plan from the dashboard to add more.`);
+    }
     if (!coverImage) return setErr('Please upload a cover photo');
     setBusy(true); setErr('');
     try {
@@ -185,9 +212,10 @@ export default function AddListing() {
       const { error: insertErr } = await sb.from('listings').insert({
         owner_id: uid, title, description,
         listing_type: listingType, city,
-        bedrooms: bedrooms ? parseInt(bedrooms) : null,
-        sqft: sqft ? parseInt(sqft) : null,
-        price_paise: price ? Math.round(parseFloat(price)*100) : 0,
+        // 'Studio'/'Villa' have no BHK number -> null, never NaN.
+        bedrooms: (() => { const n = parseInt(bedrooms, 10); return Number.isFinite(n) ? n : null; })(),
+        sqft: (() => { const n = parseInt(sqft, 10); return Number.isFinite(n) && n > 0 ? n : null; })(),
+        price_paise: (() => { const n = parseFloat(price); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0; })(),
         price_unit: priceUnit,
         cover_image: coverUrl.publicUrl,
         photos: photoUrls,
@@ -214,12 +242,46 @@ export default function AddListing() {
     </div>
   );
 
+  if (authLoading) return (
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'var(--c)'}}>
+      <div style={{textAlign:'center'}}>
+        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.5rem',fontWeight:700,color:'#1A0E06',textDecoration:'none'}}>Home<span style={{color:'#C4622D'}}>izz</span></a>
+        <div style={{color:'var(--tlt)',fontSize:'.9rem',marginTop:8}}>Checking your account...</div>
+      </div>
+    </div>
+  );
+
+  if (!user) return (
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'var(--c)',padding:20}}>
+      <div style={{background:'#fff',borderRadius:16,padding:'32px',maxWidth:440,textAlign:'center',border:'1.5px solid var(--borderl)'}}>
+        <h1 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Please sign in</h1>
+        <p style={{color:'var(--tm)',fontSize:'.9rem',marginBottom:20}}>{err || 'You need a professional account to add a listing.'}</p>
+        <button onClick={()=>router.push('/auth')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer'}}>Sign in</button>
+      </div>
+    </div>
+  );
+
+  if (planLimit !== null && liveCount >= planLimit) return (
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'var(--c)',padding:20}}>
+      <div style={{background:'#fff',borderRadius:16,padding:'32px',maxWidth:460,textAlign:'center',border:'1.5px solid var(--borderl)'}}>
+        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'#1A0E06',textDecoration:'none',display:'inline-block',marginBottom:16}}>Home<span style={{color:'#C4622D'}}>izz</span></a>
+        <h1 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Listing limit reached</h1>
+        <p style={{color:'var(--tm)',fontSize:'.92rem',lineHeight:1.65,marginBottom:20}}>Your current plan allows {planLimit} live listings and you already have {liveCount}. Upgrade your plan to publish more, or delete an existing listing first.</p>
+        <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
+          <button onClick={()=>router.push('/pro-dashboard')} style={{padding:'12px 24px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer'}}>Go to dashboard</button>
+          <button onClick={()=>router.push('/pricing')} style={{padding:'12px 24px',background:'transparent',color:'var(--t)',border:'2px solid var(--t)',borderRadius:50,fontWeight:700,cursor:'pointer'}}>See plans</button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div style={{minHeight:'100vh',background:'#F5F0EB'}}>
       <div style={{background:'var(--b)',padding:'0 32px',height:64,display:'flex',alignItems:'center',justifyContent:'space-between',position:'fixed',top:0,left:0,right:0,zIndex:100}}>
         <div style={{display:'flex',alignItems:'center',gap:16}}>
           <button onClick={()=>router.push('/pro-dashboard')} style={{background:'rgba(255,255,255,.1)',border:'none',color:'rgba(255,255,255,.7)',padding:'8px 14px',borderRadius:8,cursor:'pointer',fontSize:'.82rem'}}>← Back</button>
-          <div style={{fontFamily:'var(--fd)',color:'#fff',fontSize:'1.1rem',fontWeight:600}}>Add New Listing</div>
+          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.3rem',fontWeight:700,color:'#FAF6F0',textDecoration:'none'}}>Home<span style={{color:'#E8845A'}}>izz</span></a>
+          <div style={{fontFamily:'var(--fd)',color:'rgba(255,255,255,.75)',fontSize:'1.05rem',fontWeight:600}}>Add New Listing</div>
         </div>
         <div style={{display:'flex',gap:8}}>
           {[1,2,3,4].map(s=>(

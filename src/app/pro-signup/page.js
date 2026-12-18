@@ -159,7 +159,6 @@ function ProSignupForm(){
   const [confirmPassword,setConfirmPassword] = useState('');
   const [profileType,setProfileType] = useState('');
   const [name,setName] = useState('');
-  const [pan,setPan] = useState('');
   const [companyName,setCompanyName] = useState('');
   const [gst,setGst] = useState('');
   const [contactPerson,setContactPerson] = useState('');
@@ -201,6 +200,8 @@ function ProSignupForm(){
     });
   },[]);
 
+  useEffect(()=>{ window.scrollTo({top:0}); },[step]);
+
   function toggleOtherCity(city){setOtherCities(prev=>prev.includes(city)?prev.filter(c=>c!==city):[...prev,city]);}
   function toggleSpeciality(s){setSpecialities(prev=>prev.includes(s)?prev.filter(x=>x!==s):[...prev,s]);}
   function toggleStyle(s){setStyles(prev=>prev.includes(s)?prev.filter(x=>x!==s):[...prev,s]);}
@@ -210,6 +211,10 @@ function ProSignupForm(){
     setErr('');
     if(step===1){
       if(!email||!phone||(!existingUser&&(!password||!confirmPassword))) return setErr('Please fill all fields');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setErr('Please enter a valid email address');
+      const phoneDigits = phone.replace(/\D/g,'');
+      const phoneTen = phoneDigits.length>10 ? phoneDigits.slice(-10) : phoneDigits;
+      if(!/^[6-9]\d{9}$/.test(phoneTen)) return setErr('Please enter a valid 10-digit mobile number');
       if(!existingUser&&password!==confirmPassword) return setErr('Passwords do not match');
       if(!existingUser&&password.length<8) return setErr('Password must be at least 8 characters');
     }
@@ -232,10 +237,10 @@ function ProSignupForm(){
     const allSpecialities = otherStyle.trim() ? [...specialities, otherStyle.trim()] : specialities;
     const allStyles = styles;
     const allProjectTypes = otherProjectType.trim() ? [...projectTypes, otherProjectType.trim()] : projectTypes;
+    const cleanPhone = phone.replace(/\D/g,'').slice(-10);
     const professionalData = {
-      full_name:displayName, phone, role:'professional',
+      full_name:displayName, phone:cleanPhone, role:'professional',
       profile_type:profileType,
-      pan:profileType==='individual'?pan:null,
       company_name:profileType==='firm'?companyName:null,
       gst:profileType==='firm'?gst:null,
       contact_person:profileType==='firm'?contactPerson:null,
@@ -247,7 +252,7 @@ function ProSignupForm(){
       specialities:allSpecialities, styles:allStyles, project_types:allProjectTypes,
       bio, instagram, website,
       google_business:googleBusiness,
-      plan:selectedPlan, intended_plan:selectedPlan, trial_plan:'starter', billing,
+      plan:'starter', intended_plan:selectedPlan, trial_plan:'starter', billing,
       billing_interval:billing,
     };
 
@@ -258,7 +263,7 @@ function ProSignupForm(){
       const { error:profileError } = await sb.from('profiles').upsert({
         id: existingUser.id,
         full_name: displayName,
-        phone,
+        phone: cleanPhone,
         user_type: 'professional',
       }, { onConflict: 'id' });
       if(profileError) throw profileError;
@@ -268,14 +273,14 @@ function ProSignupForm(){
     }
 
     const {data, error} = await sb.auth.signUp({
-      email, password,
+      email: email.trim().toLowerCase(), password,
       options:{data:professionalData},
     });
     if(error) throw error;
     if(data?.user?.identities?.length === 0){
       throw new Error('An account with this email already exists. Please sign in instead.');
     }
-    router.push(`/verify?email=${encodeURIComponent(email)}&role=professional`);
+    router.push(`/verify?email=${encodeURIComponent(email.trim().toLowerCase())}&role=professional`);
   }
 
   async function submit(){

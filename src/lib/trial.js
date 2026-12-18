@@ -36,6 +36,25 @@ export function trialState(profile, user) {
   };
 }
 
+// A charge has actually happened for this profile's subscription.
+// 'authenticated' alone only means the autopay mandate was authorised —
+// with a deferred start_at the first charge is still in the future.
+export function hasChargedSubscription(profile) {
+  const status = String(profile?.subscription_status || "").trim().toLowerCase();
+  if (status === "active") return true;
+  const start = profile?.subscription_current_start;
+  if (!start) return false;
+  const d = new Date(start);
+  return !Number.isNaN(d.getTime()) && d.getTime() <= Date.now();
+}
+
+// Plan whose limits apply right now. Trial and deferred autopay are
+// always Starter, even if a legacy row / signup metadata says otherwise.
+export function effectivePlanId(profile) {
+  if (!hasChargedSubscription(profile)) return "starter";
+  return ["starter", "growth", "pro"].includes(profile?.plan) ? profile.plan : "starter";
+}
+
 export function hasLiveSubscription(profile) {
   const id = String(profile?.razorpay_subscription_id || "").trim();
   const status = String(profile?.subscription_status || "").trim().toLowerCase();

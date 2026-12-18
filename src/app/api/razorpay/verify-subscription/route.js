@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { createServer, createAdmin } from '@/lib/supabase-server';
 import {
   ensureRazorpayKeys,
+  isSubscriptionCharged,
   razorpayRequest,
   subscriptionPatchFromRazorpay,
   updateBillingMetadata,
@@ -47,7 +48,7 @@ export async function POST(req) {
     const admin = createAdmin();
     const { data: profile } = await admin
       .from('profiles')
-      .select('id, plan, billing_interval, razorpay_subscription_id')
+      .select('id, plan, billing_interval, subscription_status, razorpay_subscription_id, subscription_pending_plan, subscription_pending_interval')
       .eq('razorpay_subscription_id', razorpay_subscription_id)
       .single();
 
@@ -60,11 +61,14 @@ export async function POST(req) {
     }
 
     const subscription = await razorpayRequest(`/subscriptions/${razorpay_subscription_id}`);
+    // Checkout verification for deferred autopay only proves the mandate
+    // was authorised — no charge yet, so Starter + pending stay as they are.
+    const charged = isSubscriptionCharged(subscription);
     const patch = subscriptionPatchFromRazorpay(subscription, {
       subscription_cancel_at_cycle_end: false,
       subscription_cancelled_at: null,
-      subscription_pending_plan: null,
-      subscription_pending_interval: null,
+      subscription_pending_plan: charged ? null : (profile.subscription_pending_plan || null),
+      subscription_pending_interval: charged ? null : (profile.subscription_pending_interval || null),
       subscription_last_payment_id: razorpay_payment_id,
       subscription_last_event: 'subscription.checkout_verified',
     });
@@ -75,8 +79,8 @@ export async function POST(req) {
 
     return NextResponse.json({
       ok: true,
-      planId: patch.plan,
-      billingInterval: patch.billing_interval,
+      planId: patch.plan || profile.plan || 'starter',
+      billingInterval: patch.billing_interval || profile.billing_interval,
       subscriptionStatus: patch.subscription_status,
       currentEnd: patch.subscription_current_end,
     });

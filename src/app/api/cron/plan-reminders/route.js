@@ -16,12 +16,17 @@ export const maxDuration = 60;
 // column the dated reminders still only fire on their exact day, and the
 // grace reminders are intentionally daily.
 export async function GET(request) {
+  // Fail closed: without CRON_SECRET this endpoint (which hides/restores
+  // listings and sends email) must not be callable by anyone. Set
+  // CRON_SECRET in Vercel env; Vercel Cron sends it as a Bearer token.
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = request.headers.get('authorization') || '';
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
-    }
+  if (!secret) {
+    logError('plan-reminders: CRON_SECRET is not set; refusing to run', new Error('CRON_SECRET missing'));
+    return NextResponse.json({ ok: false, error: 'cron not configured' }, { status: 503 });
+  }
+  const auth = request.headers.get('authorization') || '';
+  if (auth !== `Bearer ${secret}`) {
+    return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
 
   const sb = createAdmin();
@@ -52,21 +57,43 @@ export async function GET(request) {
       const state = accessState(profile, { created_at: profile.created_at });
 
       if (state.phase === 'expired') {
-        const { data: hiddenRows } = await sb
+        // Tag why we hid them so renewal only restores expiry hides,
+        // never a moderation/manual hide. hidden_reason arrives with
+        // supabase/09; until then fall back to hiding without the tag.
+        let hideRes = await sb
           .from('listings')
-          .update({ status: 'hidden' })
+          .update({ status: 'hidden', hidden_reason: 'expiry' })
           .eq('owner_id', profile.id)
           .eq('status', 'live')
           .select('id');
-        summary.hidden += hiddenRows?.length || 0;
+        if (hideRes.error && /hidden_reason/.test(hideRes.error.message || '')) {
+          hideRes = await sb
+            .from('listings')
+            .update({ status: 'hidden' })
+            .eq('owner_id', profile.id)
+            .eq('status', 'live')
+            .select('id');
+        }
+        if (hideRes.error) throw hideRes.error;
+        summary.hidden += hideRes.data?.length || 0;
       } else {
-        const { data: restoredRows } = await sb
+        // Only restore listings this cron hid for expiry. Unknown-reason
+        // hides are left alone (safe fallback; supabase/09 backfills
+        // pre-existing cron hides to 'expiry').
+        const restoreRes = await sb
           .from('listings')
-          .update({ status: 'live' })
+          .update({ status: 'live', hidden_reason: null })
           .eq('owner_id', profile.id)
           .eq('status', 'hidden')
+          .eq('hidden_reason', 'expiry')
           .select('id');
-        summary.restored += restoredRows?.length || 0;
+        if (restoreRes.error && /hidden_reason/.test(restoreRes.error.message || '')) {
+          summary.errors.push(`${profile.id}: restore skipped, run supabase/09 (hidden_reason missing)`);
+        } else if (restoreRes.error) {
+          throw restoreRes.error;
+        } else {
+          summary.restored += restoreRes.data?.length || 0;
+        }
       }
 
       if (!state.reminder) continue;

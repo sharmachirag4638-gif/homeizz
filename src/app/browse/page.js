@@ -32,14 +32,23 @@ function ListingCard({ listing }) {
   );
 }
 
+// Data layer caches for 120s (lib/public-data); normalising params below
+// keeps cache keys bounded so random query strings can't bust the cache.
+export const revalidate = 120;
+
 export default async function BrowsePage({ searchParams }) {
-  const { city, style, type, q } = searchParams;
+  const norm = (v, max) => String(v || '').trim().toLowerCase().slice(0, max);
+  const city = norm(searchParams.city, 40);
+  const style = norm(searchParams.style, 40);
+  const type = ['interior', 'architecture', 'plan'].includes(norm(searchParams.type, 20))
+    ? norm(searchParams.type, 20) : '';
+  const q = norm(searchParams.q, 60);
   const filtered = Boolean(city || style || type || q);
 
   let listings = [];
   let failed = false;
   try {
-    listings = await getBrowseListings(city || '', style || '', type || '', q || '');
+    listings = await getBrowseListings(city, style, type, q);
   } catch (e) {
     console.error('Browse error:', e);
     failed = true;

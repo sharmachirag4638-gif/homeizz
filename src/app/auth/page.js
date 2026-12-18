@@ -54,7 +54,7 @@ function AuthForm() {
   }
 
   async function forgotPassword() {
-    if (!email) { setErr("Enter your email above first, then tap Forgot password."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErr("Enter a valid email above first, then tap Forgot password."); return; }
     setBusy(true); setErr(""); setSuccess("");
     const { error } = await sb.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/reset-password`,
@@ -66,22 +66,31 @@ function AuthForm() {
 
   async function submit(e) {
     e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) { setErr("Please enter a valid email address."); return; }
+    if (mode === "signup") {
+      const digits = phone.replace(/\D/g, "");
+      const ten = digits.length > 10 ? digits.slice(-10) : digits;
+      if (!/^[6-9]\d{9}$/.test(ten)) { setErr("Please enter a valid 10-digit mobile number."); return; }
+      if (fullName.trim().length < 2) { setErr("Please enter your full name."); return; }
+    }
     setBusy(true);
     setErr("");
     setSuccess("");
     try {
       if (mode === "signup") {
+        const digits = phone.replace(/\D/g, "");
         const { error } = await sb.auth.signUp({
-          email,
+          email: cleanEmail,
           password,
-          options: { data: { full_name: fullName, phone, role: "homeowner" } },
+          options: { data: { full_name: fullName.trim(), phone: digits.slice(-10), role: "homeowner" } },
         });
         if (error) throw error;
         // Redirect to verify page with email
-        router.push(`/verify?email=${encodeURIComponent(email)}`);
+        router.push(`/verify?email=${encodeURIComponent(cleanEmail)}`);
       } else {
         const { data, error } = await sb.auth.signInWithPassword({
-          email,
+          email: cleanEmail,
           password,
         });
         if (error) throw error;
@@ -120,6 +129,7 @@ function AuthForm() {
     <div style={{ display: "flex", minHeight: "100vh" }}>
       {/* Left — Form */}
       <div
+        className="auth-form-col"
         style={{
           flex: "1 1 480px", maxWidth: "100%",
           display: "flex",
@@ -137,14 +147,14 @@ function AuthForm() {
             fontFamily: "var(--fd)",
             fontSize: "1.6rem",
             fontWeight: 700,
-            color: "var(--t)",
+            color: "#1A0E06",
             cursor: "pointer",
             marginBottom: 40,
             display: "inline-block",
             textDecoration: "none",
           }}
         >
-          Home<span style={{ color: "var(--b)" }}>izz</span>
+          Home<span style={{ color: "#C4622D" }}>izz</span>
         </a>
         <h1
           style={{
@@ -411,8 +421,8 @@ function AuthForm() {
         </div>
       </div>
 
-      {/* Right — Image */}
-      <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+      {/* Right — Image (hidden on mobile, see globals.css) */}
+      <div className="auth-side" style={{ flex: 1, position: "relative", overflow: "hidden" }}>
         <img
           src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=75&auto=format&fit=crop"
           alt="Beautiful interior"

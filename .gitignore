@@ -3,7 +3,8 @@ node_modules/
 out/
 build/
 .env
-.env.local
+.env.*
+!.env.example
 .env*.local
 .DS_Store
 *.log

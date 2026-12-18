@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { waitUntil } from "@vercel/functions";
 import { createAdmin } from "@/lib/supabase-server";
 import { escapeHTML } from "@/lib/utils";
 
@@ -165,8 +166,10 @@ export async function POST(request) {
         ["Source", row.source],
       ].filter(([, v]) => v);
 
-      try {
-        await resend.emails.send({
+      // Notify in the background: the lead is saved, so the response
+      // should not wait on Resend. waitUntil keeps the function alive
+      // until the email finishes on Vercel.
+      const sendPromise = resend.emails.send({
           from: "Homeizz <notifications@homeizz.in>",
           to,
           subject: isPro
@@ -181,10 +184,10 @@ export async function POST(request) {
  </div>
  <p style="color:#8C6444;font-size:13px;margin:16px 0 0;">Call within 24 hours. A lead you ring the same day converts several times better than one you ring on day three.</p>
 </div>`,
-        });
-      } catch (mailErr) {
+      }).catch((mailErr) => {
         console.error("[lead] notify email failed:", mailErr?.message);
-      }
+      });
+      try { waitUntil(sendPromise); } catch { /* local dev: fire and forget */ }
     }
 
     return Response.json({ ok: true });

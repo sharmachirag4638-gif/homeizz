@@ -100,8 +100,8 @@ function VerifyForm() {
   return (
     <div style={{minHeight:'100vh',background:'var(--c)',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}>
       <div style={{width:'100%',maxWidth:440,textAlign:'center'}}>
-        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'var(--t)',cursor:'pointer',marginBottom:40,display:'inline-block',textDecoration:'none'}}>
-          Home<span style={{color:'var(--b)'}}>izz</span>
+        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'#1A0E06',cursor:'pointer',marginBottom:40,display:'inline-block',textDecoration:'none'}}>
+          Home<span style={{color:'#C4622D'}}>izz</span>
         </a>
         <div style={{background:'#fff',borderRadius:24,padding:'40px 24px',border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
           <div aria-hidden="true" style={{width:72,height:72,background:'var(--t)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px',boxShadow:'0 8px 24px rgba(196,98,45,.35)'}}>
@@ -131,7 +131,7 @@ function VerifyForm() {
           </button>
 
           <p style={{fontSize:'.8rem',color:'var(--tlt)'}}>
-            Didn't receive the code?{' '}
+            Didn&apos;t receive the code?{' '}
             {cooldown > 0
               ?<span style={{color:'var(--sage)',fontWeight:600}}>Code sent — resend available in {cooldown}s</span>
               :<button type="button" onClick={resend} disabled={resendBusy} style={{background:'none',border:'none',color:'var(--t)',fontWeight:600,cursor:resendBusy?'wait':'pointer',fontSize:'.8rem',padding:0}}>{resendBusy?'Sending...':resent?'Resend again':'Resend'}</button>

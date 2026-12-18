@@ -13,8 +13,8 @@ export default function NotFound() {
       <Nav />
       <div style={{ minHeight: "100vh", background: "var(--c)", paddingTop: 64, display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 24px 64px" }}>
         <div style={{ textAlign: "center", maxWidth: 520 }}>
-          <a href="/" aria-label="Homeizz home" style={{ fontFamily: "var(--fd)", fontSize: "1.4rem", fontWeight: 700, color: "var(--t)", marginBottom: 20, display: "inline-block", textDecoration: "none" }}>
-            Home<span style={{ color: "var(--b)" }}>izz</span>
+          <a href="/" aria-label="Homeizz home" style={{ fontFamily: "var(--fd)", fontSize: "1.4rem", fontWeight: 700, color: "#1A0E06", marginBottom: 20, display: "inline-block", textDecoration: "none" }}>
+            Home<span style={{ color: "#C4622D" }}>izz</span>
           </a>
           <h1 style={{ fontFamily: "var(--fd)", color: "var(--b)", fontSize: "clamp(2rem,5vw,3rem)", marginBottom: 12 }}>
             This page could not be found

@@ -87,7 +87,7 @@ export default function ArchitectVsDesignerBody() {
         <li style={S.li}><strong>Building a house on a plot:</strong> architect first. Bring an interior designer in once the shell and layout are settled — or hire a firm that does both.</li>
         <li style={S.li}><strong>New flat interiors:</strong> interior designer. Kitchen, wardrobes, ceiling, lighting and furniture are their home ground.</li>
         <li style={S.li}><strong>Renovating an old house:</strong> architect for structural assessment and any additions; interior designer for the fit-out. Often both, sequenced.</li>
-        <li style={S.li}><strong>Moving walls in a flat:</strong> check society rules first, and get structural advice — some walls are load-bearing. This is where an architect or structural engineer should review the designer's plan.</li>
+        <li style={S.li}><strong>Moving walls in a flat:</strong> check society rules first, and get structural advice — some walls are load-bearing. This is where an architect or structural engineer should review the designer&apos;s plan.</li>
         <li style={S.li}><strong>Only furniture and styling:</strong> an interior designer or decorator on a design-only basis may be enough.</li>
       </ul>
 
