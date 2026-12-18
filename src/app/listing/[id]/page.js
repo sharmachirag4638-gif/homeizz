@@ -3,11 +3,10 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { getListing, getPublicProfile } from "@/lib/public-data";
 
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  return [];
-}
+// No ISR here: with revalidate + generateStaticParams, Next served the
+// not-found UI with HTTP 200 (soft-404) for invalid ids. Data is still
+// cached via unstable_cache in lib/public-data, so rendering stays fast
+// and invalid ids return a real 404.
 import ListingDetailClient from "./ListingDetailClient";
 import { absoluteUrl, truncateMeta, jsonLdScript, breadcrumbJsonLd, NOINDEX } from "@/lib/seo";
 
