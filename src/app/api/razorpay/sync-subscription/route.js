@@ -25,12 +25,18 @@ export async function POST() {
       .eq('id', user.id)
       .single();
 
-    const subscriptionId = profile?.razorpay_subscription_id || user.user_metadata?.razorpay_subscription_id;
+    // Only the server-written profile row is trusted — user_metadata is
+    // client-editable and must never point sync at someone else's subscription.
+    const subscriptionId = profile?.razorpay_subscription_id;
     if (!subscriptionId) {
       return NextResponse.json({ ok: false, error: 'No Razorpay subscription is saved for this account' }, { status: 404 });
     }
 
     const subscription = await razorpayRequest(`/subscriptions/${subscriptionId}`);
+    const noteUserId = subscription?.notes?.homeizz_user_id;
+    if (noteUserId && noteUserId !== user.id) {
+      return NextResponse.json({ ok: false, error: 'subscription does not belong to this account' }, { status: 403 });
+    }
     const patch = subscriptionPatchFromRazorpay(subscription, {
       subscription_last_event: 'subscription.manual_sync',
     });

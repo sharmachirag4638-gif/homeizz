@@ -10,7 +10,7 @@ export const meta = {
   time: "7 min read",
   publishedAt: "2026-04-29",
   updatedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "interior designers in mumbai",
     "how to choose interior designer mumbai",

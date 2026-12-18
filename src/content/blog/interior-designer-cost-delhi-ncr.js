@@ -9,7 +9,7 @@ export const meta = {
   category: "Cost Guide",
   time: "7 min read",
   publishedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "interior designer cost delhi",
     "interior design cost gurgaon",

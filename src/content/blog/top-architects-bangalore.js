@@ -10,7 +10,7 @@ export const meta = {
   time: "7 min read",
   publishedAt: "2026-04-29",
   updatedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "architects in bangalore",
     "how to choose architect bangalore",

@@ -26,7 +26,7 @@ function ListingCard({ listing }) {
       <div className="lcard-body">
         <div className="lcard-city">{listing.city}</div>
         <div className="lcard-title">{listing.title}</div>
-        <div className="lcard-price">{listing.min_budget || 'Price on request'}</div>
+        <div className="lcard-price">{listing.price_paise ? `₹${Math.round(listing.price_paise / 100).toLocaleString('en-IN')}${listing.price_unit ? ' ' + listing.price_unit : ''}` : 'Price on request'}</div>
       </div>
     </Link>
   );

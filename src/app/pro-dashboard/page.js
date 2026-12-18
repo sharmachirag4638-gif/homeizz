@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { PLANS } from '@/lib/plans';
+import { trialState, hasLiveSubscription } from '@/lib/trial';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +21,19 @@ const planDetails = Object.fromEntries(PLANS.map(plan => [
     name: plan.name,
     listings: plan.listings,
     color: plan.color,
-    price: `Rs ${plan.monthly.toLocaleString('en-IN')}/mo`,
+    price: `₹${plan.monthly.toLocaleString('en-IN')}/mo`,
   },
 ]));
 
-const SUBSCRIPTION_PROFILE_FIELDS = 'id, full_name, phone, user_type, plan, billing_interval, subscription_status, razorpay_subscription_id, razorpay_plan_id, subscription_current_start, subscription_current_end, subscription_cancel_at_cycle_end, subscription_cancelled_at, subscription_pending_plan, subscription_pending_interval';
+const SUBSCRIPTION_PROFILE_FIELDS = 'id, full_name, phone, user_type, plan, billing_interval, subscription_status, razorpay_subscription_id, razorpay_plan_id, subscription_current_start, subscription_current_end, subscription_cancel_at_cycle_end, subscription_cancelled_at, subscription_pending_plan, subscription_pending_interval, trial_started_at, trial_ends_at, created_at';
+const SUBSCRIPTION_PROFILE_FIELDS_FALLBACK = 'id, full_name, phone, user_type, plan, billing_interval, subscription_status, razorpay_subscription_id, razorpay_plan_id, subscription_current_start, subscription_current_end, subscription_cancel_at_cycle_end, subscription_cancelled_at, subscription_pending_plan, subscription_pending_interval, created_at';
+
+async function fetchProfile(sb, userId) {
+  const res = await sb.from('profiles').select(SUBSCRIPTION_PROFILE_FIELDS).eq('id', userId).single();
+  if (!res.error) return res;
+  // trial columns may not exist until migration 06 runs
+  return sb.from('profiles').select(SUBSCRIPTION_PROFILE_FIELDS_FALLBACK).eq('id', userId).single();
+}
 const LIVE_SUBSCRIPTION_STATUSES = ['authenticated', 'active'];
 
 function normalizeBillingInterval(interval) {
@@ -69,25 +78,21 @@ export default function ProDashboard(){
       const [listingsRes, enquiriesRes, profileRes] = await Promise.all([
         sb.from('listings').select('*').eq('owner_id',data.user.id).order('created_at',{ascending:false}),
         sb.from('enquiries').select('*').eq('professional_id',data.user.id).order('created_at',{ascending:false}),
-        sb.from('profiles').select(SUBSCRIPTION_PROFILE_FIELDS).eq('id',data.user.id).single(),
+        fetchProfile(sb, data.user.id),
       ]);
       setListings(listingsRes.data||[]);
       setEnquiries(enquiriesRes.data||[]);
       let nextProfile = profileRes.data||null;
       const metadata = data.user.user_metadata || {};
-      const currentSubscriptionId = nextProfile?.razorpay_subscription_id || metadata.razorpay_subscription_id;
-      const currentStatus = nextProfile?.subscription_status || metadata.subscription_status;
+      const currentSubscriptionId = nextProfile?.razorpay_subscription_id;
+      const currentStatus = nextProfile?.subscription_status;
       if(currentSubscriptionId && !hasLiveBilling(currentSubscriptionId, currentStatus)){
         const syncRes = await fetch('/api/razorpay/sync-subscription', {method:'POST'});
         const syncPayload = await syncRes.json().catch(()=>({}));
         if(syncRes.ok && syncPayload.profile) nextProfile = syncPayload.profile;
       }
       setProfile(nextProfile);
-      setBillingInterval(normalizeBillingInterval(
-        nextProfile?.billing_interval ||
-        metadata.billing_interval ||
-        metadata.billing
-      ));
+      setBillingInterval(normalizeBillingInterval(nextProfile?.billing_interval));
       setLoading(false);
     });
   },[]);
@@ -124,7 +129,7 @@ export default function ProDashboard(){
     if(userData?.user) setUser(userData.user);
     const userId = userData?.user?.id || user?.id;
     if(!userId) return;
-    const {data:profileData} = await sb.from('profiles').select(SUBSCRIPTION_PROFILE_FIELDS).eq('id',userId).single();
+    const {data:profileData} = await fetchProfile(sb, userId);
     if(profileData){
       setProfile(profileData);
       setBillingInterval(normalizeBillingInterval(profileData.billing_interval));
@@ -141,8 +146,8 @@ export default function ProDashboard(){
 
     try{
       const metadata = user?.user_metadata||{};
-      const subscriptionId = profile?.razorpay_subscription_id || metadata.razorpay_subscription_id;
-      const status = profile?.subscription_status || metadata.subscription_status;
+      const subscriptionId = profile?.razorpay_subscription_id;
+      const status = profile?.subscription_status;
       const canChangeExisting = hasLiveBilling(subscriptionId, status);
       const endpoint = canChangeExisting ? '/api/razorpay/change-subscription' : '/api/razorpay/create-subscription';
 
@@ -267,6 +272,11 @@ export default function ProDashboard(){
   const meta = user?.user_metadata||{};
   const profileMeta = Object.fromEntries(Object.entries(profile||{}).filter(([,value])=>value!==null&&value!==undefined));
   const account = {...meta,...profileMeta};
+  // Billing state comes only from the server-written profile row.
+  account.plan = profile?.plan || 'growth';
+  account.billing_interval = profile?.billing_interval || 'monthly';
+  account.subscription_status = profile?.subscription_status || 'inactive';
+  account.razorpay_subscription_id = profile?.razorpay_subscription_id || '';
   const displayName = account.full_name||'Professional';
   const initials = displayName.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
   const plan = account.plan||'growth';
@@ -277,12 +287,14 @@ export default function ProDashboard(){
   const cancelAtCycleEnd = !!account.subscription_cancel_at_cycle_end;
   const pendingPlan = account.subscription_pending_plan;
   const pendingInterval = normalizeBillingInterval(account.subscription_pending_interval);
-  const hasPaidAccess = hasLiveBilling(currentSubscriptionId, subscriptionStatus);
+  const hasPaidAccess = hasLiveSubscription(profile);
+  const trial = trialState(profile, user);
+  const hasAccess = hasPaidAccess || trial.active;
   const hasBillingSubscription = hasPaidAccess;
   const pendingPlanDetails = pendingPlan ? planDetails[pendingPlan] : null;
   const newEnquiries = enquiries.filter(e=>e.status==='new').length;
 
-  if(!hasPaidAccess) return(
+  if(!hasAccess) return(
     <div style={{minHeight:'100vh',background:'#F5F0EB',padding:'40px 20px'}}>
       <div style={{maxWidth:980,margin:'0 auto'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,marginBottom:28}}>
@@ -295,10 +307,10 @@ export default function ProDashboard(){
         </div>
 
         <div style={{background:'#fff',borderRadius:18,padding:'30px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)',marginBottom:22}}>
-          <div style={{fontSize:'.72rem',fontWeight:800,letterSpacing:'1.2px',textTransform:'uppercase',color:'var(--t)',marginBottom:10}}>Billing required</div>
+          <div style={{fontSize:'.72rem',fontWeight:800,letterSpacing:'1.2px',textTransform:'uppercase',color:'var(--t)',marginBottom:10}}>{trial.endsAt ? 'Free trial ended' : 'Billing required'}</div>
           <h1 style={{fontFamily:'var(--fd)',color:'var(--b)',fontSize:'2rem',marginBottom:8}}>Complete billing to open your professional dashboard</h1>
           <p style={{color:'var(--tm)',fontSize:'.95rem',lineHeight:1.7,maxWidth:720}}>
-            Your professional profile is saved, but listings, enquiries, and dashboard tools unlock only after a Razorpay subscription is active.
+            Your professional profile is saved. Your 3-month free trial has ended, so listings and dashboard tools need an active plan to continue. No commission on projects, ever.
           </p>
           {billingError&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:10,padding:'12px 16px',marginTop:18,fontSize:'.85rem',fontWeight:600}}>{billingError}</div>}
           {billingMessage&&<div style={{background:'#ECFDF5',border:'1px solid #A7F3D0',color:'#065F46',borderRadius:10,padding:'12px 16px',marginTop:18,fontSize:'.85rem',fontWeight:600}}>{billingMessage}</div>}
@@ -317,11 +329,11 @@ export default function ProDashboard(){
             const isCurrentPlan = plan===p.id;
             return(
               <div key={p.id} style={{background:'#fff',borderRadius:16,padding:'24px',border:`2px solid ${isCurrentPlan?p.color:'var(--borderl)'}`,position:'relative',boxShadow:'var(--sh)'}}>
-                {p.popular&&<div style={{position:'absolute',top:-11,left:'50%',transform:'translateX(-50%)',background:p.color,color:'#fff',fontSize:'.68rem',fontWeight:700,padding:'3px 12px',borderRadius:50}}>MOST POPULAR</div>}
+                
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:4}}>{p.name}</h3>
-                <div style={{fontFamily:'var(--fd)',fontSize:'2rem',fontWeight:700,color:p.color}}>Rs {price.toLocaleString('en-IN')}<span style={{fontSize:'.9rem',fontWeight:400,color:'var(--tlt)'}}>/mo</span></div>
+                <div style={{fontFamily:'var(--fd)',fontSize:'2rem',fontWeight:700,color:p.color}}>₹{Math.round(price).toLocaleString('en-IN')}<span style={{fontSize:'.9rem',fontWeight:400,color:'var(--tlt)'}}>/mo</span></div>
                 <div style={{fontSize:'.75rem',color:'var(--sage)',marginBottom:16,fontWeight:600}}>
-                  {billingInterval==='annual' ? `Rs ${p.annual.toLocaleString('en-IN')}/yr - billed yearly` : `Rs ${p.monthly.toLocaleString('en-IN')}/mo - billed monthly`}
+                  {billingInterval==='annual' ? `₹${p.annual.toLocaleString('en-IN')}/yr - billed yearly` : `₹${p.monthly.toLocaleString('en-IN')}/mo - billed monthly`}
                 </div>
                 <div style={{display:'flex',flexDirection:'column',gap:7,marginBottom:20,paddingTop:14,borderTop:'1px solid var(--borderl)'}}>
                   {p.features.map((f,i)=>(
@@ -427,6 +439,16 @@ export default function ProDashboard(){
           )}
         </div>
 
+        {!hasPaidAccess && trial.active && (
+          <div style={{background:'var(--tpp)',border:'1.5px solid var(--tp)',borderRadius:14,padding:'16px 20px',marginBottom:24,display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+            <div>
+              <div style={{fontWeight:700,color:'var(--b)',fontSize:'.95rem'}}>Free trial — {trial.daysLeft} {trial.daysLeft===1?'day':'days'} left</div>
+              <div style={{color:'var(--tm)',fontSize:'.85rem',marginTop:2}}>Full dashboard and listings are free until {formatBillingDate(trial.endsAt)}. No card needed during the trial.</div>
+            </div>
+            <button onClick={()=>setTab('subscription')} style={{padding:'10px 20px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>See plans</button>
+          </div>
+        )}
+
         {/* OVERVIEW */}
         {tab==='overview'&&(
           <div>
@@ -435,7 +457,7 @@ export default function ProDashboard(){
                 {label:'Total Listings',value:listings.length,icon:'—',color:'#C4622D',sub:`of ${currentPlan.listings} allowed`},
                 {label:'New Enquiries',value:newEnquiries,icon:'—',color:'#6B7F5E',sub:'unread'},
                 {label:'Total Enquiries',value:enquiries.length,icon:'—',color:'#B8860B',sub:'all time'},
-                {label:'Billing Status',value:subscriptionStatus.replaceAll('_',' '),icon:'—',color:'#2D7D6B',sub:activeBillingInterval},
+                {label:'Billing Status',value:hasPaidAccess?subscriptionStatus.replaceAll('_',' '):(trial.active?'free trial':'inactive'),icon:'—',color:'#2D7D6B',sub:hasPaidAccess?activeBillingInterval:(trial.active?`${trial.daysLeft} days left`:'')},
               ].map(stat=>(
                 <div key={stat.label} style={{background:'#fff',borderRadius:16,padding:'20px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
@@ -456,7 +478,7 @@ export default function ProDashboard(){
                 </div>
                 <div>
                   <div style={{fontFamily:'var(--fd)',fontSize:'2rem',fontWeight:700,color:currentPlan.color}}>{currentPlan.price}</div>
-                  <div style={{color:'var(--tlt)',fontSize:'.82rem',marginTop:4}}>{hasBillingSubscription?'Active subscription':'Billing not connected'}</div>
+                  <div style={{color:'var(--tlt)',fontSize:'.82rem',marginTop:4}}>{hasBillingSubscription?'Active subscription':(trial.active?`Free trial until ${formatBillingDate(trial.endsAt)}`:'Billing not connected')}</div>
                 </div>
                 <button onClick={()=>setTab('subscription')} style={{marginTop:16,width:'100%',padding:'10px',border:`1.5px solid ${currentPlan.color}`,borderRadius:10,background:'transparent',color:currentPlan.color,fontWeight:600,cursor:'pointer',fontSize:'.85rem'}}>
                   Manage Plan
@@ -506,7 +528,6 @@ export default function ProDashboard(){
 
             {listings.length===0&&(
               <div style={{background:'#fff',borderRadius:16,padding:'48px',border:'2px dashed var(--borderl)',textAlign:'center',marginTop:24}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No listings yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:20}}>Add your first listing to start getting enquiries</p>
                 <button onClick={()=>router.push('/pro-dashboard/add-listing')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.9rem',boxShadow:'0 4px 14px rgba(196,98,45,.3)'}}>
@@ -522,7 +543,6 @@ export default function ProDashboard(){
           <div>
             {listings.length===0?(
               <div style={{background:'#fff',borderRadius:16,padding:'60px',border:'2px dashed var(--borderl)',textAlign:'center'}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No listings yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:20}}>You can add up to {currentPlan.listings} listings on your {currentPlan.name} plan</p>
                 <button onClick={()=>router.push('/pro-dashboard/add-listing')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
@@ -554,7 +574,6 @@ export default function ProDashboard(){
                 ))}
                 {listings.length<currentPlan.listings&&(
                   <div onClick={()=>router.push('/pro-dashboard/add-listing')} style={{background:'#fff',borderRadius:16,border:'2px dashed var(--borderl)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'40px',cursor:'pointer',minHeight:280}}>
-                    <div style={{fontSize:'2.5rem',marginBottom:12}}></div>
                     <div style={{fontWeight:600,color:'var(--t)',fontSize:'.9rem'}}>Add Listing</div>
                     <div style={{fontSize:'.75rem',color:'var(--tlt)',marginTop:4}}>{currentPlan.listings-listings.length} slots remaining</div>
                   </div>
@@ -569,7 +588,6 @@ export default function ProDashboard(){
           <div>
             {enquiries.length===0?(
               <div style={{background:'#fff',borderRadius:16,padding:'60px',border:'2px dashed var(--borderl)',textAlign:'center'}}>
-                <div style={{fontSize:'3rem',marginBottom:16}}></div>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No enquiries yet</h3>
                 <p style={{color:'var(--tlt)',fontSize:'.88rem',marginBottom:20}}>Add listings to start receiving enquiries</p>
                 <button onClick={()=>setTab('listings')} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer',fontSize:'.9rem'}}>
@@ -731,13 +749,13 @@ export default function ProDashboard(){
                       : `Subscribe to ${p.name}`;
                 return(
                   <div key={p.id} style={{background:'#fff',borderRadius:16,padding:'24px',border:`2px solid ${isCurrentPlan?p.color:'var(--borderl)'}`,position:'relative'}}>
-                    {p.popular&&<div style={{position:'absolute',top:-11,left:'50%',transform:'translateX(-50%)',background:p.color,color:'#fff',fontSize:'.68rem',fontWeight:700,padding:'3px 12px',borderRadius:50}}>MOST POPULAR</div>}
+                    
                     {isCurrentPlan&&<div style={{position:'absolute',top:14,right:14,background:p.color,color:'#fff',fontSize:'.65rem',fontWeight:700,padding:'2px 8px',borderRadius:50}}>YOUR PLAN</div>}
                     {pendingPlan===p.id&&<div style={{position:'absolute',top:40,right:14,background:'#FEF3C7',color:'#92400E',fontSize:'.65rem',fontWeight:700,padding:'2px 8px',borderRadius:50}}>PENDING</div>}
                     <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:4}}>{p.name}</h3>
-                    <div style={{fontFamily:'var(--fd)',fontSize:'2rem',fontWeight:700,color:p.color}}>Rs {price.toLocaleString('en-IN')}<span style={{fontSize:'.9rem',fontWeight:400,color:'var(--tlt)'}}>/mo</span></div>
+                    <div style={{fontFamily:'var(--fd)',fontSize:'2rem',fontWeight:700,color:p.color}}>₹{Math.round(price).toLocaleString('en-IN')}<span style={{fontSize:'.9rem',fontWeight:400,color:'var(--tlt)'}}>/mo</span></div>
                     <div style={{fontSize:'.75rem',color:'var(--sage)',marginBottom:16,fontWeight:600}}>
-                      {billingInterval==='annual' ? `Rs ${p.annual.toLocaleString('en-IN')}/yr - billed yearly` : `Rs ${p.monthly.toLocaleString('en-IN')}/mo - billed monthly`}
+                      {billingInterval==='annual' ? `₹${p.annual.toLocaleString('en-IN')}/yr - billed yearly` : `₹${p.monthly.toLocaleString('en-IN')}/mo - billed monthly`}
                     </div>
                     <div style={{display:'flex',flexDirection:'column',gap:7,marginBottom:20,paddingTop:14,borderTop:'1px solid var(--borderl)'}}>
                       {p.features.map((f,i)=>(

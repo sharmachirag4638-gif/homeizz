@@ -9,7 +9,7 @@ export const meta = {
   category: "Design Guide",
   time: "6 min read",
   publishedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "architect vs interior designer",
     "difference between architect and interior designer",

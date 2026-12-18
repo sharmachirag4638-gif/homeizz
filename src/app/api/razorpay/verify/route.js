@@ -56,12 +56,13 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, alreadyPaid: true });
     }
 
-    await admin.from('payments').update({
+    const { error: dbError } = await admin.from('payments').update({
       status: 'paid',
       razorpay_payment_id,
       razorpay_signature,
       paid_at: new Date().toISOString(),
     }).eq('id', payment.id);
+    if (dbError) throw dbError;
 
     return NextResponse.json({ ok: true });
   } catch (e) {

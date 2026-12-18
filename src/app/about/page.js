@@ -3,9 +3,9 @@ import Footer from '@/components/Footer';
 import { jsonLdScript, pageMeta, breadcrumbJsonLd } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'About Homeizz & FAQ — Architects, Interior Designers, Pricing',
+  title: 'About — Architects, Interior Designers & Pricing',
   description:
-    'What Homeizz is, how homeowner enquiries work, how professionals are verified, and what listing plans cost (₹499–₹3,999/month, no commission).',
+    'What Homeizz is, how homeowner enquiries work, how listing works, and what listing plans cost (₹499–₹3,999/month, no commission).',
   path: '/about',
 });
 
@@ -23,12 +23,12 @@ const FAQS = [
     a: 'Go to Browse page and filter by your city. You can also filter by style, type, and budget to find the perfect match.'
   },
   {
-    q: 'How are professionals verified?',
-    a: 'All professionals on Homeizz provide their PAN or GST details during signup. We verify their credentials and review their portfolio before they go live on the platform.'
+    q: 'How are professionals checked?',
+    a: 'Professionals share their details and portfolio when they join, and we review profiles before featuring them. As with any hire, we recommend checking past work and references yourself before paying a professional.'
   },
   {
     q: 'How much does it cost for professionals to list?',
-    a: 'Professional plans are Starter at ₹499/mo (3 listings, basics), Growth at ₹1,499/mo (10 listings + WhatsApp alerts + priority placement + analytics, most popular), and Pro at ₹3,999/mo (25 listings + featured on home page + custom firm landing page + dedicated manager). Annual billing saves you 2 months on every plan. No commission on projects you close.'
+    a: 'Professional plans are Starter at ₹499/mo (3 listings, basics), Growth at ₹1,499/mo (10 listings + WhatsApp alerts + priority placement + analytics), and Pro at ₹3,999/mo (25 listings + featured on home page + custom firm landing page + dedicated manager). Annual billing saves you 2 months on every plan. The first batch of studios gets 3 months free, no card needed. No commission on projects you close.'
   },
   {
     q: 'Can I cancel my professional subscription?',
@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: 'How do I contact Homeizz support?',
-    a: 'Email us at hello@homeizz.in or reach us on Instagram @homeizz.in. We typically respond within 24 hours.'
+    a: 'Email us at hello@homeizz.in or reach us on Instagram @homeizz.in. We reply as soon as we can, usually within one business day.'
   },
 ];
 
@@ -70,8 +70,8 @@ export default function FAQPage() {
       <div style={{minHeight:'100vh',background:'var(--c)',paddingTop:64}}>
         <div className="premium-hd" style={{padding:'60px 44px'}}>
           <div style={{maxWidth:800,margin:'0 auto'}}>
-            <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tl)',marginBottom:12}}>Help Center</div>
-            <h1 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:12}}>Frequently Asked<br/><em style={{color:'var(--tl)'}}>Questions</em></h1>
+            <div style={{fontSize:'.72rem',fontWeight:700,letterSpacing:'2px',textTransform:'uppercase',color:'var(--tl)',marginBottom:12}}>About Homeizz</div>
+            <h1 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:12}}>About Homeizz<br/><em style={{color:'var(--tl)'}}>and common questions</em></h1>
             <p style={{color:'rgba(255,255,255,.55)',fontSize:'.95rem'}}>Everything you need to know about Homeizz</p>
           </div>
         </div>

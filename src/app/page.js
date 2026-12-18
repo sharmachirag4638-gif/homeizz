@@ -118,7 +118,7 @@ export default async function HomePage() {
       <script {...jsonLdScript(homeJsonLd)} />
       <main>
         <section className="hhero">
-          <img className="hhero-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1800&q=90" width={1800} height={1200} fetchPriority="high" alt="Modern luxury home exterior in India" />
+          <img className="hhero-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1600&q=75&auto=format&fit=crop" width={1800} height={1200} fetchPriority="high" alt="Modern luxury home exterior in India" />
           <div className="hhero-scrim" />
           <div className="hhero-inner">
             <div className="hhero-eyebrow">Verified studios · No agents · No confusion</div>

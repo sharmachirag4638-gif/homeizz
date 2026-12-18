@@ -10,7 +10,7 @@ export const meta = {
   time: "6 min read",
   publishedAt: "2026-04-29",
   updatedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "questions to ask interior designer",
     "hiring interior designer india",

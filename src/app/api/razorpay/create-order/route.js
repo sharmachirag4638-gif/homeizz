@@ -73,7 +73,7 @@ export async function POST(req) {
       notes: { quoteId, milestoneIndex: String(milestoneIndex) },
     });
 
-    await admin.from('payments').insert({
+    const { error: dbError } = await admin.from('payments').insert({
       quote_id: quoteId,
       homeowner_id: userData.user.id,
       amount_paise: amountPaise,
@@ -81,6 +81,7 @@ export async function POST(req) {
       razorpay_order_id: order.id,
       status: 'created',
     });
+    if (dbError) throw dbError;
 
     return NextResponse.json({
       orderId: order.id,

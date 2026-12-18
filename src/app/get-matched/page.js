@@ -39,7 +39,7 @@ export default function GetMatchedPage() {
                 cta="Find me a designer"
                 done={{
                   title: 'Got it',
-                  body: "We'll come back within 24 hours with options for your city and budget.",
+                  body: "We read every request ourselves and will come back with options for your city and budget as soon as we can.",
                 }}
               />
             </div>

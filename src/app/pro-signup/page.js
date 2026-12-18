@@ -1,17 +1,14 @@
 ﻿'use client';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { CITIES as CITY_LIST } from '@/lib/cities';
+import { PLANS as PLAN_LIST } from '@/lib/plans';
 import { createClient } from '@/lib/supabase-browser';
 
 export const dynamic = 'force-dynamic';
 
-const CITIES = [
-  'Mumbai','Delhi','Bangalore','Hyderabad','Chennai','Pune','Kolkata',
-  'Ahmedabad','Jaipur','Surat','Lucknow','Kanpur','Nagpur','Indore',
-  'Thane','Bhopal','Visakhapatnam','Patna','Vadodara','Ghaziabad',
-  'Ludhiana','Agra','Nashik','Faridabad','Meerut','Rajkot','Kochi',
-  'Amritsar','Aurangabad','Srinagar'
-];
+const CITIES = CITY_LIST.map(c => c.name);
 
 const STYLES = [
   'Modern','Minimalist','Traditional','Contemporary','Industrial',
@@ -22,37 +19,7 @@ const PROJECT_TYPES = [
   'Residential','Commercial','Office','Retail','Hospitality','Villa','Apartment','Bungalow'
 ];
 
-const STARTER_FEATURES = [
-  '3 listings',
-  'Visible for 60 days',
-  'Verified profile badge',
-  'Direct enquiries (no commission)',
-  'Email notifications',
-  'City + style tagging',
-];
-const GROWTH_FEATURES = [
-  '10 listings',
-  'Visible for 150 days',
-  'Everything in Starter',
-  'WhatsApp enquiry alerts',
-  'Priority placement in city pages',
-  'Detailed enquiry analytics',
-  'Email + WhatsApp support',
-];
-const PRO_FEATURES = [
-  '25 listings',
-  'Visible for 6 months',
-  'Everything in Growth',
-  'Featured on Homeizz home page',
-  'Custom firm landing page',
-  'Dedicated account manager',
-];
-
-const PLANS = [
-  {id:'starter',name:'Starter',monthly:499,annual:4990,annualMonthly:416,listings:3,visibility:'60 days',color:'#6B7F5E',popular:false,features:STARTER_FEATURES},
-  {id:'growth',name:'Growth',monthly:1499,annual:14990,annualMonthly:1249,listings:10,visibility:'150 days',color:'#C4622D',popular:true,features:GROWTH_FEATURES},
-  {id:'pro',name:'Pro',monthly:3999,annual:39990,annualMonthly:3333,listings:25,visibility:'6 months',color:'#B8860B',popular:false,features:PRO_FEATURES},
-];
+const PLANS = PLAN_LIST;
 
 const STEPS = [
   {id:1,label:'Account'},{id:2,label:'Profile Type'},{id:3,label:'Details'},
@@ -60,22 +27,26 @@ const STEPS = [
 ];
 
 const labelStyle = {display:'block',fontSize:'.82rem',fontWeight:600,color:'var(--b)',marginBottom:6};
-const inputStyle = {width:'100%',padding:'12px 14px',border:'1.5px solid var(--borderl)',borderRadius:10,fontSize:'.9rem',color:'var(--b)',background:'#fff',outline:'none',fontFamily:'var(--fb)'};
+const inputStyle = {width:'100%',padding:'12px 14px',border:'1.5px solid var(--borderl)',borderRadius:10,fontSize:'16px',color:'var(--b)',background:'#fff',outline:'none',fontFamily:'var(--fb)'};
+
+function fieldId(label){return 'f-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');}
 
 function Field({label,type='text',value,onChange,placeholder,disabled=false}){
+  const id = fieldId(label);
   return(
     <div>
-      <label style={labelStyle}>{label}</label>
-      <input type={type} value={value} placeholder={placeholder} disabled={disabled} onChange={e=>onChange(e.target.value)} style={{...inputStyle,opacity:disabled ? .75 : 1,cursor:disabled?'not-allowed':'text'}}/>
+      <label htmlFor={id} style={labelStyle}>{label}</label>
+      <input id={id} type={type} value={value} placeholder={placeholder} disabled={disabled} onChange={e=>onChange(e.target.value)} style={{...inputStyle,opacity:disabled ? .75 : 1,cursor:disabled?'not-allowed':'text'}}/>
     </div>
   );
 }
 
 function SelectField({label,value,onChange,options,placeholder}){
+  const id = fieldId(label);
   return(
     <div>
-      <label style={labelStyle}>{label}</label>
-      <select value={value} onChange={e=>onChange(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>
+      <label htmlFor={id} style={labelStyle}>{label}</label>
+      <select id={id} value={value} onChange={e=>onChange(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>
         <option value="">{placeholder||'Select an option'}</option>
         {options.map(o=><option key={o} value={o}>{o}</option>)}
       </select>
@@ -83,13 +54,14 @@ function SelectField({label,value,onChange,options,placeholder}){
   );
 }
 
-export default function ProSignup(){
+function ProSignupForm(){
+  const searchParams = useSearchParams();
   const sb = createClient();
   const router = useRouter();
   const [step,setStep] = useState(1);
   const [busy,setBusy] = useState(false);
   const [err,setErr] = useState('');
-  const [billing,setBilling] = useState('monthly');
+  const [billing,setBilling] = useState(searchParams.get('billing')==='annual'?'annual':'monthly');
   const [existingUser,setExistingUser] = useState(null);
 
   const [email,setEmail] = useState('');
@@ -118,7 +90,7 @@ export default function ProSignup(){
   const [instagram,setInstagram] = useState('');
   const [website,setWebsite] = useState('');
   const [googleBusiness,setGoogleBusiness] = useState('');
-  const [selectedPlan,setSelectedPlan] = useState('growth');
+  const [selectedPlan,setSelectedPlan] = useState(PLANS.some(p=>p.id===searchParams.get('plan'))?searchParams.get('plan'):'growth');
 
   useEffect(()=>{
     sb.auth.getUser().then(({data})=>{
@@ -193,8 +165,6 @@ export default function ProSignup(){
         full_name: displayName,
         phone,
         user_type: 'professional',
-        plan: selectedPlan,
-        billing_interval: billing,
       }, { onConflict: 'id' });
       if(profileError) throw profileError;
 
@@ -256,7 +226,7 @@ export default function ProSignup(){
               <p style={{marginBottom:28,fontSize:'.9rem'}}>{existingUser?'Upgrade this account to a professional profile':'Create your professional profile and choose a plan'}</p>
               {existingUser&&(
                 <div style={{background:'var(--tpp)',border:'1.5px solid var(--tp)',borderRadius:12,padding:'12px 14px',marginBottom:18,fontSize:'.84rem',color:'var(--tm)'}}>
-                  Signed in as {existingUser.email}. This account will become your professional account after billing is completed.
+                  Signed in as {existingUser.email}. Your professional account starts with a 3-month free trial — no card needed.
                 </div>
               )}
               <div style={{display:'flex',flexDirection:'column',gap:16}}>
@@ -318,7 +288,7 @@ export default function ProSignup(){
                 <SelectField label="Years of Experience *" value={experience} onChange={setExperience} options={['< 1 year','1-3 years','3-5 years','5-10 years','10-15 years','15+ years']}/>
                 <SelectField label="Projects Completed" value={projectsCompleted} onChange={setProjectsCompleted} options={['< 10','10-25','25-50','50-100','100-200','200+']}/>
                 <SelectField label="Average Project Duration" value={avgCompletionTime} onChange={setAvgCompletionTime} options={['< 1 month','1-3 months','3-6 months','6-12 months','1-2 years','2+ years']}/>
-                <SelectField label="Minimum Project Budget *" value={minBudget} onChange={setMinBudget} options={['Rs 1-5 Lakhs','Rs 5-10 Lakhs','Rs 10-25 Lakhs','Rs 25-50 Lakhs','Rs 50 Lakhs+']}/>
+                <SelectField label="Minimum Project Budget *" value={minBudget} onChange={setMinBudget} options={['₹1-5 Lakhs','₹5-10 Lakhs','₹10-25 Lakhs','₹25-50 Lakhs','₹50 Lakhs+']}/>
               </div>
             </div>
           )}
@@ -408,12 +378,12 @@ export default function ProSignup(){
           {step===7&&(
             <div>
               <h2 style={{marginBottom:6,fontFamily:'var(--fd)'}}>Choose Your Plan</h2>
-              <p style={{marginBottom:20,fontSize:'.9rem'}}>Choose the plan you want for your professional profile</p>
+              <p style={{marginBottom:20,fontSize:'.9rem'}}>Your first 3 months are free — no card needed. Pick the plan you want after the trial; you only pay if you continue.</p>
 
               <div style={{background:'linear-gradient(135deg,#6B7F5E,#4A6040)',borderRadius:12,padding:'14px 20px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
                 <span style={{fontSize:'1.5rem'}}></span>
                 <div>
-                  <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>Secure Billing Through Razorpay</div>
+                  <div style={{color:'#fff',fontWeight:700,fontSize:'.9rem'}}>3 months free, then secure billing through Razorpay</div>
                   <div style={{color:'rgba(255,255,255,.8)',fontSize:'.78rem'}}>Monthly or annual plans. No commission on projects you close.</div>
                 </div>
               </div>
@@ -435,15 +405,15 @@ export default function ProSignup(){
                   const displayPrice = billing==='annual' ? plan.annualMonthly : plan.monthly;
                   return (
                   <div key={plan.id} onClick={()=>setSelectedPlan(plan.id)} style={{border:`2px solid ${selectedPlan===plan.id?plan.color:'var(--borderl)'}`,borderRadius:16,padding:'18px 20px',cursor:'pointer',background:selectedPlan===plan.id?`${plan.color}10`:'#fff',position:'relative'}}>
-                    {plan.popular&&<div style={{position:'absolute',top:-11,left:'50%',transform:'translateX(-50%)',background:plan.color,color:'#fff',fontSize:'.7rem',fontWeight:700,padding:'3px 14px',borderRadius:50}}>MOST POPULAR</div>}
+                    
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
                       <div>
                         <div style={{fontWeight:700,color:'var(--b)',fontSize:'1.05rem',marginBottom:2}}>{plan.name}</div>
                         <div style={{fontSize:'.78rem',color:'var(--tlt)'}}>{plan.listings} listings · Visible for {plan.visibility}</div>
                       </div>
                       <div style={{textAlign:'right'}}>
-                        <div style={{fontWeight:800,color:plan.color,fontSize:'1.4rem',lineHeight:1}}>Rs {displayPrice.toLocaleString()}<span style={{fontSize:'.72rem',fontWeight:500,color:'var(--tlt)'}}>/mo</span></div>
-                        {billing==='annual' && <div style={{fontSize:'.66rem',color:'var(--sage)',fontWeight:700,marginTop:3}}>Rs {plan.annual.toLocaleString()}/yr · billed yearly</div>}
+                        <div style={{fontWeight:800,color:plan.color,fontSize:'1.4rem',lineHeight:1}}>₹{Math.round(displayPrice).toLocaleString('en-IN')}<span style={{fontSize:'.72rem',fontWeight:500,color:'var(--tlt)'}}>/mo</span></div>
+                        {billing==='annual' && <div style={{fontSize:'.66rem',color:'var(--sage)',fontWeight:700,marginTop:3}}>₹{plan.annual.toLocaleString('en-IN')}/yr · billed yearly</div>}
                       </div>
                     </div>
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'5px 12px',paddingTop:10,borderTop:'1px solid var(--borderl)'}}>
@@ -466,7 +436,7 @@ export default function ProSignup(){
             {step<7
               ?<button onClick={nextStep} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:'var(--t)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'.95rem',boxShadow:'0 6px 20px rgba(196,98,45,.3)'}}>Continue</button>
               :<button onClick={submit} disabled={busy} style={{flex:2,padding:'14px',border:'none',borderRadius:12,background:busy?'var(--borderl)':'var(--t)',color:'#fff',fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.95rem'}}>
-                {busy?'Setting up...':existingUser?'Upgrade Account & Continue to Billing':'Create Account & Continue to Billing'}
+                {busy?'Setting up...':existingUser?'Upgrade Account & Start Free Trial':'Create Account & Start Free Trial'}
               </button>
             }
           </div>
@@ -474,5 +444,13 @@ export default function ProSignup(){
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProSignup(){
+  return (
+    <Suspense fallback={<div style={{minHeight:'100vh',background:'var(--c)'}}/>}>
+      <ProSignupForm/>
+    </Suspense>
   );
 }

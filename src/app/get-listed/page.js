@@ -55,7 +55,7 @@ export default function GetListedPage() {
                 cta="Get me listed"
                 done={{
                   title: "You're in",
-                  body: "We'll call you within 24 hours to collect your photos and put your profile live. Keep an eye on WhatsApp.",
+                  body: "We'll call you to collect your photos and put your profile live, with a preview for your approval first. Keep an eye on WhatsApp.",
                 }}
               />
             </div>

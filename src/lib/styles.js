@@ -27,7 +27,7 @@ export const INTERIOR_CATEGORIES = [
   { slug: 'bathroom',             name: 'Bathroom',             intent: 'interior-designer' },
   { slug: 'pooja-room',           name: 'Pooja Room',           intent: 'interior-designer' },
   { slug: 'home-office',          name: 'Home Office',          intent: 'interior-designer' },
-  { slug: 'full-home',            name: 'Full Home Interior',   intent: 'interior-designer' },
+  { slug: 'full-home',            name: 'Full Home',            intent: 'interior-designer' },
   { slug: 'budget-friendly',      name: 'Budget-Friendly',      intent: 'interior-designer' },
   { slug: 'luxury',               name: 'Luxury',               intent: 'interior-designer' },
   { slug: 'vastu-compliant',      name: 'Vastu-Compliant',      intent: 'interior-designer' },

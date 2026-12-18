@@ -69,7 +69,8 @@ export async function POST(req) {
       subscription_last_event: 'subscription.checkout_verified',
     });
 
-    await admin.from('profiles').update(patch).eq('id', user.id);
+    const { error: dbError } = await admin.from('profiles').update(patch).eq('id', user.id);
+    if (dbError) throw dbError;
     await updateBillingMetadata(admin, user, patch);
 
     return NextResponse.json({

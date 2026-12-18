@@ -24,6 +24,19 @@ function getResend() {
  * looks up the row, verifies ownership, and builds the email from a fixed
  * template with every interpolation HTML-escaped.
  */
+const RATE_LIMIT = 10;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
+const emailHits = new Map();
+function rateLimited(userId) {
+  const now = Date.now();
+  const hits = (emailHits.get(userId) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_LIMIT) { emailHits.set(userId, hits); return true; }
+  hits.push(now);
+  emailHits.set(userId, hits);
+  if (emailHits.size > 5000) emailHits.clear();
+  return false;
+}
+
 export async function POST(request) {
   try {
     const sb = createServer();
@@ -32,6 +45,9 @@ export async function POST(request) {
       return Response.json({ error: 'unauthenticated' }, { status: 401 });
     }
 
+    if (rateLimited(userData.user.id)) {
+      return Response.json({ error: 'too many requests' }, { status: 429 });
+    }
     const body = await request.json().catch(() => ({}));
     if (body?.type !== 'enquiry' || !body?.enquiryId) {
       return Response.json({ error: 'invalid request' }, { status: 400 });

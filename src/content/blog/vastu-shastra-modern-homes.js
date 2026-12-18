@@ -10,7 +10,7 @@ export const meta = {
   time: "6 min read",
   publishedAt: "2026-04-29",
   updatedAt: "2026-12-18",
-  img: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=1600&q=80",
+  img: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=1200&q=75&auto=format&fit=crop",
   keywords: [
     "vastu shastra modern homes",
     "vastu compliant home design",

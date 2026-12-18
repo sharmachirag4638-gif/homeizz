@@ -2,48 +2,47 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
+import { CITIES as CITY_LIST } from '@/lib/cities';
+import { ARCHITECTURE_STYLES, INTERIOR_CATEGORIES } from '@/lib/styles';
+import { hasProAccess } from '@/lib/trial';
 
 export const dynamic = 'force-dynamic';
 
-const CITIES = [
-  'Mumbai','Delhi','Bangalore','Hyderabad','Chennai','Pune','Kolkata',
-  'Ahmedabad','Jaipur','Surat','Lucknow','Nagpur','Indore','Thane',
-  'Bhopal','Patna','Vadodara','Ghaziabad','Ludhiana','Agra','Nashik',
-  'Faridabad','Meerut','Rajkot','Kochi','Amritsar','Aurangabad','Srinagar'
-];
+const CITIES = CITY_LIST.map(c => c.name);
 
-const STYLES = [
-  'Modern','Minimalist','Traditional','Contemporary','Industrial',
-  'Luxury','Budget-friendly','Scandinavian','Bohemian','Art Deco'
-];
+const STYLES = [...ARCHITECTURE_STYLES, ...INTERIOR_CATEGORIES]
+  .filter((s, i, arr) => arr.findIndex(x => x.slug === s.slug) === i);
 
 const PROJECT_TYPES = [
   'Residential','Commercial','Office','Retail','Hospitality','Villa','Apartment','Bungalow'
 ];
 
 const labelStyle = { display:'block', fontSize:'.82rem', fontWeight:600, color:'var(--b)', marginBottom:6 };
-const inputStyle = { width:'100%', padding:'12px 14px', border:'1.5px solid var(--borderl)', borderRadius:10, fontSize:'.9rem', color:'var(--b)', background:'#fff', outline:'none', fontFamily:'var(--fb)' };
+const inputStyle = { width:'100%', padding:'12px 14px', border:'1.5px solid var(--borderl)', borderRadius:10, fontSize:'16px', color:'var(--b)', background:'#fff', outline:'none', fontFamily:'var(--fb)' };
 
-function hasPaidAccess(profile) {
-  const subscriptionId = String(profile?.razorpay_subscription_id || '').trim();
-  const status = String(profile?.subscription_status || '').trim().toLowerCase();
-  return !!subscriptionId && ['authenticated', 'active'].includes(status);
+// Access = live subscription OR active 3-month free trial (see lib/trial).
+function hasPaidAccess(profile, user) {
+  return hasProAccess(profile, user);
 }
 
+function fieldId(label) { return 'f-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+
 function Field({ label, type='text', value, onChange, placeholder, required }) {
+  const id = fieldId(label);
   return (
     <div>
-      <label style={labelStyle}>{label}{required&&<span style={{color:'var(--t)'}}>*</span>}</label>
-      <input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)} style={inputStyle}/>
+      <label htmlFor={id} style={labelStyle}>{label}{required&&<span style={{color:'var(--t)'}}>*</span>}</label>
+      <input id={id} type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)} style={inputStyle}/>
     </div>
   );
 }
 
 function SelectField({ label, value, onChange, options, placeholder, required }) {
+  const id = fieldId(label);
   return (
     <div>
-      <label style={labelStyle}>{label}{required&&<span style={{color:'var(--t)'}}>*</span>}</label>
-      <select value={value} onChange={e=>onChange(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>
+      <label htmlFor={id} style={labelStyle}>{label}{required&&<span style={{color:'var(--t)'}}>*</span>}</label>
+      <select id={id} value={value} onChange={e=>onChange(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>
         <option value="">{placeholder||'Select an option'}</option>
         {options.map(o=><option key={o} value={o}>{o}</option>)}
       </select>
@@ -81,12 +80,19 @@ export default function AddListing() {
       if (!data.user) { router.push('/auth'); return; }
       if (data.user.user_metadata?.role !== 'professional') { router.push('/pro-signup?upgrade=1'); return; }
 
-      const { data: profile } = await sb
+      let { data: profile, error: profileError } = await sb
         .from('profiles')
-        .select('subscription_status, razorpay_subscription_id')
+        .select('subscription_status, razorpay_subscription_id, trial_ends_at, created_at')
         .eq('id', data.user.id)
         .single();
-      if (!hasPaidAccess(profile)) { router.push('/pro-dashboard?billing=1'); return; }
+      if (profileError) {
+        ({ data: profile } = await sb
+          .from('profiles')
+          .select('subscription_status, razorpay_subscription_id, created_at')
+          .eq('id', data.user.id)
+          .single());
+      }
+      if (!hasPaidAccess(profile, data.user)) { router.push('/pro-dashboard?billing=1'); return; }
 
       setUser(data.user);
     });
@@ -171,7 +177,8 @@ export default function AddListing() {
       for (let i=0; i<photos.length; i++) {
         const ext = getExt(photos[i].name) || 'jpg';
         const path = `${uid}/photo_${timestamp}_${i}.${ext}`;
-        await sb.storage.from('listings').upload(path, photos[i]);
+        const { error: photoErr } = await sb.storage.from('listings').upload(path, photos[i]);
+        if (photoErr) throw new Error(`Photo ${i + 1} failed to upload: ${photoErr.message}`);
         const { data: url } = sb.storage.from('listings').getPublicUrl(path);
         photoUrls.push(url.publicUrl);
       }
@@ -197,7 +204,6 @@ export default function AddListing() {
   if (success) return (
     <div style={{minHeight:'100vh',background:'var(--c)',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}>
       <div style={{background:'#fff',borderRadius:20,padding:'48px 40px',textAlign:'center',maxWidth:440,border:'1.5px solid var(--borderl)',boxShadow:'var(--shm)'}}>
-        <div style={{fontSize:'4rem',marginBottom:16}}></div>
         <h2 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Listing Published!</h2>
         <p style={{color:'var(--tlt)',fontSize:'.9rem',marginBottom:28}}>Your listing is now live on Homeizz. Homeowners can discover and contact you!</p>
         <div style={{display:'flex',gap:12,justifyContent:'center'}}>
@@ -268,9 +274,9 @@ export default function AddListing() {
                   <label style={labelStyle}>Design Style <span style={{color:'var(--t)'}}>*</span></label>
                   <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
                     {STYLES.map(s=>(
-                      <div key={s} onClick={()=>setStyle(s)} style={{padding:'8px 16px',borderRadius:50,border:`1.5px solid ${style===s?'var(--t)':'var(--borderl)'}`,background:style===s?'var(--tpp)':'#fff',color:style===s?'var(--t)':'var(--tm)',fontSize:'.85rem',fontWeight:500,cursor:'pointer'}}>
-                        {s}
-                      </div>
+                      <button type="button" key={s.slug} onClick={()=>setStyle(s.slug)} aria-pressed={style===s.slug} style={{padding:'8px 16px',borderRadius:50,border:`1.5px solid ${style===s.slug?'var(--t)':'var(--borderl)'}`,background:style===s.slug?'var(--tpp)':'#fff',color:style===s.slug?'var(--t)':'var(--tm)',fontSize:'.85rem',fontWeight:500,cursor:'pointer'}}>
+                        {s.name}
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -343,7 +349,6 @@ export default function AddListing() {
                     </div>
                   ):(
                     <label style={{display:'block',border:'2px dashed var(--borderl)',borderRadius:12,padding:'32px',textAlign:'center',cursor:'pointer',background:'var(--c)'}}>
-                      <div style={{fontSize:'2.5rem',marginBottom:8}}></div>
                       <div style={{fontWeight:600,color:'var(--b)',marginBottom:4}}>Click to upload cover photo</div>
                       <div style={{fontSize:'.75rem',color:'var(--tlt)'}}>JPG, PNG — max 10MB</div>
                       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverImage} style={{display:'none'}}/>
@@ -364,7 +369,6 @@ export default function AddListing() {
                   )}
                   {photoPreviews.length<10&&(
                     <label style={{display:'block',border:'2px dashed var(--borderl)',borderRadius:12,padding:'20px',textAlign:'center',cursor:'pointer',background:'var(--c)'}}>
-                      <div style={{fontSize:'1.5rem',marginBottom:4}}></div>
                       <div style={{fontSize:'.82rem',fontWeight:600,color:'var(--b)'}}>Add photos ({photoPreviews.length}/10)</div>
                       <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotos} style={{display:'none'}}/>
                     </label>
