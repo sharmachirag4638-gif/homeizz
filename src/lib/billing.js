@@ -88,10 +88,25 @@ export function unixToIso(value) {
   return new Date(seconds * 1000).toISOString();
 }
 
+// True once money has actually been charged on this subscription.
+// 'authenticated' = mandate authorised only; with a deferred start_at
+// (autopay during the free trial) the first charge is still future, so
+// the paid plan must not be granted yet.
+export function isSubscriptionCharged(subscription) {
+  if (!subscription) return false;
+  if (Number(subscription.paid_count) > 0) return true;
+  if (String(subscription.status || '').toLowerCase() === 'active') return true;
+  const start = Number(subscription.current_start);
+  return Number.isFinite(start) && start > 0 && start * 1000 <= Date.now();
+}
+
 export function subscriptionPatchFromRazorpay(subscription, overrides = {}) {
   const planMatch = planFromRazorpayPlanId(subscription?.plan_id);
+  const charged = isSubscriptionCharged(subscription);
   return {
-    ...(planMatch ? { plan: planMatch.planId, billing_interval: planMatch.billingInterval } : {}),
+    // Only a charged subscription writes the paid plan. Before that the
+    // account stays on Starter (trial) with the target in pending_*.
+    ...(planMatch && charged ? { plan: planMatch.planId, billing_interval: planMatch.billingInterval } : {}),
     razorpay_subscription_id: subscription?.id || null,
     razorpay_plan_id: subscription?.plan_id || null,
     razorpay_customer_id: subscription?.customer_id || null,

@@ -20,10 +20,10 @@ const TEST_CARDS = [
 ];
 
 export default function TestPaymentPage() {
-  if (process.env.NODE_ENV === "production") return null;
   const [amount, setAmount] = useState(100); // ₹
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null); // {type:'success'|'error', payload:...}
+  if (process.env.NODE_ENV === "production") return null;
 
   async function handlePay() {
     setBusy(true);

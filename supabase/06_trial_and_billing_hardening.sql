@@ -14,8 +14,8 @@
 --      re-insert was a way to reset billing/trial state).
 --   4. Listings: a live listing requires an active subscription or
 --      an active trial, and live listings are capped at the plan
---      limit (Starter 3 / Growth 10 / Pro 25; trial defaults to
---      the chosen plan, or Growth if none chosen).
+--      limit (Starter 3 / Growth 10 / Pro 25; the free trial is
+--      always Starter = 3, whatever plan was chosen for later).
 --   5. Enquiries: anonymous inserts no longer allowed; the
 --      homeowner_id must be the signed-in user.
 -- ============================================================
@@ -40,17 +40,27 @@ CREATE OR REPLACE FUNCTION public.guard_profile_insert()
   SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF current_user IN ('service_role', 'postgres', 'supabase_admin', 'supabase_auth_admin') THEN
-    -- Auth trigger path: still start the trial for professionals.
+  IF coalesce(auth.role(), '') = 'service_role'
+     OR (auth.role() IS NULL AND session_user IN ('postgres', 'supabase_admin', 'supabase_auth_admin')) THEN
+    -- Server / auth-trigger path: still start the trial for professionals,
+    -- and never let an uncharged account hold a paid plan.
     IF NEW.user_type IN ('professional', 'architect', 'designer')
        AND NEW.trial_ends_at IS NULL THEN
       NEW.trial_started_at := COALESCE(NEW.trial_started_at, now());
       NEW.trial_ends_at := NEW.trial_started_at + interval '90 days';
     END IF;
+    IF coalesce(NEW.subscription_status, 'inactive') <> 'active'
+       AND (NEW.subscription_current_start IS NULL OR NEW.subscription_current_start > now()) THEN
+      IF NEW.plan IN ('growth', 'pro') AND NEW.subscription_pending_plan IS NULL THEN
+        NEW.subscription_pending_plan := NEW.plan;
+      END IF;
+      NEW.plan := 'starter';
+    END IF;
     RETURN NEW;
   END IF;
 
   -- Authenticated owner inserting own row: strip any billing state.
+  NEW.plan := 'starter';
   NEW.subscription_status := 'inactive';
   NEW.razorpay_subscription_id := NULL;
   NEW.razorpay_plan_id := NULL;
@@ -87,23 +97,29 @@ CREATE OR REPLACE FUNCTION public.protect_profile_billing_columns()
   SECURITY DEFINER
   SET search_path = public, pg_temp
 AS $$
+DECLARE
+  converting boolean := false;
 BEGIN
-  IF current_user IN ('service_role', 'postgres', 'supabase_admin') THEN
+  IF coalesce(auth.role(), '') = 'service_role'
+     OR (auth.role() IS NULL AND session_user IN ('postgres', 'supabase_admin', 'supabase_auth_admin')) THEN
     RETURN NEW;
   END IF;
 
-  -- Converting a homeowner account to professional starts the trial once.
+  -- Converting a homeowner account to professional starts the trial once,
+  -- on Starter (any paid plan in metadata/legacy rows does not carry over).
   IF OLD.trial_ends_at IS NULL
      AND NEW.user_type IN ('professional', 'architect', 'designer')
      AND COALESCE(OLD.user_type, '') NOT IN ('professional', 'architect', 'designer') THEN
+    converting := true;
     NEW.trial_started_at := now();
     NEW.trial_ends_at := now() + interval '90 days';
+    NEW.plan := 'starter';
   ELSIF NEW.trial_started_at IS DISTINCT FROM OLD.trial_started_at
      OR NEW.trial_ends_at IS DISTINCT FROM OLD.trial_ends_at THEN
     RAISE EXCEPTION 'Trial dates can only be changed by the server';
   END IF;
 
-  IF NEW.plan IS DISTINCT FROM OLD.plan
+  IF (NOT converting AND NEW.plan IS DISTINCT FROM OLD.plan)
      OR NEW.billing_interval IS DISTINCT FROM OLD.billing_interval
      OR NEW.subscription_status IS DISTINCT FROM OLD.subscription_status
      OR NEW.razorpay_subscription_id IS DISTINCT FROM OLD.razorpay_subscription_id
@@ -148,7 +164,8 @@ DECLARE
   plan_limit integer;
   entitled boolean;
 BEGIN
-  IF current_user IN ('service_role', 'postgres', 'supabase_admin') THEN
+  IF coalesce(auth.role(), '') = 'service_role'
+     OR (auth.role() IS NULL AND session_user IN ('postgres', 'supabase_admin', 'supabase_auth_admin')) THEN
     RETURN NEW;
   END IF;
 
@@ -175,11 +192,21 @@ BEGIN
     RAISE EXCEPTION 'An active Homeizz subscription or trial is required to publish a live listing';
   END IF;
 
-  plan_limit := CASE owner_profile.plan
-    WHEN 'starter' THEN 3
-    WHEN 'pro' THEN 25
-    ELSE 10
-  END;
+  -- Paid-plan limits only once a charge has actually happened (active
+  -- subscription, or a billing period that has started). A trial or a
+  -- deferred autopay mandate is always Starter limits, even if a legacy
+  -- row still carries plan = 'growth'/'pro'.
+  IF owner_profile.subscription_status = 'active'
+     OR (owner_profile.subscription_current_start IS NOT NULL
+         AND owner_profile.subscription_current_start <= now()) THEN
+    plan_limit := CASE owner_profile.plan
+      WHEN 'growth' THEN 10
+      WHEN 'pro' THEN 25
+      ELSE 3
+    END;
+  ELSE
+    plan_limit := 3;
+  END IF;
 
   SELECT count(*) INTO live_count FROM public.listings
   WHERE COALESCE(owner_id, user_id) = owner_profile.id
@@ -223,7 +250,8 @@ CREATE OR REPLACE FUNCTION public.guard_enquiry_rate()
 AS $$
 DECLARE recent integer;
 BEGIN
-  IF current_user IN ('service_role', 'postgres', 'supabase_admin') THEN
+  IF coalesce(auth.role(), '') = 'service_role'
+     OR (auth.role() IS NULL AND session_user IN ('postgres', 'supabase_admin', 'supabase_auth_admin')) THEN
     RETURN NEW;
   END IF;
   IF TG_TABLE_NAME = 'enquiries' THEN

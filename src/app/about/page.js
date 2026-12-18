@@ -87,7 +87,7 @@ export default function FAQPage() {
 
           <div className="premium-cta" style={{marginTop:40,borderRadius:20,padding:'36px 28px',textAlign:'center'}}>
             <h3 style={{fontFamily:'var(--fd)',color:'#fff',marginBottom:8}}>Still have questions?</h3>
-            <p style={{color:'rgba(255,255,255,.55)',fontSize:'.88rem',marginBottom:16}}>We're here to help!</p>
+            <p style={{color:'rgba(255,255,255,.55)',fontSize:'.88rem',marginBottom:16}}>We&apos;re here to help!</p>
             <a href="mailto:hello@homeizz.in" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'12px 24px',background:'var(--t)',color:'#fff',borderRadius:50,fontWeight:700,textDecoration:'none',fontSize:'.88rem'}}>
                Contact Us
             </a>

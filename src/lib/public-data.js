@@ -42,10 +42,11 @@ export const getBrowseListings = unstable_cache(
       .from("listings")
       .select(LISTING_CARD_COLUMNS)
       .eq("status", "live");
-    if (city) query = query.ilike("city", city);
-    if (style) query = query.ilike("style", style);
+    const esc = (v) => String(v).replace(/[%_\\]/g, "\\$&");
+    if (city) query = query.ilike("city", esc(city));
+    if (style) query = query.ilike("style", esc(style));
     if (type) query = query.eq("listing_type", type);
-    if (q) query = query.ilike("title", `%${q}%`);
+    if (q) query = query.ilike("title", `%${esc(q)}%`);
     const { data, error } = await query
       .order("created_at", { ascending: false })
       .limit(60);

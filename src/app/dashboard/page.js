@@ -13,22 +13,32 @@ export default function HomeownerDashboard() {
   const [enquiries, setEnquiries] = useState([]);
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [tab, setTab] = useState('enquiries');
 
   useEffect(() => {
-    sb.auth.getUser().then(async ({ data }) => {
-      if (!data.user) { router.push('/auth'); return; }
-      if (data.user.user_metadata?.role === 'professional') { router.push('/pro-dashboard'); return; }
-      setUser(data.user);
-      triggerWelcomeEmail();
-      const [{ data: enqs }, { data: qrs }] = await Promise.all([
-        sb.from('enquiries').select('*, listings(title, cover_image, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
-        sb.from('quote_requests').select('*, listings(title, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
-      ]);
-      setEnquiries(enqs || []);
-      setQuotes(qrs || []);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const { data, error: authError } = await sb.auth.getUser();
+        if (authError) throw authError;
+        if (!data.user) { router.push('/auth'); return; }
+        if (data.user.user_metadata?.role === 'professional') { router.push('/pro-dashboard'); return; }
+        setUser(data.user);
+        triggerWelcomeEmail();
+        const [enqRes, quoteRes] = await Promise.all([
+          sb.from('enquiries').select('*, listings(title, cover_image, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
+          sb.from('quote_requests').select('*, listings(title, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
+        ]);
+        if (enqRes.error) throw enqRes.error;
+        if (quoteRes.error) throw quoteRes.error;
+        setEnquiries(enqRes.data || []);
+        setQuotes(quoteRes.data || []);
+      } catch (e) {
+        setLoadError(e.message || 'Could not load your dashboard. Please refresh.');
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   async function signOut() {
@@ -61,8 +71,8 @@ export default function HomeownerDashboard() {
 
       {/* Top nav */}
       <nav style={{background:'var(--b)',height:64,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 32px',position:'fixed',top:0,left:0,right:0,zIndex:100}}>
-        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'var(--t)',cursor:'pointer',textDecoration:'none'}}>
-          Home<span style={{color:'var(--sandl)'}}>izz</span>
+        <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'#FAF6F0',cursor:'pointer',textDecoration:'none'}}>
+          Home<span style={{color:'#E8845A'}}>izz</span>
         </a>
         <div style={{display:'flex',alignItems:'center',gap:16}}>
           <div style={{color:'rgba(255,255,255,.6)',fontSize:'.85rem'}}>{displayName}</div>
@@ -82,6 +92,12 @@ export default function HomeownerDashboard() {
             <p style={{color:'var(--tlt)',fontSize:'.85rem'}}>{user?.email}</p>
           </div>
         </div>
+
+        {loadError&&(
+          <div role="alert" style={{background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:12,padding:'14px 18px',marginBottom:24,fontSize:'.9rem',fontWeight:600}}>
+            {loadError} <button onClick={()=>window.location.reload()} style={{marginLeft:8,background:'none',border:'none',color:'#DC2626',fontWeight:800,cursor:'pointer',textDecoration:'underline'}}>Retry</button>
+          </div>
+        )}
 
         {/* Stats */}
         <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16,marginBottom:28}}>

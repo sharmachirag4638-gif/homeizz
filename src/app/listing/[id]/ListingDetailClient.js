@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
+import { SubmitButton } from '@/components/MicroInteractions';
 
 const BUDGETS = ['₹1-5 Lakhs','₹5-10 Lakhs','₹10-25 Lakhs','₹25-50 Lakhs','₹50 Lakhs+'];
 const TIMELINES = ['Immediately','Within 1 month','1-3 months','3-6 months','Just exploring'];
@@ -15,6 +16,7 @@ export default function ListingDetailClient({ listing, professional }) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [btnSuccess, setBtnSuccess] = useState(false);
   const [err, setErr] = useState('');
   const [enquiryName, setEnquiryName] = useState('');
   const [enquiryPhone, setEnquiryPhone] = useState('');
@@ -67,6 +69,9 @@ export default function ListingDetailClient({ listing, professional }) {
         body: JSON.stringify({ type: 'enquiry', enquiryId: row.id }),
       }).catch(() => {});
 
+      // Brief checkmark on the button before the success panel.
+      setBtnSuccess(true);
+      await new Promise(r => setTimeout(r, 800));
       setSuccess(true);
     } catch(e) {
       setErr(e.message||'Something went wrong.');
@@ -199,10 +204,20 @@ export default function ListingDetailClient({ listing, professional }) {
                     {err&&<div style={{color:'#DC2626',fontSize:'.8rem',background:'#FEF2F2',padding:'8px 12px',borderRadius:8}}>{err}</div>}
                     <div style={{display:'flex',gap:8}}>
                       <button onClick={()=>setShowEnquiry(false)} style={{flex:1,padding:'11px',border:'1.5px solid var(--borderl)',borderRadius:10,background:'#fff',color:'var(--tm)',fontWeight:600,cursor:'pointer',fontSize:'.85rem'}}>Cancel</button>
-                      <button onClick={sendEnquiry} disabled={busy} style={{flex:2,padding:'11px',background:busy?'var(--borderl)':'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:busy?'not-allowed':'pointer',fontSize:'.88rem'}}>
-                        {busy?'Sending...':'Send'}
-                      </button>
+                      <SubmitButton
+                        onClick={sendEnquiry}
+                        state={btnSuccess ? 'success' : busy ? 'busy' : 'idle'}
+                        idleLabel="Send"
+                        busyLabel="Sending..."
+                        successLabel="Sent"
+                        disabled={!enquiryName || !enquiryPhone || !enquiryBudget || !enquiryMessage}
+                        disabledReason="Fill name, phone, budget and message first"
+                        style={{flex:2,padding:'11px',background:'var(--t)',color:'#fff',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:'.88rem',opacity:(!enquiryName || !enquiryPhone || !enquiryBudget || !enquiryMessage) ? .55 : 1}}
+                      />
                     </div>
+                    {(!enquiryName || !enquiryPhone || !enquiryBudget || !enquiryMessage) && (
+                      <p className="mi-hint">Fill name, phone, budget and message to send.</p>
+                    )}
                   </div>
                 )}
                 {professional?.whatsapp_public&&professional?.phone&&!showEnquiry&&(

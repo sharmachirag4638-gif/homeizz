@@ -3,8 +3,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { PLANS } from '@/lib/plans';
-import { trialState, hasLiveSubscription, accessState, GRACE_DAYS } from '@/lib/trial';
+import { trialState, hasLiveSubscription, accessState, effectivePlanId, GRACE_DAYS } from '@/lib/trial';
 import { triggerWelcomeEmail } from '@/lib/welcome-client';
+import { CopyButton } from '@/components/MicroInteractions';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,50 +70,76 @@ export default function ProDashboard(){
   const [billingBusy,setBillingBusy] = useState('');
   const [billingMessage,setBillingMessage] = useState('');
   const [billingError,setBillingError] = useState('');
+  const [loadError,setLoadError] = useState('');
+  const [actionError,setActionError] = useState('');
 
   useEffect(()=>{
-    sb.auth.getUser().then(async({data})=>{
-      if(!data.user){router.push('/auth');return;}
-      if(data.user.user_metadata?.role!=='professional'){router.push('/pro-signup?upgrade=1');return;}
-      setUser(data.user);
-      triggerWelcomeEmail();
-      // Fetch listings, enquiries, and billing profile in parallel.
-      const [listingsRes, enquiriesRes, profileRes] = await Promise.all([
-        sb.from('listings').select('*').eq('owner_id',data.user.id).order('created_at',{ascending:false}),
-        sb.from('enquiries').select('*').eq('professional_id',data.user.id).order('created_at',{ascending:false}),
-        fetchProfile(sb, data.user.id),
-      ]);
-      setListings(listingsRes.data||[]);
-      setEnquiries(enquiriesRes.data||[]);
-      let nextProfile = profileRes.data||null;
-      const metadata = data.user.user_metadata || {};
-      const currentSubscriptionId = nextProfile?.razorpay_subscription_id;
-      const currentStatus = nextProfile?.subscription_status;
-      if(currentSubscriptionId && !hasLiveBilling(currentSubscriptionId, currentStatus)){
-        const syncRes = await fetch('/api/razorpay/sync-subscription', {method:'POST'});
-        const syncPayload = await syncRes.json().catch(()=>({}));
-        if(syncRes.ok && syncPayload.profile) nextProfile = syncPayload.profile;
+    (async()=>{
+      try{
+        const {data,error:authError} = await sb.auth.getUser();
+        if(authError) throw authError;
+        if(!data.user){router.push('/auth');return;}
+        if(data.user.user_metadata?.role!=='professional'){router.push('/pro-signup?upgrade=1');return;}
+        setUser(data.user);
+        triggerWelcomeEmail();
+        // Fetch listings, enquiries, and billing profile in parallel.
+        const [listingsRes, enquiriesRes, profileRes] = await Promise.all([
+          sb.from('listings').select('*').eq('owner_id',data.user.id).order('created_at',{ascending:false}),
+          sb.from('enquiries').select('*').eq('professional_id',data.user.id).order('created_at',{ascending:false}),
+          fetchProfile(sb, data.user.id),
+        ]);
+        if(listingsRes.error) throw listingsRes.error;
+        if(enquiriesRes.error) throw enquiriesRes.error;
+        if(profileRes.error) throw profileRes.error;
+        setListings(listingsRes.data||[]);
+        setEnquiries(enquiriesRes.data||[]);
+        let nextProfile = profileRes.data||null;
+        const currentSubscriptionId = nextProfile?.razorpay_subscription_id;
+        const currentStatus = nextProfile?.subscription_status;
+        if(currentSubscriptionId && !hasLiveBilling(currentSubscriptionId, currentStatus)){
+          const syncRes = await fetch('/api/razorpay/sync-subscription', {method:'POST'});
+          const syncPayload = await syncRes.json().catch(()=>({}));
+          if(syncRes.ok && syncPayload.profile) nextProfile = syncPayload.profile;
+        }
+        setProfile(nextProfile);
+        setBillingInterval(normalizeBillingInterval(nextProfile?.billing_interval));
+      }catch(e){
+        setLoadError(e.message||'Could not load your dashboard. Please refresh.');
+      }finally{
+        setLoading(false);
       }
-      setProfile(nextProfile);
-      setBillingInterval(normalizeBillingInterval(nextProfile?.billing_interval));
-      setLoading(false);
-    });
+    })();
   },[]);
 
   async function signOut(){await sb.auth.signOut();router.push('/');}
 
   async function deleteListing(id){
     if(!confirm('Delete this listing?')) return;
-    await sb.from('listings').delete().eq('id',id);
+    setActionError('');
+    const previous = listings;
     setListings(prev=>prev.filter(l=>l.id!==id));
+    try{
+      const {error} = await sb.from('listings').delete().eq('id',id);
+      if(error) throw error;
+    }catch(e){
+      setListings(previous);
+      setActionError(e.message||'Could not delete that listing. It has been restored.');
+    }
   }
 
   async function markReplied(enqId){
     // Only update if currently 'new' — don't reset already-progressed enquiries
     const enq = enquiries.find(e => e.id === enqId);
     if (!enq || enq.status !== 'new') return;
+    setActionError('');
     setEnquiries(prev => prev.map(e => e.id === enqId ? {...e, status: 'replied'} : e));
-    await sb.from('enquiries').update({status:'replied'}).eq('id', enqId);
+    try{
+      const {error} = await sb.from('enquiries').update({status:'replied'}).eq('id', enqId);
+      if(error) throw error;
+    }catch(e){
+      setEnquiries(prev => prev.map(x => x.id === enqId ? {...x, status: enq.status} : x));
+      setActionError(e.message||'Could not mark that enquiry as replied.');
+    }
   }
 
   function loadRazorpayCheckout(){
@@ -273,18 +300,29 @@ export default function ProDashboard(){
     </div>
   );
 
+  if(loadError && !user) return(
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#F5F0EB',padding:20}}>
+      <div style={{background:'#fff',borderRadius:16,padding:'32px',maxWidth:440,textAlign:'center',border:'1.5px solid var(--borderl)'}}>
+        <h1 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Something went wrong</h1>
+        <p style={{color:'var(--tm)',fontSize:'.9rem',marginBottom:20}}>{loadError}</p>
+        <button onClick={()=>window.location.reload()} style={{padding:'12px 28px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer'}}>Retry</button>
+      </div>
+    </div>
+  );
+
   const meta = user?.user_metadata||{};
   const profileMeta = Object.fromEntries(Object.entries(profile||{}).filter(([,value])=>value!==null&&value!==undefined));
   const account = {...meta,...profileMeta};
   // Billing state comes only from the server-written profile row.
-  account.plan = profile?.plan || 'growth';
+  // Trial / deferred autopay = Starter limits until a charge happens.
+  account.plan = effectivePlanId(profile);
   account.billing_interval = profile?.billing_interval || 'monthly';
   account.subscription_status = profile?.subscription_status || 'inactive';
   account.razorpay_subscription_id = profile?.razorpay_subscription_id || '';
   const displayName = account.full_name||'Professional';
   const initials = displayName.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  const plan = account.plan||'growth';
-  const currentPlan = planDetails[plan]||planDetails.growth;
+  const plan = account.plan||'starter';
+  const currentPlan = planDetails[plan]||planDetails.starter;
   const activeBillingInterval = normalizeBillingInterval(account.billing_interval||account.billing);
   const currentSubscriptionId = String(account.razorpay_subscription_id || '').trim();
   const subscriptionStatus = normalizeSubscriptionStatus(account.subscription_status);
@@ -305,8 +343,8 @@ export default function ProDashboard(){
     <div style={{minHeight:'100vh',background:'#F5F0EB',padding:'40px 20px'}}>
       <div style={{maxWidth:980,margin:'0 auto'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:16,marginBottom:28}}>
-          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'var(--t)',cursor:'pointer',textDecoration:'none',display:'inline-block'}}>
-            Home<span style={{color:'var(--b)'}}>izz</span>
+          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.6rem',fontWeight:700,color:'#1A0E06',cursor:'pointer',textDecoration:'none',display:'inline-block'}}>
+            Home<span style={{color:'#C4622D'}}>izz</span>
           </a>
           <button onClick={signOut} style={{padding:'10px 16px',border:'1.5px solid var(--borderl)',borderRadius:10,background:'#fff',color:'var(--tm)',fontWeight:700,cursor:'pointer',fontSize:'.85rem'}}>
             Sign Out
@@ -363,12 +401,18 @@ export default function ProDashboard(){
 
   return(
     <div style={{display:'flex',minHeight:'100vh',background:'#F5F0EB'}}>
+      {(loadError||actionError)&&(
+        <div role="alert" style={{position:'fixed',top:16,left:'50%',transform:'translateX(-50%)',zIndex:2000,background:'#FEF2F2',border:'1px solid #FECACA',color:'#DC2626',borderRadius:12,padding:'12px 18px',fontSize:'.88rem',fontWeight:600,boxShadow:'var(--shm)',maxWidth:'calc(100vw - 32px)'}}>
+          {actionError||loadError}
+          <button onClick={()=>{setActionError('');setLoadError('');}} aria-label="Dismiss" style={{marginLeft:10,background:'none',border:'none',color:'#DC2626',fontWeight:800,cursor:'pointer'}}>×</button>
+        </div>
+      )}
 
       {/* Sidebar */}
       <aside style={{width:260,minHeight:'100vh',background:'var(--b)',position:'fixed',left:0,top:0,bottom:0,zIndex:500,display:'flex',flexDirection:'column'}}>
         <div style={{padding:'22px 24px 18px',borderBottom:'1px solid rgba(255,255,255,.07)'}}>
-          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.5rem',fontWeight:700,color:'var(--t)',cursor:'pointer',textDecoration:'none',display:'inline-block'}}>
-            Home<span style={{color:'var(--sandl)'}}>izz</span>
+          <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.5rem',fontWeight:700,color:'#FAF6F0',cursor:'pointer',textDecoration:'none',display:'inline-block'}}>
+            Home<span style={{color:'#E8845A'}}>izz</span>
           </a>
           <div style={{fontSize:'.65rem',color:'rgba(255,255,255,.25)',marginTop:2,letterSpacing:'.5px'}}>PROFESSIONAL DASHBOARD</div>
         </div>
@@ -542,6 +586,13 @@ export default function ProDashboard(){
 
               <div style={{background:'#fff',borderRadius:16,padding:'24px',border:'1.5px solid var(--borderl)',boxShadow:'var(--sh)'}}>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:16}}>Quick Actions</h3>
+                <div style={{marginBottom:10}}>
+                  <CopyButton
+                    text={() => `${window.location.origin}/designer/${user?.id || ''}`}
+                    label="Copy my profile link"
+                    style={{width:'100%'}}
+                  />
+                </div>
                 <div style={{display:'flex',flexDirection:'column',gap:10}}>
                   {[
                     {icon:'—',label:'Add a new listing',action:()=>router.push('/pro-dashboard/add-listing')},
@@ -717,6 +768,9 @@ export default function ProDashboard(){
                 <div style={{display:'inline-flex',alignItems:'center',gap:6,background:`${currentPlan.color}20`,color:currentPlan.color,fontSize:'.72rem',fontWeight:700,padding:'3px 10px',borderRadius:50,marginTop:6}}>
                   {currentPlan.name} Plan
                 </div>
+                <div style={{marginTop:10}}>
+                  <CopyButton text={() => `${window.location.origin}/designer/${user?.id || ''}`} label="Copy profile link" />
+                </div>
               </div>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
@@ -766,7 +820,7 @@ export default function ProDashboard(){
                   {account.subscription_current_end&&<span style={{color:'var(--tlt)',fontSize:'.82rem'}}>Renews: {formatBillingDate(account.subscription_current_end)}</span>}
                 </div>
                 {pendingPlanDetails&&(
-                  <div style={{marginTop:8,color:'#92400E',fontSize:'.82rem',fontWeight:600}}>Pending switch to {pendingPlanDetails.name} ({pendingInterval}) at cycle end.</div>
+                  <div style={{marginTop:8,color:'#92400E',fontSize:'.82rem',fontWeight:600}}>{access.phase==='trial' ? `${pendingPlanDetails.name} (${pendingInterval}) starts after your free trial, at the first charge. You are on Starter until then.` : `Pending switch to ${pendingPlanDetails.name} (${pendingInterval}) at cycle end.`}</div>
                 )}
                 {cancelAtCycleEnd&&(
                   <div style={{marginTop:8,color:'#92400E',fontSize:'.82rem',fontWeight:600}}>Cancellation scheduled. Listings stay active until the current period ends.</div>
@@ -820,7 +874,7 @@ export default function ProDashboard(){
                         </div>
                       ))}
                     </div>
-                    <button onClick={()=>startOrChangeSubscription(p.id)} disabled={disabled} style={{width:'100%',padding:'11px',border:`2px solid ${p.color}`,borderRadius:10,background:isCurrentBilling?p.color:'transparent',color:isCurrentBilling?'#fff':p.color,fontWeight:700,cursor:disabled?'not-allowed':'pointer',fontSize:'.85rem',opacity:disabled ? .85 : 1}}>
+                    <button onClick={()=>startOrChangeSubscription(p.id)} disabled={disabled} title={isCurrentBilling ? 'This is your current plan' : billingBusy ? 'Please wait for the current billing action to finish' : undefined} style={{width:'100%',padding:'11px',border:`2px solid ${p.color}`,borderRadius:10,background:isCurrentBilling?p.color:'transparent',color:isCurrentBilling?'#fff':p.color,fontWeight:700,cursor:disabled?'not-allowed':'pointer',fontSize:'.85rem',opacity:disabled ? .85 : 1}}>
                       {label}
                     </button>
                   </div>

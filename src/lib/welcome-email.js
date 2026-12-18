@@ -54,7 +54,7 @@ function welcomeHtml({ name, professional }) {
   return `<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:32px 24px;background:#FAF6F0;border-radius:16px;">
   <div style="text-align:center;margin-bottom:8px;">
     <img src="https://www.homeizz.in/favicon.svg" alt="Homeizz" width="48" height="48" style="display:inline-block;" />
-    <a href="https://www.homeizz.in" style="font-size:28px;font-weight:700;color:#B05324;text-decoration:none;">Home<span style="color:#2C1508;">izz</span></a>
+    <a href="https://www.homeizz.in" style="font-size:28px;font-weight:700;color:#1A0E06;text-decoration:none;">Home<span style="color:#C4622D;">izz</span></a>
     <div style="font-family:sans-serif;font-size:13px;color:#8C6444;margin-top:4px;">India's home design marketplace — architects &amp; interior designers, direct.</div>
   </div>
   <div style="background:#fff;border-radius:12px;padding:28px 24px;border:1px solid #E2CDB8;margin:20px 0;">

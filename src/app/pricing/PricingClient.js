@@ -173,7 +173,7 @@ export default function PricingClient() {
 
                 <div style={{ borderTop: '1px solid var(--borderl)', paddingTop: 20, flex: 1 }}>
                   <div style={{ fontSize: '.72rem', fontWeight: 700, color: 'var(--tlt)', textTransform: 'uppercase', letterSpacing: '.5px', marginBottom: 14 }}>
-                    What's included
+                    What&apos;s included
                   </div>
                   <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {plan.features.map((f, i) => (
@@ -216,7 +216,7 @@ export default function PricingClient() {
                 No lead resale.
               </h3>
               <p style={{ fontSize: '.88rem', color: 'var(--tlt)', lineHeight: 1.55 }}>
-                Enquiries go straight to your inbox. We don't sell them to your competitors. Unlike Justdial.
+                Enquiries go straight to your inbox. We don&apos;t sell them to your competitors. Unlike Justdial.
               </p>
             </div>
             <div>

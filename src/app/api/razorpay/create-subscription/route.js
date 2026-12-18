@@ -112,14 +112,18 @@ export async function POST(req) {
       body: subscriptionBody,
     });
 
+    // A just-created subscription has not charged anything yet (autopay
+    // during the trial defers the first charge to trial end). Keep the
+    // account on Starter and record the target as pending; the webhook /
+    // verify flow promotes it only once a charge actually happens.
     const patch = subscriptionPatchFromRazorpay(subscription, {
-      plan: targetPlanId,
+      plan: 'starter',
       billing_interval: billingInterval,
       subscription_status: subscription.status || 'created',
       subscription_cancel_at_cycle_end: false,
       subscription_cancelled_at: null,
-      subscription_pending_plan: null,
-      subscription_pending_interval: null,
+      subscription_pending_plan: targetPlanId,
+      subscription_pending_interval: billingInterval,
       subscription_last_event: 'subscription.created',
     });
 

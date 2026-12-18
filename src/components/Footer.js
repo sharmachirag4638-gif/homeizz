@@ -17,7 +17,7 @@ export default function Footer() {
       <div className="footer-g">
         <div className="footer-brand">
           <a href="/" className="footer-logo" aria-label="Homeizz home" style={{textDecoration:'none',display:'inline-block'}}>Home<span>izz</span></a>
-          <p>India's home design marketplace — connect with verified architects, interior designers, and home plan experts.</p>
+          <p>India&apos;s home design marketplace — connect with verified architects, interior designers, and home plan experts.</p>
           <div style={{display:'flex',gap:12,marginTop:16}}>
             <a href="https://instagram.com/homeizz.in" target="_blank" rel="noopener noreferrer" style={{display:'flex',alignItems:'center',gap:8,padding:'8px 16px',background:'linear-gradient(135deg,#E1306C,#833AB4)',color:'#fff',borderRadius:50,fontSize:'.8rem',fontWeight:600,textDecoration:'none'}}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -42,14 +42,14 @@ export default function Footer() {
         <div className="footer-col">
           <h4>Architects</h4>
           {FOOTER_CITIES.map(c => (
-            <Link key={c.slug} href={`/architects/${c.slug}/modern`}>Architects in {c.name}</Link>
+            <Link key={c.slug} href={`/architects/${c.slug}/modern`} prefetch={false}>Architects in {c.name}</Link>
           ))}
         </div>
 
         <div className="footer-col">
           <h4>Interior Designers</h4>
           {FOOTER_CITIES.map(c => (
-            <Link key={c.slug} href={`/interior-designer/${c.slug}/full-home`}>Interior designers in {c.name}</Link>
+            <Link key={c.slug} href={`/interior-designer/${c.slug}/full-home`} prefetch={false}>Interior designers in {c.name}</Link>
           ))}
         </div>
 

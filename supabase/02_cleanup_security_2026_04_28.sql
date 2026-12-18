@@ -23,7 +23,7 @@ BEGIN
     NEW.raw_user_meta_data->>'full_name',
     NEW.raw_user_meta_data->>'phone',
     COALESCE(NEW.raw_user_meta_data->>'role', NEW.raw_user_meta_data->>'user_type', 'homeowner'),
-    COALESCE(NEW.raw_user_meta_data->>'plan', 'growth')
+    'starter'  -- trial always starts on Starter; metadata plan is user-controlled and must never grant a paid plan
   )
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;

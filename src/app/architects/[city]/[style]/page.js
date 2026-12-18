@@ -12,8 +12,11 @@ import { cityFaqs } from '@/lib/city-guide';
 // ISR: city landing pages are cached HTML, refreshed hourly.
 export const revalidate = 3600;
 
+// Prebuild tier-1 cities x core styles; the rest render on demand (ISR).
+const CORE_STYLES = ['modern', 'contemporary', 'traditional', 'minimalist', 'vastu-compliant', 'villa', '3bhk'];
 export async function generateStaticParams() {
-  return [];
+  return CITIES.filter(c => c.tier === 1)
+    .flatMap(c => CORE_STYLES.map(style => ({ city: c.slug, style })));
 }
 
 const CITY_IMAGES = {

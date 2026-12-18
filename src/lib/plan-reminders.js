@@ -73,7 +73,7 @@ export async function sendPlanReminderEmail({ email, name, reminder, state }) {
   const greeting = firstName ? `Hi ${escapeHTML(firstName)},` : 'Hi,';
   const html = `<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:32px 24px;background:#FAF6F0;border-radius:16px;">
   <div style="text-align:center;margin-bottom:8px;">
-    <a href="https://www.homeizz.in" style="font-size:28px;font-weight:700;color:#B05324;text-decoration:none;">Home<span style="color:#2C1508;">izz</span></a>
+    <a href="https://www.homeizz.in" style="font-size:28px;font-weight:700;color:#1A0E06;text-decoration:none;">Home<span style="color:#C4622D;">izz</span></a>
   </div>
   <div style="background:#fff;border-radius:12px;padding:28px 24px;border:1px solid #E2CDB8;margin:20px 0;">
     <h1 style="color:#2C1508;font-size:22px;margin:0 0 14px;">${escapeHTML(copy.heading)}</h1>
