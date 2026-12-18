@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { PLANS } from '@/lib/plans';
 import { trialState, hasLiveSubscription } from '@/lib/trial';
+import { triggerWelcomeEmail } from '@/lib/welcome-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +75,7 @@ export default function ProDashboard(){
       if(!data.user){router.push('/auth');return;}
       if(data.user.user_metadata?.role!=='professional'){router.push('/pro-signup?upgrade=1');return;}
       setUser(data.user);
+      triggerWelcomeEmail();
       // Fetch listings, enquiries, and billing profile in parallel.
       const [listingsRes, enquiriesRes, profileRes] = await Promise.all([
         sb.from('listings').select('*').eq('owner_id',data.user.id).order('created_at',{ascending:false}),

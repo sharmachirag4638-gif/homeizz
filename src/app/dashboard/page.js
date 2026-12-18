@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
+import { triggerWelcomeEmail } from '@/lib/welcome-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ export default function HomeownerDashboard() {
       if (!data.user) { router.push('/auth'); return; }
       if (data.user.user_metadata?.role === 'professional') { router.push('/pro-dashboard'); return; }
       setUser(data.user);
+      triggerWelcomeEmail();
       const [{ data: enqs }, { data: qrs }] = await Promise.all([
         sb.from('enquiries').select('*, listings(title, cover_image, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
         sb.from('quote_requests').select('*, listings(title, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
