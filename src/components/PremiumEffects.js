@@ -30,17 +30,74 @@ export default function PremiumEffects() {
       });
     }
 
-    // Pointer-tracked sheen (cards) + flashlight (dark headers), desktop only
-    const sheenEls = document.querySelectorAll('.lcard,.premium-card,.browse-hd,.lead-hd,.sh,.prof-cover,.auth-left');
+    // God rays + silk sheen layer in heroes, page headers and CTA bands (all pages)
+    if (!reduced) {
+      document.querySelectorAll('.hhero,.browse-hd,.lead-hd,.sh,.prof-cover,.premium-hd,.premium-cta,.pro-band,.sunset-cta,.auth-left,.how').forEach(el => {
+        if (el.querySelector(':scope > .god-rays')) return;
+        const rays = document.createElement('div');
+        rays.className = 'god-rays';
+        rays.setAttribute('aria-hidden', 'true');
+        el.appendChild(rays);
+      });
+    }
+
+    // Pointer-tracked spotlight (cards) + flashlight (dark headers), desktop only
+    const sheenEls = document.querySelectorAll('.lcard,.premium-card,.feat,.tcard,.pc3,.pj-card,.price-c,.pro-c,.stat-card,.sc,.dc,.lead-card,.rev,.browse-hd,.lead-hd,.sh,.prof-cover,.auth-left,.premium-hd');
     const onSheen = e => {
       const el = e.currentTarget;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
       el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
     };
-    if (!reduced && window.matchMedia('(pointer: fine)').matches) {
-      sheenEls.forEach(el => el.addEventListener('pointermove', onSheen));
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const onSpotEnter = e => {
+      const el = e.currentTarget;
+      el.classList.add('spot-on');
+      if (el.parentElement) el.parentElement.classList.add('spot-dim');
+    };
+    const onSpotLeave = e => {
+      const el = e.currentTarget;
+      el.classList.remove('spot-on');
+      if (el.parentElement) el.parentElement.classList.remove('spot-dim');
+    };
+    if (!reduced && fine) {
+      sheenEls.forEach(el => {
+        el.classList.add('spotlight');
+        el.addEventListener('pointermove', onSheen);
+        el.addEventListener('pointerenter', onSpotEnter);
+        el.addEventListener('pointerleave', onSpotLeave);
+      });
     }
+
+    // Magnetic primary CTAs (desktop only, spring back on leave)
+    const magnetEls = fine && !reduced
+      ? [...document.querySelectorAll('.btn-p,.nl-cta,.hhero-b1,.nd-cta,.sbar-btn,.submit-btn,.ctab-p,.tb-btn')].filter(el => el.offsetWidth > 0 && el.offsetWidth < 440)
+      : [];
+    const onMagnet = e => {
+      const el = e.currentTarget;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.22;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.32;
+      el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    };
+    const onMagnetLeave = e => { e.currentTarget.style.transform = ''; };
+    magnetEls.forEach(el => {
+      el.classList.add('magnetic');
+      el.addEventListener('pointermove', onMagnet);
+      el.addEventListener('pointerleave', onMagnetLeave);
+    });
+    const cleanupFx = () => {
+      sheenEls.forEach(el => {
+        el.removeEventListener('pointermove', onSheen);
+        el.removeEventListener('pointerenter', onSpotEnter);
+        el.removeEventListener('pointerleave', onSpotLeave);
+      });
+      magnetEls.forEach(el => {
+        el.removeEventListener('pointermove', onMagnet);
+        el.removeEventListener('pointerleave', onMagnetLeave);
+        el.style.transform = '';
+      });
+    };
 
     // Staggered reveal on scroll (slow-in, slow-out; follow-through via CSS delay)
     const revealEls = document.querySelectorAll('.reveal');
@@ -65,7 +122,7 @@ export default function PremiumEffects() {
     // Photo trail in the hero (desktop pointer only)
     const hero = document.querySelector('.hhero');
     if (!hero || reduced || !window.matchMedia('(pointer: fine)').matches) {
-      return () => { if (observer) observer.disconnect(); sheenEls.forEach(el => el.removeEventListener('pointermove', onSheen)); };
+      return () => { if (observer) observer.disconnect(); cleanupFx(); };
     }
 
     let last = 0;
@@ -90,7 +147,7 @@ export default function PremiumEffects() {
     return () => {
       hero.removeEventListener('pointermove', onMove);
       if (observer) observer.disconnect();
-      sheenEls.forEach(el => el.removeEventListener('pointermove', onSheen));
+      cleanupFx();
     };
   }, []);
 
