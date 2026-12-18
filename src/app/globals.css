@@ -1429,3 +1429,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--t)!important;box-shad
   .listing-gallery>button{display:none!important;}
   .listing-body{grid-template-columns:1fr!important;padding:24px 16px 56px!important;}
 }
+
+/* 12. Logo-reveal intro — HOMEIZZ wordmark reveal, once per session */
+.logo-reveal{position:fixed;inset:0;z-index:10000;background:#FAF6F0;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:1;transition:opacity .55s cubic-bezier(.22,1,.36,1);will-change:opacity;}
+.logo-reveal-leaving{opacity:0;pointer-events:none;}
+.logo-reveal-inner{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;text-align:center;animation:lrSettle 1.9s cubic-bezier(.22,1,.36,1) both;will-change:transform;}
+.logo-reveal-word{font-family:var(--fd);font-size:clamp(3.2rem,13vw,5.6rem);font-weight:700;color:#1A0E06;letter-spacing:-1px;line-height:1.05;display:flex;}
+.logo-reveal-mask{display:inline-block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em;}
+.logo-reveal-letter{display:inline-block;opacity:0;transform:translateY(115%) rotate(5deg);transform-origin:50% 100%;animation:logoLetter .85s cubic-bezier(.22,1.25,.36,1) both;will-change:transform,opacity;}
+.logo-reveal-letter.accent{color:#C4622D;}
+.logo-reveal-rule{width:min(220px,52vw);height:2px;background:#C4622D;border-radius:2px;transform:scaleX(0);transform-origin:50% 50%;animation:lrRule .8s cubic-bezier(.65,0,.35,1) .95s both;will-change:transform;}
+.logo-reveal-tag{font-family:var(--fb);font-size:.82rem;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:#8A6A52;opacity:0;animation:logoTag .65s cubic-bezier(.22,1,.36,1) 1.25s both;}
+@keyframes lrSettle{0%{transform:scale(.985);}55%{transform:scale(1.008);}100%{transform:scale(1);}}
+@keyframes logoLetter{0%{opacity:0;transform:translateY(115%) rotate(5deg);}55%{opacity:1;}100%{opacity:1;transform:translateY(0) rotate(0);}}
+@keyframes lrRule{to{transform:scaleX(1);}}
+@keyframes logoTag{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:640px){.logo-reveal-tag{font-size:.72rem;letter-spacing:1.7px;}}
+@media(prefers-reduced-motion:reduce){.logo-reveal{display:none;}}
