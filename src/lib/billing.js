@@ -116,10 +116,15 @@ export function ensureRazorpayKeys() {
   return { keyId, keySecret };
 }
 
-export async function razorpayRequest(path, { method = 'GET', body } = {}) {
+export async function razorpayRequest(path, { method = 'GET', body, idempotencyKey } = {}) {
   const { keyId, keySecret } = ensureRazorpayKeys();
+  // 10s timeout; one retry for safe GETs on network/5xx (never retry POSTs blindly)
+  let lastError;
+  for (let attempt = 0; attempt < (method === 'GET' ? 2 : 1); attempt++) {
+  try {
   const response = await fetch(`https://api.razorpay.com/v1${path}`, {
     method,
+    signal: AbortSignal.timeout(10000),
     headers: {
       Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`,
       'Content-Type': 'application/json',
@@ -146,10 +151,17 @@ export async function razorpayRequest(path, { method = 'GET', body } = {}) {
     const error = new Error(message);
     error.status = response.status;
     error.payload = payload;
+    if (method === 'GET' && response.status >= 500 && attempt === 0) { lastError = error; continue; }
     throw error;
   }
 
   return payload;
+  } catch (e) {
+    lastError = e;
+    if (method !== 'GET' || attempt > 0) throw e;
+  }
+  }
+  throw lastError;
 }
 
 export function isProfessionalAccount(user, profile) {

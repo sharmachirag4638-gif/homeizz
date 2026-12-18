@@ -74,6 +74,16 @@ export async function POST(req) {
     }
 
     const admin = createAdmin();
+    // Idempotency: Razorpay retries webhooks; if this event was already
+    // processed, ack without re-applying the patch.
+    if (eventId) {
+      const { data: seen } = await admin
+        .from('subscription_events')
+        .select('event_id')
+        .eq('event_id', eventId)
+        .maybeSingle();
+      if (seen) return NextResponse.json({ ok: true, duplicate: true });
+    }
     const profile = await findProfile(admin, subscription);
     const mappedPlan = planFromRazorpayPlanId(subscription.plan_id);
     const pendingWasApplied =
