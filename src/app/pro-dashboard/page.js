@@ -64,6 +64,8 @@ export default function ProDashboard(){
   const [user,setUser] = useState(null);
   const [profile,setProfile] = useState(null);
   const [listings,setListings] = useState([]);
+  const [coverBusy,setCoverBusy] = useState('');
+  const [coverMsg,setCoverMsg] = useState('');
   const [enquiries,setEnquiries] = useState([]);
   const [loading,setLoading] = useState(true);
   const [billingInterval,setBillingInterval] = useState('monthly');
@@ -125,6 +127,24 @@ export default function ProDashboard(){
       setListings(previous);
       setActionError(e.message||'Could not delete that listing. It has been restored.');
     }
+  }
+
+
+  async function setCoverPhoto(listing, photo){
+    if(!photo || photo===listing.cover_image || coverBusy) return;
+    setActionError(''); setCoverMsg(''); setCoverBusy(listing.id);
+    const all=[listing.cover_image,...(Array.isArray(listing.photos)?listing.photos:[])].filter(Boolean);
+    const nextPhotos=all.filter(u=>u!==photo);
+    const previous=listings;
+    setListings(prev=>prev.map(l=>l.id===listing.id?{...l,cover_image:photo,photos:nextPhotos}:l));
+    try{
+      const {error}=await sb.from('listings').update({cover_image:photo,photos:nextPhotos}).eq('id',listing.id);
+      if(error) throw error;
+      setCoverMsg('Cover photo updated. It is now the top photo on your listing card.');
+    }catch(e){
+      setListings(previous);
+      setActionError(e.message||'Could not update the cover photo. Please try again.');
+    }finally{ setCoverBusy(''); }
   }
 
   async function markReplied(enqId){
@@ -647,6 +667,7 @@ export default function ProDashboard(){
         {/* LISTINGS */}
         {tab==='listings'&&(
           <div>
+            {coverMsg&&<div style={{background:'#F0FDF4',border:'1.5px solid #86EFAC',color:'#166534',borderRadius:10,padding:'10px 14px',fontSize:'.82rem',fontWeight:600,marginBottom:16}}>{coverMsg}</div>}
             {listings.length===0?(
               <div style={{background:'#fff',borderRadius:16,padding:'60px',border:'2px dashed var(--borderl)',textAlign:'center'}}>
                 <h3 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>No listings yet</h3>
@@ -671,6 +692,20 @@ export default function ProDashboard(){
                     <div style={{padding:'16px'}}>
                       <div style={{fontWeight:700,color:'var(--b)',fontSize:'.9rem',marginBottom:4,display:'-webkit-box',WebkitLineClamp:1,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{listing.title}</div>
                       <div style={{fontSize:'.75rem',color:'var(--tlt)',marginBottom:12}}>{listing.city} · {listing.listing_type}</div>
+                      {(()=>{const all=[listing.cover_image,...(Array.isArray(listing.photos)?listing.photos:[])].filter(Boolean); return all.length>1?(
+                        <div style={{marginBottom:12}}>
+                          <div style={{fontSize:'.72rem',fontWeight:700,color:'var(--b)',marginBottom:6}}>Cover photo — shown first on your listing card</div>
+                          <div style={{display:'flex',gap:6,overflowX:'auto',paddingBottom:4}}>
+                            {all.map((photo,i)=>(
+                              <button key={photo+i} type="button" disabled={coverBusy===listing.id} onClick={()=>setCoverPhoto(listing,photo)} aria-label={photo===listing.cover_image?'Current cover photo':`Set photo ${i+1} as cover photo`} title={photo===listing.cover_image?'Current cover':'Set as cover'} style={{position:'relative',width:64,height:48,flexShrink:0,overflow:'hidden',borderRadius:8,padding:0,cursor:photo===listing.cover_image?'default':'pointer',border:photo===listing.cover_image?'2.5px solid var(--t)':'1.5px solid var(--borderl)',background:'#F5DDD0'}}>
+                                <img src={photo} alt="" style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+                                {photo===listing.cover_image&&<span style={{position:'absolute',left:0,right:0,bottom:0,background:'var(--t)',color:'#fff',fontSize:'.55rem',fontWeight:700,padding:'2px 0'}}>COVER</span>}
+                              </button>
+                            ))}
+                          </div>
+                          <div style={{fontSize:'.68rem',color:'var(--tlt)'}}>{coverBusy===listing.id?'Saving cover photo...':'Tap a photo to make it your cover photo.'}</div>
+                        </div>
+                      ):null;})()}
                       <div style={{display:'flex',gap:8}}>
                         <button onClick={()=>router.push(`/listing/${listing.id}`)} style={{flex:1,padding:'8px',border:'1.5px solid var(--borderl)',borderRadius:8,background:'transparent',color:'var(--tm)',fontSize:'.78rem',fontWeight:600,cursor:'pointer'}}>View</button>
                         <button onClick={()=>deleteListing(listing.id)} style={{flex:1,padding:'8px',border:'1.5px solid #FECACA',borderRadius:8,background:'transparent',color:'#DC2626',fontSize:'.78rem',fontWeight:600,cursor:'pointer'}}>Delete</button>

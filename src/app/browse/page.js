@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import BrowseFilters from '@/components/BrowseFilters';
@@ -19,7 +20,7 @@ function ListingCard({ listing }) {
     <Link href={`/listing/${listing.id}`} className="lcard">
       <div className="lcard-img">
         {listing.cover_image
-          ? <img src={listing.cover_image} width={600} height={440} loading="lazy" alt={`${listing.title}${listing.city ? ' in ' + listing.city : ''}`} />
+          ? <Image src={listing.cover_image} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" alt={`${listing.title}${listing.city ? ' in ' + listing.city : ''}`} style={{objectFit:'cover'}} />
           : <div className="lcard-ph"></div>
         }
       </div>
