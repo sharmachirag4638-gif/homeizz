@@ -200,8 +200,8 @@ export default async function HomePage() {
             </div>
             <div style={{columns:'3 300px',gap:16}}>
               {INSPIRATION.map((img,i)=>(
-                <div key={i} style={{breakInside:'avoid',marginBottom:16,borderRadius:14,overflow:'hidden'}}>
-                  <img src={img} width={600} height={450} alt={`Home interior design inspiration ${i+1}`} style={{width:'100%',display:'block'}} loading="lazy"/>
+                <div key={i} style={{breakInside:'avoid',marginBottom:16,borderRadius:14,overflow:'hidden',aspectRatio:['4/5','4/3','1/1','4/3','3/4','16/10'][i%6],background:'#F5DDD0'}}>
+                  <img src={img} alt={`Home interior design inspiration ${i+1}`} style={{width:'100%',height:'100%',display:'block',objectFit:'cover'}} loading="lazy"/>
                 </div>
               ))}
             </div>

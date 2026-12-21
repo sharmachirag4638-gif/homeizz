@@ -1035,7 +1035,7 @@ body{font-family:var(--fb);background:#FAF6F0;color:#1A0E06;}
 
 .lcard{display:block;background:#fff;border-radius:20px;overflow:hidden;border:1.5px solid var(--borderl);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s;}
 .lcard:hover{transform:translateY(-3px);box-shadow:var(--shm);}
-.lcard-img{height:220px;background:linear-gradient(135deg,#F5DDD0,#FBF0E8);overflow:hidden;}
+.lcard-img{position:relative;height:220px;background:linear-gradient(135deg,#F5DDD0,#FBF0E8);overflow:hidden;}
 .lcard-img img{width:100%;height:100%;object-fit:cover;display:block;}
 .lcard-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;}
 .lcard-body{padding:18px 20px;}
@@ -1548,3 +1548,6 @@ html[data-logo-seen="1"] .logo-reveal{display:none!important;}
   .mi-check,.mi-shake{animation:none!important;}
   .lcard:hover,.premium-card:hover,.price-c:hover,.feat:hover,.tcard:hover,.pj-card:hover{transform:none!important;}
 }
+
+/* Image grids: never squish */
+.lcard img,.pj-card img,.premium-card img,.bc-img{object-fit:cover;}
