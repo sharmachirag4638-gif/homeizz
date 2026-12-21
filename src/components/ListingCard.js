@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { inr } from '@/lib/utils';
 
 export default function ListingCard({ listing }) {
@@ -6,8 +7,13 @@ export default function ListingCard({ listing }) {
     <Link href={`/listing/${listing.id}`} className="lcard">
       <div className="lc-img" style={{ background: 'linear-gradient(135deg,#F5DDD0,#FBF0E8)' }}>
         {listing.cover_image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={listing.cover_image} width={600} height={440} loading="lazy" alt={`${listing.title}${listing.city ? ' in ' + listing.city : ''}`} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
+          <Image
+            src={listing.cover_image}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+            alt={`${listing.title}${listing.city ? ' in ' + listing.city : ''}`}
+            style={{ objectFit: 'cover' }}
+          />
         ) : (
           <span className="lc-img-ico" style={{ fontSize: '3rem' }}></span>
         )}

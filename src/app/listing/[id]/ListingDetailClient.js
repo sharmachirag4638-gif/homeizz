@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { SubmitButton } from '@/components/MicroInteractions';
+import Image from 'next/image';
 
 const BUDGETS = ['₹1-5 Lakhs','₹5-10 Lakhs','₹10-25 Lakhs','₹25-50 Lakhs','₹50 Lakhs+'];
 const TIMELINES = ['Immediately','Within 1 month','1-3 months','3-6 months','Just exploring'];
@@ -14,6 +15,7 @@ export default function ListingDetailClient({ listing, professional }) {
   const [checked, setChecked] = useState(false);
   const [showEnquiry, setShowEnquiry] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
+  const [lightbox, setLightbox] = useState(null);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [btnSuccess, setBtnSuccess] = useState(false);
@@ -31,6 +33,18 @@ export default function ListingDetailClient({ listing, professional }) {
       setChecked(true);
     });
   }, []);
+
+  useEffect(() => {
+    if (lightbox === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightbox(null);
+      if (e.key === 'ArrowRight') setLightbox(v => (v + 1) % allPhotos.length);
+      if (e.key === 'ArrowLeft') setLightbox(v => (v - 1 + allPhotos.length) % allPhotos.length);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [lightbox]);
 
   const allPhotos = [listing.cover_image, ...(Array.isArray(listing.photos) ? listing.photos : [])].filter(Boolean);
 
@@ -85,28 +99,51 @@ export default function ListingDetailClient({ listing, professional }) {
     <div style={{background:'var(--c)',minHeight:'100vh',paddingTop:64}}>
 
       {/* Photo Gallery */}
-      <div style={{background:'#000',position:'relative'}}>
-        <div className="listing-gallery" style={{maxWidth:1100,margin:'0 auto',padding:'0 44px',display:'grid',gridTemplateColumns:allPhotos.length>1?'1fr 280px':'1fr',gap:4,height:460}}>
-          <div style={{position:'relative',overflow:'hidden'}}>
+      <div style={{background:'var(--c)',position:'relative'}}>
+        <div className="listing-gallery" style={{maxWidth:1100,margin:'0 auto',padding:'20px 44px 0',display:'grid',gridTemplateColumns:allPhotos.length>1?'1fr 280px':'1fr',gap:6,height:480,boxSizing:'border-box'}}>
+          <button type="button" onClick={()=>allPhotos.length&&setLightbox(activePhoto)} aria-label="Open photo gallery" style={{position:'relative',overflow:'hidden',border:'none',padding:0,cursor:'zoom-in',borderRadius:16,background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)'}}>
             {allPhotos[activePhoto]
-              ?<img src={allPhotos[activePhoto]} alt={listing.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-              :<div style={{width:'100%',height:'100%',background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'5rem'}}></div>
+              ?<Image src={allPhotos[activePhoto]} alt={listing.title} fill priority sizes="(max-width: 900px) 100vw, 760px" style={{objectFit:'cover'}}/>
+              :<div style={{width:'100%',height:'100%'}}></div>
             }
-          </div>
+            {allPhotos.length>1&&<span style={{position:'absolute',bottom:14,right:14,background:'rgba(0,0,0,.55)',color:'#fff',padding:'6px 12px',borderRadius:50,fontSize:'.78rem',fontWeight:600}}>{activePhoto+1} / {allPhotos.length} · View all photos</span>}
+          </button>
           {allPhotos.length>1&&(
-            <div style={{display:'flex',flexDirection:'column',gap:4,overflow:'hidden'}}>
-              {allPhotos.slice(1,4).map((photo,i)=>(
-                <button type="button" key={i} onClick={()=>setActivePhoto(i+1)} aria-label={`Show photo ${i+2}`} style={{flex:1,overflow:'hidden',cursor:'pointer',position:'relative',border:'none',padding:0,background:'none'}}>
-                  <img src={photo} alt={`Photo ${i+2}`} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-                  {i===2&&allPhotos.length>4&&(
+            <div style={{display:'flex',flexDirection:'column',gap:6,overflow:'hidden'}}>
+              {allPhotos.slice(1,4).map((photo,i)=>{
+                const idx=i+1; const isMore=i===2&&allPhotos.length>4;
+                return (
+                <button type="button" key={idx} onClick={()=>isMore?setLightbox(idx):setActivePhoto(idx)} aria-label={isMore?`View all ${allPhotos.length} photos`:`Show photo ${idx+1}`} style={{flex:1,overflow:'hidden',cursor:'pointer',position:'relative',border:'none',padding:0,background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',borderRadius:12}}>
+                  <Image src={photo} alt={`Photo ${idx+1}`} fill sizes="280px" style={{objectFit:'cover'}}/>
+                  {isMore&&(
                     <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:'1.1rem'}}>+{allPhotos.length-4} more</div>
                   )}
                 </button>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       </div>
+
+      {lightbox!==null&&allPhotos[lightbox]&&(
+        <div role="dialog" aria-modal="true" aria-label="Photo gallery" onClick={()=>setLightbox(null)} style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(12,8,6,.94)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'24px 72px',boxSizing:'border-box'}}>
+          <button type="button" aria-label="Close gallery" onClick={()=>setLightbox(null)} style={{position:'absolute',top:18,right:22,background:'rgba(255,255,255,.12)',color:'#fff',border:'none',width:44,height:44,borderRadius:'50%',fontSize:'1.3rem',cursor:'pointer'}}>×</button>
+          <div style={{color:'#fff',fontWeight:600,marginBottom:14}}>{lightbox+1} / {allPhotos.length}</div>
+          <div onClick={e=>e.stopPropagation()} style={{position:'relative',width:'min(1000px,100%)',height:'min(72vh,680px)'}}>
+            <Image src={allPhotos[lightbox]} alt={`${listing.title} photo ${lightbox+1}`} fill sizes="(max-width: 900px) 100vw, 1000px" style={{objectFit:'contain'}}/>
+          </div>
+          <button type="button" aria-label="Previous photo" onClick={e=>{e.stopPropagation();setLightbox((lightbox-1+allPhotos.length)%allPhotos.length);}} style={{position:'absolute',left:18,top:'50%',transform:'translateY(-50%)',background:'rgba(255,255,255,.12)',color:'#fff',border:'none',width:48,height:48,borderRadius:'50%',fontSize:'1.6rem',cursor:'pointer'}}>‹</button>
+          <button type="button" aria-label="Next photo" onClick={e=>{e.stopPropagation();setLightbox((lightbox+1)%allPhotos.length);}} style={{position:'absolute',right:18,top:'50%',transform:'translateY(-50%)',background:'rgba(255,255,255,.12)',color:'#fff',border:'none',width:48,height:48,borderRadius:'50%',fontSize:'1.6rem',cursor:'pointer'}}>›</button>
+          <div onClick={e=>e.stopPropagation()} style={{display:'flex',gap:8,marginTop:16,overflowX:'auto',maxWidth:'100%',paddingBottom:4}}>
+            {allPhotos.map((photo,i)=>(
+              <button type="button" key={i} onClick={()=>setLightbox(i)} aria-label={`Go to photo ${i+1}`} style={{position:'relative',width:72,height:52,flexShrink:0,overflow:'hidden',borderRadius:8,border:i===lightbox?'2px solid #fff':'2px solid transparent',padding:0,cursor:'pointer',background:'#222'}}>
+                <Image src={photo} alt="" fill sizes="72px" style={{objectFit:'cover'}}/>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Content */}
       <div className="listing-body" style={{maxWidth:1100,margin:'0 auto',padding:'32px 44px 72px',display:'grid',gridTemplateColumns:'1fr 360px',gap:32}}>
