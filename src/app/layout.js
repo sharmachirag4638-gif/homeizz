@@ -16,7 +16,7 @@ export const metadata = {
     template: "%s | Homeizz",
   },
   description:
-    "Find verified architects, interior designers, modular kitchen experts, and ready-to-build home plans across India. Compare portfolios and request quotes on Homeizz.",
+    "Find verified architects and interior designers across India. Compare portfolios, see home plans and request quotes direct. No commission.",
   keywords: [
     "architects in India",
     "interior designers in India",

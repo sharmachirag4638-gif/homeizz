@@ -5,9 +5,9 @@ import LeadForm from '@/components/LeadForm';
 import { pageMeta, jsonLdScript, faqJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Get Listed — For Architects, Interior Designers & Studios',
+  title: 'Get Listed — Architects & Interior Designers',
   description:
-    'List your architecture or interior design studio on Homeizz. Direct homeowner enquiries, no commission, no lead resale. Free for the first 3 months for the first batch of studios.',
+    'List your architecture or interior design studio on Homeizz. Direct homeowner enquiries, no commission, no lead resale. Free for 3 months.',
   path: '/get-listed',
 });
 

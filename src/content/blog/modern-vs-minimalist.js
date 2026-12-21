@@ -3,9 +3,9 @@ import { S } from "./styles";
 
 export const meta = {
   slug: "modern-vs-minimalist",
-  title: "Modern vs Minimalist: Which Interior Style Is Right for You?",
+  title: "Modern vs Minimalist Interiors Explained",
   excerpt:
-    "Modern and minimalist get used interchangeably, but they lead to very different homes and budgets. The real differences, costs, and how to choose for Indian homes.",
+    "Modern and minimalist are not the same style. The real differences, what each costs, and how to choose for an Indian home or flat.",
   category: "Design Guide",
   time: "6 min read",
   publishedAt: "2026-04-29",

@@ -5,7 +5,7 @@ export const meta = {
   slug: "interior-designer-cost-delhi-ncr",
   title: "Interior Designer Cost in Delhi NCR: 2026 Guide",
   excerpt:
-    "What interior designers charge across Delhi, Gurgaon and Noida in 2026 — per-sq-ft ranges, 2BHK and 3BHK budgets, and why the same home costs differently across NCR.",
+    "What interior designers charge in Delhi, Gurgaon and Noida in 2026: per-sq-ft ranges, 2BHK and 3BHK budgets, and why NCR prices differ.",
   category: "Cost Guide",
   time: "7 min read",
   publishedAt: "2026-12-18",

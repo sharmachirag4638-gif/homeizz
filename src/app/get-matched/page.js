@@ -4,7 +4,7 @@ import LeadForm from '@/components/LeadForm';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Get Matched With an Architect or Interior Designer — Free',
+  title: 'Get Matched With an Architect — Free',
   description:
     'Tell Homeizz about your home project and get matched with verified architects and interior designers in your city. Free for homeowners, no commission, no spam.',
   path: '/get-matched',

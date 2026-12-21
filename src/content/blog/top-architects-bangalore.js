@@ -3,7 +3,7 @@ import { S } from "./styles";
 
 export const meta = {
   slug: "top-architects-bangalore",
-  title: "How to Choose an Architect in Bangalore: A 2026 Guide",
+  title: "How to Choose an Architect in Bangalore",
   excerpt:
     "BBMP approvals, plot rules, fees and the questions that separate a good Bangalore architect from a good salesperson. A practical guide, not a paid ranking.",
   category: "City Guide",

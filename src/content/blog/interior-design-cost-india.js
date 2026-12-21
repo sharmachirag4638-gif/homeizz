@@ -66,8 +66,8 @@ const linkStyle = { color: 'var(--t)', fontWeight: 600, textDecoration: 'underli
 
 export const meta = {
   slug: 'interior-design-cost-india',
-  title: 'How Much Does Home Interior Design Cost in India 2026?',
-  excerpt: 'A complete breakdown of interior design costs across India in 2026 — by BHK, by city, by style. Indicative ranges, hidden costs, and how to save without cutting corners.',
+  title: 'Interior Design Cost in India 2026',
+  excerpt: 'Interior design cost in India 2026, broken down by BHK, city and style. Indicative per-sq-ft ranges, hidden costs, and where you can safely save.',
   category: 'Cost Guide',
   time: '9 min read',
   publishedAt: '2026-04-29',

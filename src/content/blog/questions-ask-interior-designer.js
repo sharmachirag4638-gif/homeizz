@@ -3,9 +3,9 @@ import { S } from "./styles";
 
 export const meta = {
   slug: "questions-ask-interior-designer",
-  title: "10 Questions to Ask Your Interior Designer Before Hiring",
+  title: "10 Questions to Ask an Interior Designer",
   excerpt:
-    "The ten questions that reveal how a designer prices, supervises and delivers — plus the answers that should make you walk away. Use this before signing anything.",
+    "Ten questions that reveal how a designer prices, supervises and delivers, plus the answers that should make you walk away.",
   category: "Tips",
   time: "6 min read",
   publishedAt: "2026-04-29",
