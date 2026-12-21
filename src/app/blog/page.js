@@ -7,7 +7,7 @@ import { pageMeta, jsonLdScript, breadcrumbJsonLd, absoluteUrl } from '@/lib/seo
 export const metadata = pageMeta({
   title: 'Home Design Blog: Costs & Guides for India',
   description:
-    'Guides on interior design costs, choosing architects and designers in your city, vastu, modern vs minimalist, and questions to ask before hiring. Written for Indian homeowners.',
+    'Guides on interior design costs, choosing an architect or designer in your city, vastu and style, written for Indian homeowners.',
   path: '/blog',
 });
 

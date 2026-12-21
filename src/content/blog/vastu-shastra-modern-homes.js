@@ -5,7 +5,7 @@ export const meta = {
   slug: "vastu-shastra-modern-homes",
   title: "Vastu Shastra for Modern Homes: A Practical Guide",
   excerpt:
-    "How to apply vastu principles in a modern Indian home or flat without wrecking the layout or the budget — what matters most, what is flexible, and what to tell your designer.",
+    "How to apply vastu in a modern Indian home without wrecking the layout or budget: what matters most, what is flexible, what to ask for.",
   category: "Tips",
   time: "6 min read",
   publishedAt: "2026-04-29",

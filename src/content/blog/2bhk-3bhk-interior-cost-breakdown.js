@@ -3,7 +3,7 @@ import { S } from "./styles";
 
 export const meta = {
   slug: "2bhk-3bhk-interior-cost-breakdown",
-  title: "2BHK and 3BHK Interior Design Cost Breakdown in India",
+  title: "2BHK & 3BHK Interior Design Cost 2026",
   excerpt:
     "Room-by-room indicative budgets for 2BHK and 3BHK interiors in India: kitchen, wardrobes, living room, ceilings, and where to save without regret.",
   category: "Cost Guide",

@@ -31,7 +31,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4>Discover</h4>
+          <h2>Discover</h2>
           <Link href="/browse">Browse listings</Link>
           <Link href="/architects/mumbai/modern">Architects</Link>
           <Link href="/interior-designer/mumbai/modular-kitchen">Interior designers</Link>
@@ -40,21 +40,21 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4>Architects</h4>
+          <h2>Architects</h2>
           {FOOTER_CITIES.map(c => (
             <Link key={c.slug} href={`/architects/${c.slug}/modern`} prefetch={false}>Architects in {c.name}</Link>
           ))}
         </div>
 
         <div className="footer-col">
-          <h4>Interior Designers</h4>
+          <h2>Interior Designers</h2>
           {FOOTER_CITIES.map(c => (
             <Link key={c.slug} href={`/interior-designer/${c.slug}/full-home`} prefetch={false}>Interior designers in {c.name}</Link>
           ))}
         </div>
 
         <div className="footer-col">
-          <h4>For Professionals</h4>
+          <h2>For Professionals</h2>
           <Link href="/get-listed">Get listed</Link>
           <Link href="/pro-signup">List your work</Link>
           <Link href="/pricing">Pricing</Link>
@@ -64,7 +64,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4>Company</h4>
+          <h2>Company</h2>
           <Link href="/about">About Us</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/contact">Contact</Link>

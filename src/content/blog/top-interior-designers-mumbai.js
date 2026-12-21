@@ -3,9 +3,9 @@ import { S } from "./styles";
 
 export const meta = {
   slug: "top-interior-designers-mumbai",
-  title: "How to Choose an Interior Designer in Mumbai: A 2026 Guide",
+  title: "Choosing an Interior Designer in Mumbai",
   excerpt:
-    "Mumbai interiors are shaped by compact flats, society rules and premium labour costs. Here is how to compare designers, read quotes and avoid the common traps — without fake rankings.",
+    "How to compare interior designers in Mumbai, read their quotes and avoid the usual traps, with no paid rankings or fake top-10 lists.",
   category: "City Guide",
   time: "7 min read",
   publishedAt: "2026-04-29",
