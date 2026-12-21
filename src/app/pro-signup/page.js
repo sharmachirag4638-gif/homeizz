@@ -356,7 +356,7 @@ function ProSignupForm(){
               )}
               <div style={{display:'flex',flexDirection:'column',gap:16}}>
                 <Field label="Email address" type="email" value={email} onChange={setEmail} placeholder="you@example.com" disabled={!!existingUser}/>
-                <Field label="Phone number" type="tel" value={phone} onChange={setPhone} placeholder="Enter your phone number"/>
+                <Field label="Phone number" type="tel" value={phone} onChange={setPhone} placeholder="Enter phone number"/>
                 {!existingUser&&(
                   <>
                     <PasswordField label="Password" value={password} onChange={setPassword} placeholder="Min 8 characters"/>
@@ -385,7 +385,7 @@ function ProSignupForm(){
               </div>
               {profileType==='individual'&&(
                 <div style={{display:'flex',flexDirection:'column',gap:16}}>
-                  <Field label="Full Name" value={name} onChange={setName} placeholder="Your full name"/>
+                  <Field label="Full Name" value={name} onChange={setName} placeholder="Enter your name"/>
                 </div>
               )}
               {profileType==='firm'&&(

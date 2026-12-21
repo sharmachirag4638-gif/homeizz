@@ -101,12 +101,12 @@ export default function LeadForm({ kind, source, cta = 'Submit', done }) {
 
       <div className="lead-f">
         <label htmlFor="lf-name">{isPro ? 'Your name or firm name' : 'Your name'}</label>
-        <input id="lf-name" required value={f.name} onChange={set('name')} placeholder="e.g. Ananya Sharma" autoComplete="name" />
+        <input id="lf-name" required value={f.name} onChange={set('name')} placeholder="Enter your name" autoComplete="name" />
       </div>
 
       <div className="lead-f">
         <label htmlFor="lf-phone">Mobile number</label>
-        <input id="lf-phone" required type="tel" inputMode="numeric" value={f.phone} onChange={set('phone')} placeholder="10-digit mobile" autoComplete="tel" />
+        <input id="lf-phone" required type="tel" inputMode="numeric" value={f.phone} onChange={set('phone')} placeholder="Enter phone number" autoComplete="tel" />
         <span className="lead-hint">We call or WhatsApp on this. Never shown publicly.</span>
       </div>
 

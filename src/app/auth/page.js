@@ -43,6 +43,45 @@ function AuthForm() {
   async function signInWithGoogle() {
     setGoogleBusy(true);
     setErr("");
+    // Free route to hide the supabase.co domain on Google sign in:
+    // Google One Tap on homeizz.in plus signInWithIdToken. Needs
+    // NEXT_PUBLIC_GOOGLE_CLIENT_ID in Vercel (same OAuth client as Supabase).
+    const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    if (googleClientId) {
+      try {
+        await new Promise((resolve, reject) => {
+          if (window.google?.accounts?.id) return resolve();
+          const script = document.createElement("script");
+          script.src = "https://accounts.google.com/gsi/client";
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+        const handled = await new Promise((resolve) => {
+          let settled = false;
+          const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+          window.google.accounts.id.initialize({
+            client_id: googleClientId,
+            callback: async (response) => {
+              const { data, error } = await sb.auth.signInWithIdToken({
+                provider: "google",
+                token: response.credential,
+              });
+              if (error) { setErr(error.message); setGoogleBusy(false); done(true); return; }
+              const meta = data.user?.user_metadata;
+              router.push(meta?.role === "professional" ? "/pro-dashboard" : redirect === "/" ? "/dashboard" : redirect);
+              done(true);
+            },
+          });
+          window.google.accounts.id.prompt((notification) => {
+            if (notification.isNotDisplayed() || notification.isSkippedMoment()) done(false);
+          });
+          setTimeout(() => done(false), 8000);
+        });
+        if (handled) return;
+      } catch (e) { /* fall through to OAuth redirect */ }
+    }
     const { error } = await sb.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -322,7 +361,7 @@ function AuthForm() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Amit Sharma"
+                  placeholder="Enter your name"
                   style={inp}
                 />
               </div>
@@ -335,7 +374,7 @@ function AuthForm() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="9876543210"
+                  placeholder="Enter phone number"
                   style={inp}
                 />
               </div>
