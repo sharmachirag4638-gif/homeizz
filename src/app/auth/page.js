@@ -430,7 +430,7 @@ function AuthForm() {
       <div className="auth-side" style={{ flex: 1, position: "relative", overflow: "hidden" }}>
         <img
           src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=75&auto=format&fit=crop"
-          alt="Beautiful interior"
+          alt="Warm modern living room interior"
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
         <div

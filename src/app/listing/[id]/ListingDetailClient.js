@@ -114,7 +114,7 @@ export default function ListingDetailClient({ listing, professional }) {
                 const idx=i+1; const isMore=i===2&&allPhotos.length>4;
                 return (
                 <button type="button" key={idx} onClick={()=>isMore?setLightbox(idx):setActivePhoto(idx)} aria-label={isMore?`View all ${allPhotos.length} photos`:`Show photo ${idx+1}`} style={{flex:1,overflow:'hidden',cursor:'pointer',position:'relative',border:'none',padding:0,background:'linear-gradient(135deg,#F5DDD0,#FBF0E8)',borderRadius:12}}>
-                  <Image src={photo} alt={`Photo ${idx+1}`} fill sizes="280px" style={{objectFit:'cover'}}/>
+                  <Image src={photo} alt={`${listing.title} photo ${idx+1}`} fill sizes="280px" style={{objectFit:'cover'}}/>
                   {isMore&&(
                     <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:'1.1rem'}}>+{allPhotos.length-4} more</div>
                   )}

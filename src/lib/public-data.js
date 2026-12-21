@@ -31,7 +31,7 @@ export const getFeaturedListings = unstable_cache(
     return data || [];
   },
   ["featured-listings"],
-  { revalidate: 300, tags: ["listings"] },
+  { revalidate: 60, tags: ["listings"] },
 );
 
 export const getBrowseListings = unstable_cache(
@@ -54,7 +54,7 @@ export const getBrowseListings = unstable_cache(
     return data || [];
   },
   ["browse-listings"],
-  { revalidate: 120, tags: ["listings"] },
+  { revalidate: 30, tags: ["listings"] },
 );
 
 export const getCityListings = unstable_cache(
@@ -151,5 +151,5 @@ export const getListing = unstable_cache(
     return data || null;
   },
   ["listing"],
-  { revalidate: 300, tags: ["listings"] },
+  { revalidate: 60, tags: ["listings"] },
 );
