@@ -33,9 +33,9 @@ const CITIES = [
   { slug: 'mumbai', name: 'Mumbai', img: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&q=80&auto=format' },
   { slug: 'delhi', name: 'Delhi', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80&auto=format' },
   { slug: 'bangalore', name: 'Bangalore', img: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=800&q=80&auto=format' },
-  { slug: 'hyderabad', name: 'Hyderabad', img: 'https://icdect.com/public/assets/img/background/hyderabad-hero.jpg' },
+  { slug: 'hyderabad', name: 'Hyderabad', img: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&q=80&auto=format' },
   { slug: 'chennai', name: 'Chennai', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800&q=80&auto=format' },
-  { slug: 'pune', name: 'Pune', img: 'https://happyhostels.in/landing/cities/pune.jpg' },
+  { slug: 'pune', name: 'Pune', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80&auto=format' },
 ];
 
 const CATEGORIES = [
@@ -45,12 +45,12 @@ const CATEGORIES = [
 ];
 
 const INSPIRATION = [
-  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80&auto=format',
-  'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&q=80&auto=format',
-  'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80&auto=format',
-  'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&q=80&auto=format',
-  'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=600&q=80&auto=format',
-  'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=600&q=80&auto=format',
+  { src: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80&auto=format', alt: 'Open plan living room with grey sofa and wood panelled TV wall' },
+  { src: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&q=80&auto=format', alt: 'Boho style living room with cream sofa, poufs and wall decor' },
+  { src: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80&auto=format', alt: 'Modern house exterior with wood cladding and glass entrance' },
+  { src: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&q=80&auto=format', alt: 'Neutral living room with grey sectional sofa and round wooden tables' },
+  { src: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=600&q=80&auto=format', alt: 'Grey living room with dark wood flooring and TV unit' },
+  { src: 'https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=600&q=80&auto=format', alt: 'Cream living room with rattan mirrors and boucle armchair' },
 ];
 
 const BLOGS = [
@@ -201,7 +201,7 @@ export default async function HomePage() {
             <div style={{columns:'3 300px',gap:16}}>
               {INSPIRATION.map((img,i)=>(
                 <div key={i} style={{breakInside:'avoid',marginBottom:16,borderRadius:14,overflow:'hidden',aspectRatio:['4/5','4/3','1/1','4/3','3/4','16/10'][i%6],background:'#F5DDD0'}}>
-                  <img src={img} alt={`Home interior design inspiration ${i+1}`} style={{width:'100%',height:'100%',display:'block',objectFit:'cover'}} loading="lazy"/>
+                  <img src={img.src} alt={img.alt} style={{width:'100%',height:'100%',display:'block',objectFit:'cover'}} loading="lazy"/>
                 </div>
               ))}
             </div>

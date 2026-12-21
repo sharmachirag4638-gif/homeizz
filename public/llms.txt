@@ -1,0 +1,31 @@
+# Homeizz
+
+> Homeizz is India's direct home design marketplace. Homeowners find architects and interior designers and send enquiries directly to studios, with no agents and no commission on projects.
+
+Homeizz is free for homeowners. Studios list their work, receive direct enquiries, and manage their profile from a studio dashboard. New studios start with a 90 day free trial on the Starter plan. Autopay is set up during the trial and can be cancelled anytime.
+
+## Key pages
+
+- [Home](https://www.homeizz.in/): Overview of Homeizz and live studios.
+- [Browse studios](https://www.homeizz.in/browse): Live architect and interior designer listings.
+- [Pricing](https://www.homeizz.in/pricing): Studio plans. Starter Rs 499 per month, Growth Rs 1,499 per month, Pro Rs 3,999 per month. Annual billing saves two months.
+- [List your studio](https://www.homeizz.in/get-listed): For architects and interior designers who want to join.
+- [Blog](https://www.homeizz.in/blog): Guides on interior design costs, choosing a designer, and design styles in India.
+- [About](https://www.homeizz.in/about): About Homeizz.
+- [Contact](https://www.homeizz.in/contact): Contact Homeizz.
+
+## City guides
+
+- [Architects in Delhi](https://www.homeizz.in/architects/delhi/modern)
+- [Interior designers in Delhi](https://www.homeizz.in/interior-designer/delhi/full-home)
+- [Interior designers in Mumbai](https://www.homeizz.in/interior-designer/mumbai/full-home)
+- [Interior designers in Bangalore](https://www.homeizz.in/interior-designer/bangalore/full-home)
+- [Interior designers in Hyderabad](https://www.homeizz.in/interior-designer/hyderabad/full-home)
+- [Interior designers in Chennai](https://www.homeizz.in/interior-designer/chennai/full-home)
+- [Interior designers in Pune](https://www.homeizz.in/interior-designer/pune/full-home)
+- [Interior designers in Gurgaon](https://www.homeizz.in/interior-designer/gurgaon/full-home)
+
+## Contact
+
+- Email: hello@homeizz.in
+- Website: https://www.homeizz.in

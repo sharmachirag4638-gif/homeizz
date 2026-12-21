@@ -35,7 +35,7 @@ function ListingCard({ listing }) {
 
 // Data layer caches for 120s (lib/public-data); normalising params below
 // keeps cache keys bounded so random query strings can't bust the cache.
-export const revalidate = 120;
+export const revalidate = 30;
 
 export default async function BrowsePage({ searchParams }) {
   const norm = (v, max) => String(v || '').trim().toLowerCase().slice(0, max);
