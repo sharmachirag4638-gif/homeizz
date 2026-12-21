@@ -23,9 +23,9 @@ const CITY_IMAGES = {
   mumbai: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=1200&q=80&auto=format',
   delhi: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&q=80&auto=format',
   bangalore: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=1200&q=80&auto=format',
-  hyderabad: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1200&q=80&auto=format',
+  hyderabad: 'https://icdect.com/public/assets/img/background/hyderabad-hero.jpg',
   chennai: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1200&q=80&auto=format',
-  pune: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=80&auto=format',
+  pune: 'https://happyhostels.in/landing/cities/pune.jpg',
   jaipur: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?w=1200&q=80&auto=format',
   kochi: 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=1200&q=80&auto=format',
 };

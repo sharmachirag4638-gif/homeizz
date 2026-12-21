@@ -33,9 +33,9 @@ const CITIES = [
   { slug: 'mumbai', name: 'Mumbai', img: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&q=80&auto=format' },
   { slug: 'delhi', name: 'Delhi', img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80&auto=format' },
   { slug: 'bangalore', name: 'Bangalore', img: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=800&q=80&auto=format' },
-  { slug: 'hyderabad', name: 'Hyderabad', img: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&q=80&auto=format' },
+  { slug: 'hyderabad', name: 'Hyderabad', img: 'https://icdect.com/public/assets/img/background/hyderabad-hero.jpg' },
   { slug: 'chennai', name: 'Chennai', img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800&q=80&auto=format' },
-  { slug: 'pune', name: 'Pune', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80&auto=format' },
+  { slug: 'pune', name: 'Pune', img: 'https://happyhostels.in/landing/cities/pune.jpg' },
 ];
 
 const CATEGORIES = [
