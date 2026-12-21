@@ -6,7 +6,7 @@ import { PLANS } from '@/lib/plans';
 const FAQ = [
   {
     q: 'How do paid professional plans work?',
-    a: 'Every professional starts with a 90-day free trial on the Starter plan — no payment at signup. During the trial you set up autopay (UPI or card) through Razorpay; the first charge happens only after 90 days, we remind you 7, 3 and 1 days before, and you can cancel anytime before that to pay nothing. After the trial, stay on Starter or upgrade to Growth or Pro; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard. Your listings stay visible the whole time your trial or plan is active.',
+    a: 'Every professional starts with a 90-day free trial on the Starter plan — no payment at signup. During the trial you set up autopay (UPI or card) through Razorpay; the first charge happens only after 90 days, we remind you 7, 3 and 1 days before, and you can cancel anytime before that to pay nothing. The trial covers Starter only, up to 3 listings. If you need more listings during the trial, upgrade to Growth or Pro and pay immediately, the trial does not apply to higher plans. After the trial, stay on Starter or upgrade; billing is handled securely through Razorpay, and you can manage plan changes or cancellation from your professional dashboard. Your listings stay visible the whole time your trial or plan is active.',
   },
   {
     q: 'Do you take a commission on projects I close?',
@@ -18,7 +18,7 @@ const FAQ = [
   },
   {
     q: 'Can I upgrade or downgrade plans?',
-    a: 'Yes, change plans anytime from your dashboard. Upgrades take effect immediately. Downgrades take effect at the end of your current billing period.',
+    a: 'Yes, change plans anytime from your dashboard. Upgrades to Growth or Pro are paid immediately and take effect as soon as payment is completed, including during the Starter trial. Downgrades take effect at the end of your current billing period.',
   },
   {
     q: 'How do I get paid by homeowners?',

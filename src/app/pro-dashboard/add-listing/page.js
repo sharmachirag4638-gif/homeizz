@@ -192,7 +192,7 @@ export default function AddListing() {
   async function submit() {
     if (!user) return setErr('Please wait for your account to load, then try again.');
     if (planLimit !== null && liveCount >= planLimit) {
-      return setErr(`You have reached your plan limit of ${planLimit} live listings. Upgrade your plan from the dashboard to add more.`);
+      return setErr(`You have reached your plan limit of ${planLimit} live listings. The 90 day free trial covers Starter only. Upgrade to Growth or Pro from the dashboard, paid immediately, to add more.`);
     }
     if (!coverImage) return setErr('Please upload a cover photo');
     setBusy(true); setErr('');
@@ -279,7 +279,7 @@ export default function AddListing() {
       <div style={{background:'#fff',borderRadius:16,padding:'32px',maxWidth:460,textAlign:'center',border:'1.5px solid var(--borderl)'}}>
         <a href="/" aria-label="Homeizz home" style={{fontFamily:'var(--fd)',fontSize:'1.4rem',fontWeight:700,color:'#1A0E06',textDecoration:'none',display:'inline-block',marginBottom:16}}>Home<span style={{color:'#C4622D'}}>izz</span></a>
         <h1 style={{fontFamily:'var(--fd)',color:'var(--b)',marginBottom:8}}>Listing limit reached</h1>
-        <p style={{color:'var(--tm)',fontSize:'.92rem',lineHeight:1.65,marginBottom:20}}>Your current plan allows {planLimit} live listings and you already have {liveCount}. Upgrade your plan to publish more, or delete an existing listing first.</p>
+        <p style={{color:'var(--tm)',fontSize:'.92rem',lineHeight:1.65,marginBottom:20}}>Your current plan allows {planLimit} live listings and you already have {liveCount}. The 90 day free trial covers Starter only, up to 3 listings. To publish more during the trial, upgrade to Growth or Pro. Higher plans are paid immediately and the trial does not apply to them. You can also delete an existing listing first.</p>
         <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
           <button onClick={()=>router.push('/pro-dashboard')} style={{padding:'12px 24px',background:'var(--t)',color:'#fff',border:'none',borderRadius:50,fontWeight:700,cursor:'pointer'}}>Go to dashboard</button>
           <button onClick={()=>router.push('/pricing')} style={{padding:'12px 24px',background:'transparent',color:'var(--t)',border:'2px solid var(--t)',borderRadius:50,fontWeight:700,cursor:'pointer'}}>See plans</button>

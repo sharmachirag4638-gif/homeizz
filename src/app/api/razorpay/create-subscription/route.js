@@ -87,7 +87,8 @@ export async function POST(req) {
       }).catch(() => null);
     }
 
-    const trialEnd = autopay ? trialEndsAt(profile, user) : null;
+    // Trial rule: 90 day free trial is Starter only. Growth and Pro are paid immediately, no trial deferral.
+    const trialEnd = autopay && targetPlanId === 'starter' ? trialEndsAt(profile, user) : null;
     const startAt = trialEnd && trialEnd.getTime() > Date.now()
       ? Math.floor(trialEnd.getTime() / 1000)
       : null;
@@ -103,7 +104,7 @@ export async function POST(req) {
         homeizz_email: user.email || '',
         homeizz_plan: targetPlanId,
         homeizz_billing_interval: billingInterval,
-        homeizz_autopay_trial: autopay ? 'yes' : 'no',
+        homeizz_autopay_trial: startAt ? 'yes' : 'no',
       },
     };
 
@@ -147,7 +148,8 @@ export async function POST(req) {
       amount: getPlanPrice(targetPlanId, billingInterval),
       status: subscription.status,
       startAt: subscription.start_at,
-      autopay,
+      autopay: !!startAt,
+      paidImmediately: !startAt,
       firstChargeAt: startAt ? new Date(startAt * 1000).toISOString() : null,
     });
   } catch (error) {
