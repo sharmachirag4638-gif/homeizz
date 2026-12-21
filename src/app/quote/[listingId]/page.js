@@ -55,7 +55,7 @@ export default function RequestQuotePage() {
       target_date: form.targetDate || null,
     });
     setBusy(false);
-    if (error) { setMsg('Could not submit: ' + error.message); return; }
+    if (error) { setMsg('Could not submit your quote request right now. Please try again in a few minutes.'); return; }
     setSent(true);
     setMsg('Quote request submitted. You can track it in your dashboard; the professional will contact you directly.');
     setTimeout(() => router.push('/dashboard'), 1500);
