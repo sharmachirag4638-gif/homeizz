@@ -1390,8 +1390,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--t)!important;box-shad
 .lead-point:hover{transform:none;border-left-color:var(--t);}
 
 /* 9. Editorial layouts: asymmetric categories, numbered step rows, trust rows */
-.cat-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;}
-.cat-grid .premium-card{height:300px;}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.cat-grid .premium-card{height:300px;width:100%;}
 .cat-grid .cat-lead{height:300px;}
 .steps-ed{max-width:880px;margin:0 auto;}
 .step-row{display:grid;grid-template-columns:72px 1fr 1.4fr;gap:28px;align-items:baseline;
