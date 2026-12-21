@@ -214,8 +214,8 @@ export default function ListingDetailClient({ listing, professional }) {
                   </div>
                 ):(
                   <div style={{display:'flex',flexDirection:'column',gap:12}}>
-                    <div><label style={labelStyle}>Your Name *</label><input value={enquiryName} onChange={e=>setEnquiryName(e.target.value)} placeholder="Amit Sharma" style={inputStyle}/></div>
-                    <div><label style={labelStyle}>Phone Number *</label><input type="tel" value={enquiryPhone} onChange={e=>setEnquiryPhone(e.target.value)} placeholder="9876543210" style={inputStyle}/></div>
+                    <div><label style={labelStyle}>Your Name *</label><input value={enquiryName} onChange={e=>setEnquiryName(e.target.value)} placeholder="Enter your name" style={inputStyle}/></div>
+                    <div><label style={labelStyle}>Phone Number *</label><input type="tel" value={enquiryPhone} onChange={e=>setEnquiryPhone(e.target.value)} placeholder="Enter phone number" style={inputStyle}/></div>
                     <div>
                       <label style={labelStyle}>Project Type</label>
                       <select value={enquiryProjectType} onChange={e=>setEnquiryProjectType(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>

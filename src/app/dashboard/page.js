@@ -30,11 +30,13 @@ export default function HomeownerDashboard() {
           sb.from('quote_requests').select('*, listings(title, city)').eq('homeowner_id', data.user.id).order('created_at', { ascending: false }),
         ]);
         if (enqRes.error) throw enqRes.error;
-        if (quoteRes.error) throw quoteRes.error;
+        // Quote requests table may not exist yet in some environments.
+        // Show an empty list instead of a raw database error.
+        if (quoteRes.error) console.warn('quote_requests unavailable', quoteRes.error.message);
         setEnquiries(enqRes.data || []);
         setQuotes(quoteRes.data || []);
       } catch (e) {
-        setLoadError(e.message || 'Could not load your dashboard. Please refresh.');
+        setLoadError('Could not load your dashboard. Please refresh and try again.');
       } finally {
         setLoading(false);
       }
