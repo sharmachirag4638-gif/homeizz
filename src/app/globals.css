@@ -1428,8 +1428,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--t)!important;box-shad
 }
 
 @media(max-width:768px){
-  .listing-gallery{grid-template-columns:1fr!important;padding:0!important;height:300px!important;}
-  .listing-gallery>button{display:none!important;}
+  .listing-gallery{grid-template-columns:1fr!important;padding:12px 16px 0!important;height:320px!important;}
+  .listing-gallery>*:nth-child(2){display:none!important;}
   .listing-body{grid-template-columns:1fr!important;padding:24px 16px 56px!important;}
 }
 
