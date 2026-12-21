@@ -70,6 +70,45 @@ export async function POST(req) {
       });
     }
 
+    const chargedAlready = profile?.subscription_status === 'active'
+      || (profile?.subscription_current_start
+        && new Date(profile.subscription_current_start).getTime() <= Date.now());
+    // Trial rule: Starter trial autopay is deferred. Upgrading to Growth
+    // or Pro during trial is paid immediately, so replace the deferred
+    // subscription with a new one that charges now via checkout.
+    if (!chargedAlready && targetPlanId !== 'starter') {
+      await razorpayRequest(`/subscriptions/${subscriptionId}/cancel`, {
+        method: 'POST', body: { cancel_at_cycle_end: false },
+      }).catch(() => null);
+      const subscription = await razorpayRequest('/subscriptions', {
+        method: 'POST',
+        body: {
+          plan_id: razorpayPlanId,
+          total_count: targetInterval === 'annual' ? 10 : 120,
+          quantity: 1,
+          customer_notify: true,
+          notes: { homeizz_user_id: user.id, homeizz_plan: targetPlanId, homeizz_billing_interval: targetInterval, homeizz_autopay_trial: 'no' },
+        },
+      });
+      const patch = subscriptionPatchFromRazorpay(subscription, {
+        plan: 'starter', billing_interval: currentInterval,
+        subscription_status: subscription.status || 'created',
+        subscription_cancel_at_cycle_end: false, subscription_cancelled_at: null,
+        subscription_pending_plan: targetPlanId, subscription_pending_interval: targetInterval,
+        subscription_last_event: 'subscription.upgrade_checkout_created',
+      });
+      const { error: dbError } = await admin.from('profiles').update(patch).eq('id', user.id);
+      if (dbError) throw dbError;
+      await updateBillingMetadata(admin, user, patch);
+      return NextResponse.json({
+        ok: true, requiresCheckout: true, paidImmediately: true,
+        keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        subscriptionId: subscription.id, planId: targetPlanId,
+        billingInterval: targetInterval,
+        amount: getPlanPrice(targetPlanId, targetInterval),
+      });
+    }
+
     const currentEquivalent = getPlanMonthlyEquivalent(currentPlanId, currentInterval) || 0;
     const targetEquivalent = getPlanMonthlyEquivalent(targetPlanId, targetInterval) || 0;
     const scheduleChangeAt = targetEquivalent > currentEquivalent ? 'now' : 'cycle_end';
