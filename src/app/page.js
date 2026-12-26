@@ -272,7 +272,7 @@ export default async function HomePage() {
               <div className="pro-point reveal"><div className="pro-dot">01</div><div><strong>No commission</strong><span>Keep everything you win on your projects.</span></div></div>
               <div className="pro-point reveal reveal-d1"><div className="pro-dot">02</div><div><strong>Direct enquiries</strong><span>Homeowners reach you directly. No middlemen.</span></div></div>
               <div className="pro-point reveal reveal-d2"><div className="pro-dot">03</div><div><strong>No agents, no lead resale</strong><span>Your enquiries are yours. We never resell them.</span></div></div>
-              <div className="pro-point reveal"><div className="pro-dot">04</div><div><strong>Free for 3 months</strong><span>First batch of studios lists free. Plans from ₹499/month after that — <Link href="/pricing" style={{color:'#fff',textDecoration:'underline'}}>see pricing</Link>.</span></div></div>
+              <div className="pro-point reveal"><div className="pro-dot">04</div><div><strong>90-day free Starter trial</strong><span>New studios start free on Starter, autopay set up during the trial and cancellable anytime. Plans from ₹499/month after that — <Link href="/pricing" style={{color:'#fff',textDecoration:'underline'}}>see pricing</Link>.</span></div></div>
             </div>
           </div>
         </section>

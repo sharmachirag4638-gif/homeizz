@@ -90,6 +90,25 @@ export const getCityListings = unstable_cache(
   { revalidate: 600, tags: ["listings"] },
 );
 
+export const getCityHubListings = unstable_cache(
+  async (cityName, listingType) => {
+    const sb = publicClient();
+    if (!sb) return [];
+    const { data, error } = await sb
+      .from("listings")
+      .select(LISTING_CARD_COLUMNS)
+      .eq("status", "live")
+      .eq("city", cityName)
+      .eq("listing_type", listingType)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) throw error;
+    return data || [];
+  },
+  ["city-hub-listings"],
+  { revalidate: 600, tags: ["listings"] },
+);
+
 async function fetchProfile(sb, id, columns) {
   let { data, error } = await sb.from("public_profiles").select(columns).eq("id", id).single();
   if (error) {

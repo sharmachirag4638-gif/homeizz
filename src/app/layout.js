@@ -96,7 +96,7 @@ const orgJsonLd = {
       description:
         "India's home design marketplace connecting homeowners with verified architects, interior designers, and ready-to-build home plans.",
       areaServed: { "@type": "Country", name: "India" },
-      sameAs: ["https://instagram.com/homeizz.in"],
+      sameAs: ["https://instagram.com/homeizz.in", "https://www.youtube.com/@homeizzindia"],
     },
     {
       "@type": "WebSite",
