@@ -119,14 +119,14 @@ export function cityFaqs(kind, city, style) {
       a: `Browse the ${plural} listed on this page, compare portfolios of completed work in and around ${city.name}, and send enquiries to the ones whose style and budget range fit your project. Browsing and enquiries on Homeizz are free for homeowners.`,
     },
     {
-      q: `What should I check before hiring ${pro === "architect" ? "an" : "a"} ${pro} in ${city.name}?`,
+      q: `What should I check before hiring an ${pro} in ${city.name}?`,
       a:
         kind === "architect"
           ? `Ask for completed projects you can verify, a clear fee structure, who handles municipal approvals, site-visit frequency, and what drawings are included at each stage. Confirm the architect is registered with the Council of Architecture where applicable.`
           : `Ask for a room-wise, line-item quote with GST clarity, material brands, a payment schedule tied to milestones, warranty terms, and who supervises execution on site. Visit a completed project if you can, not just photos.`,
     },
     {
-      q: `How much does ${pro === "architect" ? "an" : "a"} ${pro} cost in ${city.name}?`,
+      q: `How much does an ${pro} cost in ${city.name}?`,
       a: indicativeCosts(kind, city),
     },
     {
