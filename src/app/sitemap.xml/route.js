@@ -51,6 +51,11 @@ export async function GET() {
     });
   });
 
+  for (const city of CITIES.filter((c) => c.tier === 1)) {
+    pushUrl(urls, `/architects/${city.slug}`, { priority: 0.9, changefreq: "weekly" });
+    pushUrl(urls, `/interior-designer/${city.slug}`, { priority: 0.9, changefreq: "weekly" });
+  }
+
   const CORE_ARCH = ["modern", "contemporary", "minimalist", "vastu-compliant", "villa"];
   const CORE_INT = ["full-home", "modular-kitchen", "living-room", "luxury", "budget-friendly"];
   for (const city of CITIES.filter((c) => c.tier === 1)) {

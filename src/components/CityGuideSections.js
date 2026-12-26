@@ -21,8 +21,8 @@ export default function CityGuideSections({ kind, city, style }) {
     .map((slug) => CITIES.find((c) => c.slug === slug))
     .filter(Boolean);
   const otherHref = isArch
-    ? `/interior-designer/${city.slug}/full-home`
-    : `/architects/${city.slug}/modern`;
+    ? `/interior-designer/${city.slug}`
+    : `/architects/${city.slug}`;
   const otherLabel = isArch
     ? `interior designers in ${city.name}`
     : `architects in ${city.name}`;
@@ -31,7 +31,7 @@ export default function CityGuideSections({ kind, city, style }) {
     <>
       <section style={card}>
         <h2 style={h2}>
-          {style.name} {plural} in {city.name}: what to know first
+          {style ? `${style.name} ${plural}` : plural[0].toUpperCase() + plural.slice(1)} in {city.name}: what to know first
         </h2>
         <p style={p}>{guide.context}</p>
         {guide.areas.length > 0 && (
@@ -42,7 +42,7 @@ export default function CityGuideSections({ kind, city, style }) {
           </p>
         )}
         <p style={{ ...p, marginBottom: 0 }}>
-          Planning a {style.name.toLowerCase()} project? Compare portfolios on this page,
+          Planning a {style ? style.name.toLowerCase() + ' ' : ''}project? Compare portfolios on this page,
           then read our{" "}
           <Link href={isArch ? "/blog/architect-vs-interior-designer" : "/blog/interior-design-cost-india"} style={link}>
             {isArch ? "architect vs interior designer guide" : "interior design cost guide for India"}
@@ -86,13 +86,13 @@ export default function CityGuideSections({ kind, city, style }) {
 
       <section style={{ marginBottom: 40 }}>
         <h2 style={{ ...h2, marginBottom: 18 }}>
-          {style.name} {plural} near {city.name}
+          {style ? `${style.name} ${plural}` : plural[0].toUpperCase() + plural.slice(1)} near {city.name}
         </h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {nearby.map((option) => (
             <Link
               key={option.slug}
-              href={isArch ? `/architects/${option.slug}/${style.slug}` : `/interior-designer/${option.slug}/${style.slug}`}
+              href={isArch ? `/architects/${option.slug}${style ? '/' + style.slug : ''}` : `/interior-designer/${option.slug}${style ? '/' + style.slug : ''}`}
               style={chip}
             >
               {option.name}

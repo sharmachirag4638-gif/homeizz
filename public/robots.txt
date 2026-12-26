@@ -2,5 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /pro-dashboard
+Disallow: /quote
+Disallow: /verify
+Disallow: /test-payment
 
 Sitemap: https://www.homeizz.in/sitemap.xml
